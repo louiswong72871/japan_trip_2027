@@ -33,4 +33,4 @@ npm run preview
 
 ## 技術
 
-Vite、React、TypeScript、Tailwind CSS、GSAP（`gsap` + `@gsap/react`）。視覺是編輯風白／黑／黃（參考大塚 CalorieMate 官網的版面節奏，不是品牌複製）：主底 `#FFFFFF`、正文 `#000000`、強調 `#FAC014`，標題 Noto Serif TC、正文 Noto Sans TC。細節見 `design-system/2027/MASTER.md`。靜態建置後以 Workers 靜態資源部署（見 `wrangler.jsonc`）。
+Vite、React、TypeScript、Tailwind CSS、GSAP（`gsap` + `@gsap/react`）。視覺是像素風加 RISO 油墨：冷灰粉紙底 `#F2EEF0`、藍黑正文 `#14151A`、螢光粉 `#FF48B0` 與青綠 `#00747A` 作填色，中文用 Noto Sans TC／Noto Serif TC，拉丁標籤可用 Press Start 2P 或 VT323。細節見 `design-system/2027/MASTER.md`。靜態建置後以 Workers 靜態資源部署（見 `wrangler.jsonc`）。

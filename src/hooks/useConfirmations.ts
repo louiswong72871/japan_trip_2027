@@ -44,6 +44,8 @@ function resolve(
   let badge: string;
   if (status === "confirmed") {
     badge = isDefaultConfirmed ? "已核實" : "已確認";
+  } else if (status === "rejected") {
+    badge = "已否決";
   } else {
     badge = pendingBadge(item.pendingKind);
   }

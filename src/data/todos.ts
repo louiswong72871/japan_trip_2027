@@ -16,6 +16,9 @@ export const TODO_DAYS_BY_ID: Record<string, DayId[]> = {
   bus11: ["ginzan"],
   fox: ["fox"],
   juhyo: ["juhyo"],
+  gyutan: ["arrive"],
+  seri: ["fox"],
+  zenjiro13: ["juhyo"],
   oyster: ["donto"],
   donto: ["donto"],
   tokyo: ["tokyo", "depart"],
@@ -35,6 +38,9 @@ export const initialTodos: TodoItem[] = [
   { id: "bus11", text: "出發前再對 1/11 高速巴士時刻", done: false, days: TODO_DAYS_BY_ID.bus11 },
   { id: "fox", text: "狐狸村定於 1/12，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.fox },
   { id: "juhyo", text: "樹冰定於 1/13 日間自行，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.juhyo },
+  { id: "gyutan", text: "1/10 晚 味太助本店：出發前致電 022-225-4641 確認四人入座", done: false, days: TODO_DAYS_BY_ID.gyutan },
+  { id: "seri", text: "1/12 晚 せり草庵：預約四人芹鍋（022-217-1660）", done: false, days: TODO_DAYS_BY_ID.seri },
+  { id: "zenjiro13", text: "1/13 晚 たんや善治郎駅前本店：平日 15:00–19:00 致電預約（022-723-1877）", done: false, days: TODO_DAYS_BY_ID.zenjiro13 },
   { id: "oyster", text: "1/14 上午松島吃蠔：出發前致電確認こうは當日有開", done: false, days: TODO_DAYS_BY_ID.oyster },
   { id: "donto", text: "1/14 松焚祭時刻與臨時交通再對", done: false, days: TODO_DAYS_BY_ID.donto },
   {
@@ -150,7 +156,17 @@ export function readTodos(): TodoItem[] {
         }
       }
     }
-    return items.length > 0 ? items : initialTodos;
+    if (items.length === 0) {
+      return initialTodos;
+    }
+    const storedIds = new Set(items.map((item) => item.id));
+    const merged = [...items];
+    for (const item of initialTodos) {
+      if (!storedIds.has(item.id)) {
+        merged.push(item);
+      }
+    }
+    return merged;
   } catch {
     return initialTodos;
   }

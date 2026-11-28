@@ -1,37 +1,162 @@
-import { DayStatusList } from "../components/ConfirmableStatus";
-import { DaySchedule } from "../components/Alternatives";
-import { DataTable } from "../components/DataTable";
+import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
+import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
-import { Timeline } from "../components/Timeline";
+import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
+import { sightPhotos } from "../data/sightPhotos";
 
 const day = days[5];
 
 export function TokyoDay() {
   return (
     <DayPanel day={day}>
-      <DayStatusList ids={["hayabusa", "teamlab", "tokyo-airbnb"]} />
+      <DayTopAlerts ids={["tokyo-airbnb", "hayabusa", "teamlab"]} />
       <DaySchedule
         alternatives={
-          <DataTable
-            columns={["情況", "改做"]}
-            rows={[
-              ["能更早離開酒店", "はやぶさ2號，06:35 開、08:07 到；約 05:55–06:00 出發（估算）"],
-              ["想再晚一點", "はやぶさ4號 07:53–09:23，或 08:17／08:44 開出（現行表）"],
-              ["想較便宜", "やまびこ自由席現行約 10,780 日圓，約 2 小時–2 小時 25 分；帶行李不建議當主線"],
-              ["1/15 太累或行李未安頓", "改 1/17 去 teamLab，仍須官網預購"],
-              ["想先去 teamLab", "可在東京駅寄行李，下午由東京駅出發，再回大山入住"],
+          <AlternativeSlots
+            supplements={[
+              {
+                label: "下午",
+                children: (
+                  <>
+                    <AlternativeActivity kind="trip" id="tokyo-afternoon-luggage-teamlab" title="先在東京駅寄行李，再去 teamLab">
+                      <Timeline
+                        items={[
+                          {
+                            title: "東京駅手荷物一時預かり",
+                            description: "八重洲南口改札外、グランスタ地下北口改札內",
+                            price: "S 500 日圓、M 1,000 日圓、L 2,000 日圓（三邊合計）",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "以上兩處官方每日 9:30–20:00；營業時間外不能取回",
+                                  "若乘 07:21 或 06:35 はやぶさ，到站早於 9:30，或須等候開窗",
+                                  "可寄至最長 30 日，按件按日計",
+                                  "寄好後下午由東京駅出發往 teamLab Planets，再回大山入住",
+                                ]}
+                                note="已確認：JR東日本物流官方頁，查閱 2026-11-21。"
+                              />
+                            ),
+                            link: { href: refs.mapsTokyoTeamlab.href, label: "Google 地圖：東京駅至 teamLab Planets" },
+                          },
+                          {
+                            title: "teamLab Planets（豐洲）",
+                            description: "須官網日時指定預購",
+                            detail: (
+                              <>
+                                <TimeList
+                                  times={[
+                                    "現場窗口不賣。會期至 2027 年底",
+                                    "較早或較後入場帶以官網當日可購時段為準，不虛構具體窗口",
+                                    "東京駅出發的門到門時間出發前再對",
+                                  ]}
+                                />
+                                {" "}
+                                <TextLink href={refs.teamlabTickets.href}>官方購票</TextLink>
+                              </>
+                            ),
+                          },
+                        ]}
+                      />
+                    </AlternativeActivity>
+                    <AlternativeActivity kind="trip" id="tokyo-afternoon-kitte-garden" title="Planets 售罄：先到 KITTEガーデン，再接晚上丸の内">
+                      <Timeline
+                        items={[
+                          {
+                            title: "KITTEガーデン",
+                            description: "平日 11:00–23:00",
+                            price: "免費",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "6 樓屋頂，官方 JR 東京駅步行約 1 分",
+                                  "1/15（五）開至 23:00；惡劣天氣可能關閉",
+                                  "之後步行接丸の内仲通り（16:00 後點燈）",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsKitteGarden.href, label: "Google 地圖：KITTEガーデン" },
+                          },
+                        ]}
+                      />
+                    </AlternativeActivity>
+                    <AlternativeActivity kind="trip" id="tokyo-afternoon-teamlab-17" title="改在 1/17 下午去 teamLab Planets">
+                      <Timeline
+                        items={[
+                          {
+                            kind: "transport",
+                            title: "由大山駅出發",
+                            description: "門到門約 55–70 分（估算）",
+                            detail: (
+                              <>
+                                <TimeList
+                                  times={[
+                                    "仍須官網日時指定預購 QR 票，現場窗口不賣",
+                                    "東武東上線至池袋（約 6 分），轉有樂町線至豐洲（官方池袋至豐洲車上約 27 分，不含轉乘）",
+                                    "豐洲 7 番出口步行約 10 分，或轉ゆりかもめ一站至新豐洲再步行約 1 分",
+                                  ]}
+                                />
+                                {" "}
+                                <TextLink href={refs.teamlabTickets.href}>官方購票</TextLink>
+                                {" · "}
+                                <TextLink href={refs.mapsOyamaTeamlab.href}>大山駅至 teamLab Planets</TextLink>
+                              </>
+                            ),
+                          },
+                        ]}
+                      />
+                    </AlternativeActivity>
+                  </>
+                ),
+              },
+              {
+                label: "晚上",
+                children: (
+                  <>
+                    <AlternativeActivity kind="trip" id="tokyo-evening-illumilia" title="加看八重洲側 TOKYO ILLUMILIA">
+                    <Timeline
+                      items={[
+                        {
+                          kind: "transport",
+                          title: "由丸の内或東京駅改往日本橋さくら通り",
+                          description: "16:30–23:30",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "官方期間至 2027-02-14",
+                                "由丸の内南口或東京駅八重洲側步行前往；步行分鐘出發前再對",
+                                "收費以官方為準，出發前再對",
+                                "KITTEガーデン 1/15（五）開至 23:00，可先或後再上看",
+                                "看完後由東京駅丸ノ內線至池袋，轉東武東上線回大山；車上約 29–30 分，IC 370 日圓",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsIllumilia.href, label: "Google 地圖：TOKYO ILLUMILIA" },
+                        },
+                      ]}
+                    />
+                    <p className="text-base">
+                      <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
+                    </p>
+                  </AlternativeActivity>
+                  </>
+                ),
+              },
             ]}
           />
         }
         timeline={
-          <Timeline
-            items={[
+          <TimelinePeriods
+            periods={[
               {
+                label: "早上",
+                items: [
+                {
                 title: "酒店出發",
                 description: "約 06:40（估算）",
                 detail: (
@@ -46,8 +171,8 @@ export function TokyoDay() {
                 ),
                 link: { href: refs.mapsHotelSendaiWalk.href, label: "Google 地圖：酒店步行至仙台駅" },
               },
-              {
-                title: "はやぶさ102號（現行表）",
+                {
+                title: "はやぶさ102號",
                 description: "07:21–08:56",
                 price: "指定席大人 11,430 日圓",
                 detail: (
@@ -60,11 +185,12 @@ export function TokyoDay() {
                       "不買 JR EAST PASS、JR TOKYO Wide Pass、全國 Japan Rail Pass",
                       "東北新幹線不需預訂超大型行李位；三邊合計 250cm 以內、每件 30kg 以下、最多 2 件免費，置物處先到先用",
                     ]}
+                    note="錯過 07:21 可改乘較後はやぶさ4號／6號或 104號；較早有 06:35 はやぶさ2號。"
                   />
                 ),
                 link: { href: refs.mapsSendaiTokyo.href, label: "Google 地圖：仙台駅至東京駅" },
               },
-              {
+                {
                 title: "抵達東京駅",
                 description: "08:56",
                 detail: (
@@ -75,7 +201,7 @@ export function TokyoDay() {
                   />
                 ),
               },
-              {
+                {
                 title: "赴大山駅入住",
                 description: "車上約 29–30 分；約 10:00–11:00 到（估算）",
                 price: "IC 370 日圓",
@@ -90,7 +216,7 @@ export function TokyoDay() {
                 ),
                 link: { href: refs.mapsTokyoOyama.href, label: "Google 地圖：東京駅至大山駅" },
               },
-              {
+                {
                 title: "南口步行至住宿",
                 description: "房源標示約 3 分",
                 detail: (
@@ -114,16 +240,21 @@ export function TokyoDay() {
                 ),
                 link: { href: refs.mapsOyamaSouth.href, label: "Google 地圖：大山駅南口" },
               },
+                ],
+              },
               {
+                label: "下午",
+                items: [
+                {
                 title: "teamLab Planets（豐洲）",
-                description: "建議下午",
+                description: "下午",
                 detail: (
                   <>
                     <TimeList
                       times={[
                         "須官網日時指定預購 QR 票，現場窗口不賣",
                         "會期至 2027 年底",
-                        "先到大山駅入住再出發",
+                        "入住後先休息，下午出發",
                         "東武東上線至池袋（約 6 分），轉有樂町線至豐洲（官方池袋至豐洲車上約 27 分，不含轉乘）",
                         "豐洲 7 番出口步行約 10 分，或轉ゆりかもめ一站至新豐洲再步行約 1 分",
                         "門到門約 55–70 分（估算，查閱 2026-11-15）",
@@ -137,6 +268,119 @@ export function TokyoDay() {
                   href: refs.mapsOyamaTeamlab.href,
                   label: "Google 地圖：大山駅至 teamLab Planets",
                 },
+              },
+                ],
+              },
+              {
+                label: "晚上",
+                items: [
+                {
+                title: "前往東京駅丸の内",
+                description: "下午場結束後",
+                price: "約 340 日圓",
+                detail: (
+                  <TimeList
+                    times={[
+                      "點燈 16:00 後抵達即可",
+                      "先到豐洲駅（官方 7 番出口步行約 10 分），或新豐洲駅（官方步行約 1 分）",
+                      "駅探 2026-11-21 表：有樂町線至有樂町，轉山手線至東京駅，車上約 19 分，乘換 1 次，約 340 日圓",
+                      "連場館步行與出閘，門到門另加時間（估算）",
+                    ]}
+                  />
+                ),
+                link: {
+                  href: refs.mapsTeamlabMarunouchi.href,
+                  label: "Google 地圖：teamLab Planets 至東京駅丸の内南口",
+                },
+              },
+                {
+                title: "東京駅丸の内南口",
+                description: "先看站舍",
+                detail: (
+                  <TimeList
+                    times={[
+                      "紅磚站舍夜間長亮，不是季節燈",
+                      "GO TOKYO：由此步行約 1 分接仲通り",
+                    ]}
+                  />
+                ),
+                image: sightPhotos.tokyoStationMarunouchiSouth,
+                link: { href: refs.mapsMarunouchiSouth.href, label: "Google 地圖：東京駅丸の内南口" },
+              },
+                {
+                title: "丸の内仲通り",
+                description: "16:00–23:00",
+                price: "免費",
+                detail: (
+                  <>
+                    <TimeList
+                      times={[
+                        "官方約 1.2 公里，香檳金街路樹由大手町仲通り至有樂町東京交通会館",
+                        "最精華在站舍正面交叉口一帶（丸ビル、新丸ビル前）",
+                        "聖誕市集與行幸通り裝飾 12/25 已結束，中旬只剩仲通り的燈",
+                        "若還有時間，八重洲側 TOKYO ILLUMILIA（日本橋さくら通り）點至 2027-02-14，16:30–23:30",
+                      ]}
+                    />
+                    {" "}
+                    <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
+                  </>
+                ),
+                image: sightPhotos.marunouchiNakadori,
+                link: { href: refs.mapsNakadori.href, label: "Google 地圖：丸の内仲通り" },
+              },
+                {
+                title: "KITTEガーデン",
+                description: "11:00–23:00",
+                price: "免費",
+                detail: (
+                  <TimeList
+                    times={[
+                      "6 樓屋頂，官方 JR 東京駅步行約 1 分",
+                      "1/15（五）開至 23:00；惡劣天氣可能關閉",
+                      "燈飾時段可入 JR 東京駅改札內 グランスタ東京 B1 まい泉買ヒレかつサンド。月～土 8:00–22:00，日・祝 8:00–21:00；1/15 金曜現行至 22:00。入改札可用交通 IC。售價出發前再對。2027年當日營業未公布，現行參考",
+                    ]}
+                  />
+                ),
+                image: sightPhotos.kitteGarden,
+                link: { href: refs.mapsKitteGarden.href, label: "Google 地圖：KITTEガーデン" },
+              },
+                {
+                title: "返回大山駅",
+                description: "車上約 29–30 分",
+                price: "IC 370 日圓",
+                detail: (
+                  <TimeList
+                    times={[
+                      "東京駅丸ノ內線至池袋，轉東武東上線至大山",
+                      "車上約 29–30 分，轉乘 1 次（駅探 2026-11-07 表）",
+                      "出發前再對末班車，冬天預留緩衝",
+                    ]}
+                  />
+                ),
+                link: { href: refs.mapsTokyoOyama.href, label: "Google 地圖：東京駅至大山駅" },
+              },
+                ],
+              }
+            ]}
+          />
+        }
+        mustBuy={
+          <MustBuy
+            items={[
+              {
+                id: "tokyo-maisen-hirekatsu",
+                kind: "goods",
+                periods: ["晚上"],
+                item: "ヒレかつサンド",
+                shop: { href: refs.mapsMaisenGransta.href, label: "とんかつ まい泉 グランスタ東京店" },
+                walk: "JR東京駅改札內 B1；入改札可用交通 IC",
+                hours: "月～土 8:00–22:00，日・祝 8:00–21:00；1/15 金曜現行至 22:00",
+                price: "售價出發前再對",
+                when: "丸の内燈飾時段可買。2027年當日營業未公布，現行參考。",
+                share: [
+                  { href: refs.maisenGransta.href, label: refs.maisenGransta.title },
+                  { href: refs.maisenShopOfficial.href, label: refs.maisenShopOfficial.title },
+                ],
               },
             ]}
           />
@@ -158,6 +402,25 @@ export function TokyoDay() {
           refs.teamlabAccess,
           refs.mapsOyamaTeamlab,
           refs.mapsTokyoTeamlab,
+          refs.mapsTeamlabMarunouchi,
+          refs.ekitanToyosuTokyo,
+          refs.marunouchiIllumi,
+          refs.marunouchiIllumiPdf,
+          refs.marunouchiIllumiEvent,
+          refs.visitChiyodaIllumi,
+          refs.mapsMarunouchiSouth,
+          refs.mapsNakadori,
+          refs.kitteGarden,
+          refs.kitteAccess,
+          refs.mapsKitteGarden,
+          refs.tokyoIllumilia,
+          refs.mapsIllumilia,
+          refs.hotelBreakfast,
+          refs.jrTimetable,
+          refs.jrBaggageTokyo,
+          refs.maisenGransta,
+          refs.maisenShopOfficial,
+          refs.mapsMaisenGransta,
         ]}
       />
     </DayPanel>

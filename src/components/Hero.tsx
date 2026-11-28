@@ -11,12 +11,12 @@ export function Hero() {
   }, { scope: cardRef });
 
   return (
-    <header className="bg-bg px-6 pt-6 sm:px-8 sm:pt-8">
+    <header className="px-6 pt-6 sm:px-10 sm:pt-8">
       <div
         ref={cardRef}
-        className="mx-auto max-w-3xl bg-accent p-2 sm:p-3"
+        className="nb-frame mx-auto max-w-3xl bg-lime p-2 sm:p-3"
       >
-        <div className="relative h-[200px] overflow-hidden sm:h-[280px]">
+        <div className="photo-frame riso-photo relative h-[200px] sm:h-[280px]">
           <picture>
             <source
               type="image/webp"
@@ -40,10 +40,10 @@ export function Hero() {
             aria-hidden="true"
           />
           <div className="absolute inset-x-0 bottom-0 px-4 pb-4 sm:px-6 sm:pb-5">
-            <p className="text-sm font-medium tracking-[0.14em] text-white/90">
+            <p className="text-sm font-semibold text-white/90">
               仙台 · 藏王 · 東京
             </p>
-            <h1 className="mt-1 font-serif text-2xl font-semibold text-balance text-white sm:text-4xl">
+            <h1 className="mt-1 font-serif text-2xl font-bold text-balance text-white sm:text-4xl">
               2027仙台冬旅計劃（可修訂）
             </h1>
           </div>

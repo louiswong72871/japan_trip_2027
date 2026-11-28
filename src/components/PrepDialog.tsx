@@ -1,56 +1,43 @@
 import { prepGroups } from "../data/prep";
 import { usePrep } from "../hooks/usePrep";
-import { ModalDialog } from "./ModalDialog";
 
-export function PrepDialog({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function PrepChecklist() {
   const { isChecked, toggle } = usePrep();
 
   return (
-    <ModalDialog
-      open={open}
-      title="出發準備"
-      onClose={onClose}
-      widthClass="w-[min(32rem,92vw)]"
-    >
-      <div className="flex flex-col gap-4">
-        {prepGroups.map((group) => (
-          <section key={group.id} aria-labelledby={`prep-${group.id}`}>
-            <h3 id={`prep-${group.id}`} className="text-sm font-medium text-fg">
-              {group.title}
-            </h3>
-            <ul className="mt-1 divide-y divide-border border-y border-border">
-              {group.items.map((item) => {
-                const done = isChecked(item.id);
-                return (
-                  <li key={item.id}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
-                      <input
-                        type="checkbox"
-                        checked={done}
-                        onChange={() => toggle(item.id)}
-                        className="size-4 shrink-0 cursor-pointer accent-fg"
-                      />
-                      <span
-                        className={`min-w-0 text-sm ${
-                          done ? "text-muted-fg line-through" : "text-fg"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </ModalDialog>
+    <div className="flex flex-col gap-6">
+      {prepGroups.map((group) => (
+        <section key={group.id} aria-labelledby={`prep-${group.id}`}>
+          <h3 id={`prep-${group.id}`} className="font-serif text-base font-bold text-fg">
+            {group.title}
+          </h3>
+          <ul className="record-check-list mt-2">
+            {group.items.map((item) => {
+              const done = isChecked(item.id);
+              return (
+                <li key={item.id}>
+                  <label
+                    className="record-check-item record-check-item-prep"
+                    data-status={done ? "confirmed" : "pending"}
+                    data-prep-id={item.id}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={done}
+                      onChange={() => toggle(item.id)}
+                      aria-label={`要帶${item.label}`}
+                      className="size-4 shrink-0 cursor-pointer accent-fg"
+                    />
+                    <span className={`min-w-0 text-sm font-medium ${done ? "text-ink/65" : "text-ink"}`}>
+                      {item.label}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

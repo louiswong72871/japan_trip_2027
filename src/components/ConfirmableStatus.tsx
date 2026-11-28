@@ -1,112 +1,88 @@
-import { useId, useState } from "react";
 import { confirmationItems } from "../data/confirmations";
 import { useConfirmations } from "../hooks/useConfirmations";
-import { Button } from "./Button";
-import { StatusBadge } from "./StatusBadge";
 
 export function ConfirmableStatus({
   id,
-  compact = false,
 }: {
   id: string;
   compact?: boolean;
 }) {
-  const { get, confirm, revert, setNote } = useConfirmations();
-  const resolved = get(id);
-  const { item, status, note, badge } = resolved;
-  const [draft, setDraft] = useState(note);
-  const [editing, setEditing] = useState(false);
-  const noteId = useId();
+  const { get, setStatus } = useConfirmations();
+  const { item, status, badge } = get(id);
   const confirmed = status === "confirmed";
-
-  const saveNote = () => {
-    setNote(id, draft);
-    setEditing(false);
-  };
+  const rejected = status === "rejected";
 
   return (
-    <div className={compact ? "mt-2" : ""}>
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge tone={confirmed ? "confirmed" : "pending"}>{badge}</StatusBadge>
-        {item.optional ? <StatusBadge tone="info">備選</StatusBadge> : null}
-        <span className="text-base font-medium text-fg">{item.label}</span>
-      </div>
-      {item.canvasNote ? (
-        <p className="mt-1 text-base text-muted-fg">{item.canvasNote}</p>
-      ) : null}
-      {note ? (
-        <p className="mt-1 text-base text-fg">
-          <span className="text-muted-fg">確認備註：</span>
-          {note}
-        </p>
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
-        {confirmed ? (
-          <Button variant="secondary" onClick={() => revert(id)}>
-            改回待確認
-          </Button>
-        ) : (
-          <Button variant="primary" onClick={() => confirm(id, draft || note)}>
-            標為已確認
-          </Button>
-        )}
-        <Button
-          variant="secondary"
-          aria-expanded={editing}
-          aria-controls={noteId}
-          onClick={() => {
-            setDraft(note);
-            setEditing((value) => !value);
-          }}
-        >
-          {editing ? "取消備註" : note ? "改備註" : "確認備註"}
-        </Button>
-      </div>
-      {editing ? (
-        <div id={noteId} className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <input
-            type="text"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                saveNote();
-              }
-            }}
-            placeholder="例如：已在官網下訂，或電郵已對過"
-            aria-label={`${item.label}的確認備註`}
-            maxLength={200}
-            className="min-h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-border bg-card px-3 text-base text-fg"
-          />
-          <Button variant="secondary" onClick={saveNote}>
-            儲存備註
-          </Button>
+    <div className="confirm-card" data-status={status}>
+      <div className="flex flex-col gap-3">
+        <div className="min-w-0">
+          {badge === "已核實" ? (
+            <p className="text-xs font-bold text-ink">{badge}</p>
+          ) : null}
+          <p className={`text-base font-bold text-ink${badge === "已核實" ? " mt-1" : ""}`}>
+            {item.label}
+          </p>
+          {item.optional ? (
+            <p className="mt-1 text-xs font-bold text-ink/75">僅改選備選時須買</p>
+          ) : null}
         </div>
-      ) : null}
-      <p className="mt-1 text-xs text-muted-fg">
-        只記在這部瀏覽器，不會更改真實訂單。
-      </p>
+        <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label={`${item.label}的確認`}>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={() => setStatus(id, confirmed ? "pending" : "confirmed")}
+              aria-label={`確認${item.label}`}
+            />
+            確認
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+            <input
+              type="checkbox"
+              className="confirm-reject"
+              checked={rejected}
+              onChange={() => setStatus(id, rejected ? "pending" : "rejected")}
+              aria-label={`否決${item.label}`}
+            />
+            否決
+          </label>
+        </div>
+      </div>
     </div>
   );
 }
 
 export function DayStatusList({ ids }: { ids: string[] }) {
   return (
-    <div className="divide-y divide-border border-y border-border">
+    <div className="space-y-3">
       {ids.map((id) => (
-        <div key={id} className="py-3">
-          <ConfirmableStatus id={id} />
-        </div>
+        <ConfirmableStatus key={id} id={id} />
       ))}
     </div>
+  );
+}
+
+export function DayTopAlerts({ ids, note }: { ids: string[]; note?: string }) {
+  if (ids.length === 0) {
+    return null;
+  }
+  return (
+    <section className="day-top-alerts" aria-label="本日待確認">
+      <h3 className="font-serif text-lg font-bold text-fg">待確認</h3>
+      {note ? <p className="day-top-alerts-note">{note}</p> : null}
+      <div className="day-top-alerts-list">
+        {ids.map((id) => (
+          <ConfirmableStatus key={id} id={id} />
+        ))}
+      </div>
+    </section>
   );
 }
 
 export function GapStatusList() {
   const items = confirmationItems.filter((item) => item.inGaps);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {items.map((item) => (
         <ConfirmableStatus key={item.id} id={item.id} />
       ))}

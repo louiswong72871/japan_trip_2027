@@ -1,17 +1,15 @@
 import { useRef, type ReactNode } from "react";
 import { dayPhotos } from "../data/dayPhotos";
-import { days, type DayPage } from "../data/pages";
+import { type DayPage } from "../data/pages";
 import { gsap, useGSAP } from "../motion/gsap";
+import { DayProvider } from "../hooks/useDay";
 import { DayTodos } from "./DayTodos";
 
 function chapterMeta(day: DayPage) {
-  const index = days.findIndex((entry) => entry.id === day.id);
-  const number = String(Math.max(index, 0) + 1).padStart(2, "0");
   const space = day.label.indexOf(" ");
   const datePart = space === -1 ? day.label : day.label.slice(0, space);
   const name = space === -1 ? day.heading : day.label.slice(space + 1);
   return {
-    number,
     latinDate: datePart.replaceAll("/", "."),
     name,
   };
@@ -59,7 +57,8 @@ export function DayPanel({
               {
                 autoAlpha: 1,
                 y: 0,
-                duration: 0.3,
+                duration: 0.32,
+                ease: "power2.out",
                 clearProps: "opacity,visibility,transform",
               },
               0,
@@ -69,12 +68,13 @@ export function DayPanel({
           if (nodes.length > 0) {
             timeline.fromTo(
               nodes,
-              { autoAlpha: 0, y: 8 },
+              { autoAlpha: 0, y: 10 },
               {
                 autoAlpha: 1,
                 y: 0,
-                duration: 0.3,
-                stagger: 0.05,
+                duration: 0.32,
+                stagger: 0.045,
+                ease: "power2.out",
                 clearProps: "opacity,visibility,transform",
               },
               0.08,
@@ -93,14 +93,15 @@ export function DayPanel({
   const photo = dayPhotos[day.id];
 
   return (
+    <DayProvider day={day}>
     <article
       ref={panelRef}
       role="tabpanel"
       id={`panel-${day.id}`}
       aria-labelledby={`tab-${day.id}`}
     >
-      <header className="relative">
-        <figure className="relative overflow-hidden">
+      <header className="px-4 pt-5 sm:px-10 sm:pt-8">
+        <figure className="photo-frame riso-photo relative">
           <picture>
             <source srcSet={photo.srcSet} type="image/webp" />
             <img
@@ -134,43 +135,43 @@ export function DayPanel({
           <div className="absolute inset-x-0 top-0 z-10">
             <h2
               data-day-heading
-              className="mx-auto max-w-5xl px-5 pt-6 text-white sm:px-8 sm:pt-8"
+              className="px-5 pt-6 text-white sm:px-7 sm:pt-8"
               style={{
                 textShadow: "0 1px 2px rgba(0,0,0,0.8), 0 2px 16px rgba(0,0,0,0.45)",
               }}
             >
               <span className="sr-only">{day.heading}</span>
               <span aria-hidden="true" className="block">
-                <span className="block font-sans text-sm font-medium tracking-[0.18em] text-white/90">
-                  DAY {meta.number}
-                </span>
-                <span className="mt-1.5 flex flex-wrap items-end gap-x-3 gap-y-2">
-                  <span className="font-serif text-5xl leading-none font-semibold tracking-[0.04em] sm:text-6xl">
+                <span className="flex flex-wrap items-end gap-x-3 gap-y-2">
+                  <span className="font-display text-[1.7rem] leading-none font-bold tracking-wide text-white sm:text-[2.35rem]">
                     {meta.latinDate}
                   </span>
-                  <span className="mb-1 inline-flex min-h-8 items-center rounded-full bg-accent px-3 text-sm font-medium tracking-[0.12em] text-on-accent shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+                  <span className="nb-frame mb-0.5 inline-flex min-h-9 items-center bg-pink px-3.5 py-1 font-serif text-base font-bold text-ink sm:text-lg">
                     {meta.name}
                   </span>
                 </span>
               </span>
             </h2>
           </div>
-          <figcaption className="absolute right-5 bottom-3 z-10 max-w-[min(100%-2.5rem,24rem)] text-right text-xs text-white/90 sm:right-8">
+          <figcaption className="absolute right-4 bottom-3 z-10 max-w-[min(100%-2rem,24rem)] text-right sm:right-6">
             <a
               href={photo.href}
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-white/55 underline-offset-2"
+              className="photo-credit"
             >
               照片：{photo.credit} · {photo.license}
             </a>
           </figcaption>
         </figure>
       </header>
-      <div className="mx-auto max-w-5xl space-y-5 px-5 pt-6 sm:px-8 sm:pt-8">
-        <DayTodos dayId={day.id} />
-        {children}
+      <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-10 sm:pt-10">
+        <div className="space-y-7">
+          <DayTodos dayId={day.id} />
+          {children}
+        </div>
       </div>
     </article>
+    </DayProvider>
   );
 }

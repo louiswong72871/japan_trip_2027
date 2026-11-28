@@ -64,11 +64,11 @@ export function IntroWipe({
         return;
       }
 
-      gsap.set(target, { scale: 1.06, transformOrigin: "50% 0%" });
+      gsap.set(target, { autoAlpha: 1, transformOrigin: "50% 0%" });
       gsap.set(overlay, { autoAlpha: 1, yPercent: 0 });
 
       const timeline = gsap.timeline({
-        defaults: { ease: "power2.out" },
+        defaults: { ease: "power3.in" },
         onComplete: () => {
           markIntroSeen();
           hide();
@@ -80,18 +80,9 @@ export function IntroWipe({
         {
           yPercent: -100,
           duration: motionDuration.introWipe,
-          ease: "power3.inOut",
+          ease: "power3.in",
         },
-        0.2,
-      );
-      timeline.to(
-        target,
-        {
-          scale: 1,
-          duration: motionDuration.introScale,
-          ease: "power3.out",
-        },
-        0.15,
+        0.25,
       );
 
       return () => {
@@ -110,7 +101,7 @@ export function IntroWipe({
   return (
     <div
       ref={overlayRef}
-      className="pointer-events-none fixed inset-0 z-[100] bg-accent"
+      className="pointer-events-none fixed inset-0 z-[100] bg-pink"
       aria-hidden="true"
     />
   );

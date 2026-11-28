@@ -8,15 +8,15 @@ export function DataTable({
   rows: ReactNode[][];
 }) {
   return (
-    <div className="table-scroller overflow-hidden rounded-[var(--radius)] border border-border bg-card">
+    <div className="table-scroller nb-card overflow-x-auto">
       <table className="w-full min-w-[20rem] border-collapse text-left text-base">
         <thead>
-          <tr className="border-b border-border bg-muted">
+          <tr className="bg-yellow text-ink">
             {columns.map((column) => (
               <th
                 key={column}
                 scope="col"
-                className="px-3 py-2.5 font-semibold whitespace-nowrap text-fg"
+                className="border-b-[3px] border-ink px-4 py-3 font-bold whitespace-nowrap"
               >
                 {column}
               </th>
@@ -25,12 +25,12 @@ export function DataTable({
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-b border-border last:border-b-0">
+            <tr key={index} className={index % 2 === 0 ? "bg-card" : "bg-cyan/50"}>
               {row.map((cell, cellIndex) => (
                 <td
                   key={cellIndex}
-                  className={`px-3 py-3 align-top text-pretty ${
-                    cellIndex === 0 ? "font-medium text-fg" : "text-fg"
+                  className={`border-b border-border/40 px-4 py-3.5 align-top text-pretty ${
+                    cellIndex === 0 ? "font-bold text-fg" : "text-fg"
                   }`}
                 >
                   {cell}

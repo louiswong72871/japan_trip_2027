@@ -143,3 +143,27 @@ export function IconArrowUp(props: IconProps) {
     </TabIcon>
   );
 }
+
+export function IconMap(props: IconProps) {
+  const { title, ...rest } = props;
+  return (
+    <svg
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="var(--cyan)"
+      stroke="#000"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden={title ? undefined : true}
+      role={title ? "img" : undefined}
+      {...rest}
+    >
+      {title ? <title>{title}</title> : null}
+      <path d="M12 21s7-6.8 7-11.2A7 7 0 0 0 5 9.8C5 14.2 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.35" fill="#000" stroke="none" />
+    </svg>
+  );
+}
+

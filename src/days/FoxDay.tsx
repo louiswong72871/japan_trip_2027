@@ -1,12 +1,14 @@
-import { DayStatusList } from "../components/ConfirmableStatus";
-import { DaySchedule } from "../components/Alternatives";
-import { DataTable } from "../components/DataTable";
+import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
+import { MustBuy, RestaurantCardBody } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
+import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
-import { Timeline } from "../components/Timeline";
+import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
+import { foodPhotos } from "../data/foodPhotos";
 import { refs } from "../data/refs";
 
 const day = days[2];
@@ -14,56 +16,23 @@ const day = days[2];
 export function FoxDay() {
   return (
     <DayPanel day={day}>
-      <DayStatusList ids={["fox-transport"]} />
+      <DayTopAlerts ids={["fox-transport"]} />
       <DaySchedule
         alternatives={
-          <>
-            <DataTable
-              columns={["情況", "改做"]}
-              rows={[
-                ["錯過或坐滿 10:15", "改乘 13:05 開、13:39 到的第 2 便，或站前的士上山（官方約 20 分）"],
-                ["惡天提早關門", "改乘 12:10 開、12:46 到白石藏王的第 1 便"],
-                ["趕不上 15:00 末班", "請村職員叫的士，再乘上列回程新幹線；末班 23:13"],
-              ]}
-            />
-            <DataTable
-              columns={["團", "集合／出發", "去哪、做什麼", "時長／回程"]}
-              rows={[
-                [
-                  "KKday 20358 狐狸村＋松島拼車",
-                  <>
-                    <TextLink href={refs.mapsHotelSendaiEast.href}>JR仙台站東口</TextLink>
-                    ：08:30 或 09:00；出發前 10 分到。由酒店（西口）經西口過東西自由通路，約 8–12 分（估算，含 5F）。
-                  </>,
-                  "狐狸村；松島遊船（丸文松島汽船 2號櫃位換票）；食物券換魚餅、烤蠔。餐自理。司機日文、無導覽",
-                  "約 8 小時 30 分，東口解散。最少人數以頁面為準。遊船停駛退還 1,200 日圓。含烤蠔兌換，不是一餐，也會壓縮狐狸村時間。尚未下訂",
-                ],
-                [
-                  "KKday 23981 狐狸村包車半日",
-                  "08:00–13:00 自選；JR仙台站或附近酒店接送，本酒店可用",
-                  "只去狐狸村，園內約 90 分；單程車程約 90 分。日文司機、無導遊。按車計費",
-                  "約 4.5 小時，送回出發點。最少 1 人。尚未下訂（2026-11-14 查）",
-                ],
-                [
-                  <TextLink key="klook-fox-ginzan" href={refs.klookFoxGinzan.href}>Klook 狐狸村＋銀山溫泉一日遊</TextLink>,
-                  "08:30–18:30；仙台出發，集合以憑證為準。最少 3 人",
-                  "狐狸村與銀山溫泉。中文導覽僅 4 人以上才隨行",
-                  "約 10 小時回仙台。尚未下訂（2026-11-19 查）",
-                ],
-                [
-                  "狐狸村＋樹冰同日團",
-                  "KKday、Klook 均有",
-                  "會把狐狸村與樹冰（或宮城澄川雪上車）排同一天",
-                  "不採用",
-                ],
-              ]}
-            />
-          </>
-        }
-        timeline={
-          <Timeline
-            items={[
+          <AlternativeSlots
+            visitModes={[
               {
+                attractionId: "fox-village",
+                defaultMode: "self",
+                periods: [
+                  {
+                    label: "早上",
+                    self: {
+                      id: "fox-self-transit",
+                      children: (
+                        <Timeline
+                    items={[
+                      {
                 title: "酒店 5F 出發",
                 description: "09:10–09:15（估算）",
                 detail: (
@@ -77,40 +46,46 @@ export function FoxDay() {
                 ),
                 link: { href: refs.mapsHotelSendaiWalk.href, label: "Google 地圖：酒店步行至仙台駅" },
               },
-              {
-                title: "新幹線往白石藏王",
-                description: "主線 09:41–09:55",
+                {
+                title: "新幹線往白石蔵王駅",
+                description: "09:41–09:55",
                 price: "自由席片道約 1,690 日圓",
                 detail: (
                   <TimeList
+                    selectable
+                    listId="fox:main:shinkansen-outbound"
+                    defaultSelectedId="09:41"
                     intro="現行平日表，趕 10:15 巴士第 1 便（出發前再對 2027年1月）："
                     times={[
-                      "08:07 開、08:20 到，やまびこ 126號",
-                      "08:40 開、08:53 到，やまびこ 128號",
-                      "09:41 開、09:55 到，やまびこ 132號（主線）",
+                      { id: "08:07", label: "08:07 開、08:20 到，やまびこ 126號" },
+                      { id: "08:40", label: "08:40 開、08:53 到，やまびこ 128號" },
+                      { id: "09:41", label: "09:41 開、09:55 到，やまびこ 132號" },
                     ]}
-                    note="仙台 14番線開，白石藏王 2番線到。不要乘不停白石藏王的はやぶさ／こまち。指定席用えきねっと再查。自由席價為第三方報價，出發前再對。"
+                    note="仙台 14番線開，白石蔵王駅 2番線到。不要乘不停白石蔵王駅的はやぶさ／こまち。指定席用えきねっと再查。自由席價為第三方報價，出發前再對。"
                   />
                 ),
                 link: { href: refs.mapsShiroishiZao.href, label: "Google 地圖：白石蔵王駅" },
               },
-              {
+                {
                 title: "循環巴士往狐狸村",
-                description: "主線 10:15–10:49",
+                description: "10:15–10:49",
                 price: "大人 1,000 日圓",
                 detail: (
                   <TimeList
+                    selectable
+                    listId="fox:main:bus-to-village"
+                    defaultSelectedId="10:15"
                     intro="タケヤ交通 白石蔵王山麓循環線；官方只標便數。1/12 平日不能用山麓アクセス線："
                     times={[
-                      "10:15 開、10:49 到（第 1 便，主線）",
-                      "13:05 開、13:39 到（第 2 便）",
+                      { id: "10:15", label: "10:15 開、10:49 到（第 1 便）" },
+                      { id: "13:05", label: "13:05 開、13:39 到（第 2 便）" },
                     ]}
-                    note="白石藏王站前上車，在站前等車。不定預約；滿員改乘下一班。"
+                    note="白石蔵王駅前上車，在站前等車。不定預約。錯過或滿員 10:15 可改乘 13:05 第 2 便，或改乘白石蔵王駅前的士。"
                   />
                 ),
               },
-              {
-                title: "狐狸村（日間必去）",
+                {
+                title: "狐狸村",
                 description: "10:49–15:00",
                 price: "入場 1,500 日圓，現場現金",
                 detail: (
@@ -119,6 +94,7 @@ export function FoxDay() {
                       "無前售票",
                       "冬季營業 9:00–16:00，最終入場 15:30",
                       "暴風雪可縮短；雨天照常",
+                      "園內官方賣店有キツネグッズ，15:00 離場前買；售價出發前再對",
                       "15:00 必須離場趕末班",
                       "自備午餐",
                     ]}
@@ -126,40 +102,205 @@ export function FoxDay() {
                 ),
                 link: { href: refs.mapsFoxVillage.href, label: "Google 地圖：宮城蔵王キツネ村" },
               },
-              {
-                title: "循環巴士回白石藏王",
-                description: "主線 15:00–15:36",
+                    ]}
+                    idScope="fox:早上"
+                  />
+                      ),
+                    },
+                    tour: {
+                      id: "fox-morning-kkday-23981",
+                      children: (
+                        <>
+                          <Timeline
+                        items={[
+                          {
+                            kind: "transport",
+                            title: "酒店或仙台駅接送出發",
+                            description: "08:00–13:00 自選",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "JR仙台站或附近酒店接送，本酒店可用",
+                                  "只去狐狸村，不是松島或樹冰團",
+                                  "單程車程約 90 分；園內約 90 分",
+                                  "日文司機、無導遊。按車計費",
+                                  "約 4.5 小時，送回出發點。最少 1 人",
+                                  "尚未下訂（2026-11-14 查）",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsHotelSendaiWalk.href, label: "Google 地圖：酒店步行至仙台駅" },
+                          },
+                        ]}
+                      />
+                      <p className="text-base">
+                        <TextLink href={refs.kkdayFoxPrivate.href}>KKday 23981</TextLink>
+                      </p>
+                        </>
+                      ),
+                    },
+                  },
+                  {
+                    label: "下午",
+                    self: {
+                      id: "fox-self-transit",
+                      children: (
+                        <Timeline
+                    items={[
+                      {
+                title: "循環巴士回白石蔵王駅",
+                description: "15:00–15:36",
                 price: "大人 1,000 日圓",
                 detail: (
                   <TimeList
+                    selectable
+                    listId="fox:main:bus-from-village"
+                    defaultSelectedId="15:00"
                     times={[
-                      "12:10 開、12:46 到（第 1 便；惡天提早關門時）",
-                      "15:00 開、15:36 到（第 2 便／末班，主線）",
+                      { id: "12:10", label: "12:10 開、12:46 到（第 1 便；惡天提早關門時）" },
+                      { id: "15:00", label: "15:00 開、15:36 到（第 2 便／末班）" },
                     ]}
+                    note="惡天提早關門可改乘 12:10 回白石蔵王駅；錯過 15:00 末班請職員叫的士回白石蔵王駅。"
                   />
                 ),
               },
-              {
+                {
                 title: "新幹線回仙台",
-                description: "主線 16:51–17:05",
+                description: "16:51–17:05",
                 price: "自由席片道約 1,690 日圓",
                 detail: (
                   <TimeList
-                    intro="現行平日表。末班循環巴士 15:36 到白石蔵王（出發前再對 2027年1月）："
+                    selectable
+                    listId="fox:main:shinkansen-return"
+                    defaultSelectedId="16:51"
+                    intro="現行平日表。末班循環巴士 15:36 到白石蔵王駅（出發前再對 2027年1月）："
                     times={[
-                      "15:51 開、16:05 到，やまびこ 141號（較緊）",
-                      "16:51 開、17:05 到，やまびこ 143號（主線，較穩）",
-                      "17:24 開、17:39 到，やまびこ 67號（盛岡行；平日表標時刻變更）",
-                      "17:51 開、18:06 到，やまびこ 145號",
-                      "18:49 開、19:03 到，やまびこ 149號",
-                      "19:50 開、20:04 到，やまびこ 153號",
-                      "21:09 開、21:23 到，やまびこ 157號",
-                      "21:28 開、21:42 到，やまびこ 219號",
-                      "23:13 開、23:27 到，やまびこ 223號（末班）",
+                      { id: "15:51", label: "15:51 開、16:05 到，やまびこ 141號（較緊）" },
+                      { id: "16:51", label: "16:51 開、17:05 到，やまびこ 143號（較穩）" },
+                      { id: "17:24", label: "17:24 開、17:39 到，やまびこ 67號（盛岡行；平日表標時刻變更）" },
+                      { id: "17:51", label: "17:51 開、18:06 到，やまびこ 145號" },
+                      { id: "18:49", label: "18:49 開、19:03 到，やまびこ 149號" },
+                      { id: "19:50", label: "19:50 開、20:04 到，やまびこ 153號" },
+                      { id: "21:09", label: "21:09 開、21:23 到，やまびこ 157號" },
+                      { id: "21:28", label: "21:28 開、21:42 到，やまびこ 219號" },
+                      { id: "23:13", label: "23:13 開、23:27 到，やまびこ 223號（末班）" },
                     ]}
-                    note="白石藏王 1番線開。走西口回酒店。指定席用えきねっと再查。"
+                    note="白石蔵王駅 1番線開。走西口回酒店。指定席用えきねっと再查。"
                   />
                 ),
+              },
+                    ]}
+                    idScope="fox:下午"
+                  />
+                      ),
+                    },
+                    tour: {
+                      id: "fox-morning-kkday-23981",
+                      children: (
+                        <>
+                          <TimeList
+                      times={[
+                        "JR仙台站或附近酒店接送，本酒店可用",
+                        "約 4.5 小時，送回出發點",
+                      ]}
+                    />
+                    <p className="text-base">
+                      <TextLink href={refs.kkdayFoxPrivate.href}>KKday 23981</TextLink>
+                    </p>
+                        </>
+                      ),
+                    },
+                  },
+                ],
+              },
+            ]}
+            supplements={[
+              {
+                label: "晚上",
+                children: (
+                  <>
+                    <AlternativeActivity
+                      kind="restaurant"
+                      id="fox-evening-zenjiro"
+                      title="せり草庵滿座或未預約到，改去たんや善治郎駅前本店"
+                      link={{ href: refs.mapsHotelZenjiro.href, label: "Google 地圖：酒店步行至善治郎駅前本店" }}
+                    >
+                      <RestaurantCardBody
+                        name="たんや善治郎 仙台駅前本店"
+                        hours="11:00–23:00，LO 22:30"
+                        share={[{ href: refs.zenjiroReview.href, label: refs.zenjiroReview.title }]}
+                      >
+                        <TimeList
+                          times={[
+                            "平日 15:00–19:00 可致電預約（022-723-1877）",
+                            "由酒店走西口約 5–8 分（估算）",
+                          ]}
+                        />
+                      </RestaurantCardBody>
+                    </AlternativeActivity>
+                  </>
+                ),
+              },
+            ]}
+          />
+        }
+        timeline={
+          <TimelinePeriods
+            periods={[
+              {
+                label: "早上",
+                items: [],
+              },
+              {
+                label: "下午",
+                items: [],
+              },
+              {
+                label: "晚上",
+                items: [
+                  {
+                    title: "せり草庵吃芹鍋",
+                    description: "約 17:20 回酒店後；17:00–22:00，料理 LO 21:30",
+                    detail: (
+                      <>
+                        <TimeList
+                          times={[
+                            "一月是根芹當季。宮城縣官方推薦此店的合鴨仙台せり鍋",
+                            "官方：仙台駅徒歩 3 分；由酒店約 6–10 分（估算，含 5F）",
+                            "平日 17:00–22:00，料理 LO 21:30；1/12 星期二有開",
+                            "味太助本店這天定休",
+                            "四人可先致電預約 022-217-1660；官方未標鍋物價格，出發前再對",
+                          ]}
+                        />
+                        <ShareLinks
+                          links={[
+                            { href: refs.seriNabeOfficial.href, label: refs.seriNabeOfficial.title },
+                            { href: refs.seriNabeFeature.href, label: refs.seriNabeFeature.title },
+                            { href: refs.serisoan.href, label: refs.serisoan.title },
+                          ]}
+                        />
+                      </>
+                    ),
+                    image: foodPhotos.seriNabe,
+                    link: { href: refs.mapsHotelSerisoan.href, label: "Google 地圖：酒店步行至せり草庵" },
+                  },
+                ],
+              },
+            ]}
+          />
+        }
+        mustBuy={
+          <MustBuy
+            items={[
+              {
+                id: "fox-goods",
+                kind: "goods",
+                periods: ["下午"],
+                item: "狐狸村官方賣店グッズ",
+                shop: { href: refs.mapsFoxVillage.href, label: "宮城蔵王キツネ村" },
+                walk: "園內賣店",
+                hours: "跟村落冬季營業 9:00–16:00；須 15:00 離場趕末班巴士",
+                price: "售價出發前再對",
               },
             ]}
           />
@@ -175,13 +316,20 @@ export function FoxDay() {
           refs.yamabiko141,
           refs.yamabiko143,
           refs.shiroishiDown,
-          refs.kkdayFoxMatsushima,
+          refs.foxAccess,
           refs.kkdayFoxPrivate,
-          refs.klookFoxGinzan,
           refs.mapsHotelSendaiWalk,
           refs.mapsHotelSendaiEast,
           refs.mapsShiroishiZao,
           refs.mapsFoxVillage,
+          refs.foxFacilities,
+          refs.serisoan,
+          refs.seriNabeOfficial,
+          refs.seriNabeFeature,
+          refs.mapsHotelSerisoan,
+          refs.zenjiroShops,
+          refs.zenjiroReview,
+          refs.mapsHotelZenjiro,
         ]}
       />
     </DayPanel>

@@ -1,7 +1,7 @@
 import type { DayId } from "./pages";
 
 export type PendingKind = "unordered" | "unconfirmed" | "unarranged";
-export type ConfirmStatus = "pending" | "confirmed";
+export type ConfirmStatus = "pending" | "confirmed" | "rejected";
 
 export type ConfirmationItem = {
   id: string;
@@ -133,7 +133,7 @@ export const confirmationItems: ConfirmationItem[] = [
   },
   {
     id: "sumo",
-    label: "1/17 初場所（備選）",
+    label: "1/17 初場所",
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位。",
@@ -143,7 +143,7 @@ export const confirmationItems: ConfirmationItem[] = [
   },
   {
     id: "ghibli",
-    label: "1/17 ジブリ美術館（備選）",
+    label: "1/17 ジブリ美術館",
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "只在已有日時指定票時改走。2026-12-10 10:00（日本時間）開賣；無票不要當主線。",
@@ -200,7 +200,11 @@ export function readConfirmations(): Record<string, StoredConfirmation> {
         continue;
       }
       const entry = value as { status?: unknown; note?: unknown };
-      if (entry.status !== "pending" && entry.status !== "confirmed") {
+      if (
+        entry.status !== "pending" &&
+        entry.status !== "confirmed" &&
+        entry.status !== "rejected"
+      ) {
         continue;
       }
       result[id] = {

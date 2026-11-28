@@ -1,12 +1,13 @@
-import { DayStatusList } from "../components/ConfirmableStatus";
-import { DaySchedule } from "../components/Alternatives";
-import { DataTable } from "../components/DataTable";
+import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { AlternativeSlots, DaySchedule } from "../components/Alternatives";
+import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
-import { Timeline } from "../components/Timeline";
+import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
+import { foodPhotos } from "../data/foodPhotos";
 import { refs } from "../data/refs";
 
 const day = days[1];
@@ -14,64 +15,104 @@ const day = days[1];
 export function GinzanDay() {
   return (
     <DayPanel day={day}>
-      <DayStatusList ids={["kkday-183402", "bus-1-11"]} />
+      <DayTopAlerts ids={["kkday-183402", "bus-1-11"]} />
       <DaySchedule
         alternatives={
-          <>
-            <Timeline
-              items={[
-                {
-                  title: "酒店出發，乘 22番高速巴士至山形",
-                  description: "可早於 12:45",
-                  detail: "仍用現行土日祝表。片道 1,100 日圓。",
-                },
-                {
-                  title: "山形站前轉乘往大正ろまん館",
-                  description: "山交巴士",
-                  detail:
-                    "停車序：山形駅前、山形駅西口、大正ろまん館。具體班次出發前再對山交時刻表。",
-                  link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
-                },
-                {
-                  title: "大正ろまん館轉官方接駁",
-                  description: "每 20 分一班",
-                  detail: (
-                    <TimeList
-                      times={[
-                        "館發：每時 00、20、40",
-                        "村發：每時 10、30、50",
-                        "往路末班 18:00，復路末班 19:30",
-                      ]}
-                      note="車程約 10 分。2026-12-19 起，14:00–18:00 往返 1,500 日圓（提前預訂 1,200）。建議前一日 17:00 前預約。積雪時或只到銀山莊前，再步行約 10 分。"
-                    />
-                  ),
-                },
-                {
-                  title: "在溫泉街看夜景，趕復路末班",
-                  description: "最遲 19:30 離村",
-                  detail: "優先乘「往路開出 90 分後」的復路班。",
-                  link: { href: refs.mapsGinzanOnsen.href, label: "Google 地圖：銀山温泉" },
-                },
-                {
-                  title: "回山形站，再乘高速巴士回仙台",
-                  description: "現行有 20:33、21:03，末班約 21:33",
-                  detail: "末班約 22:41 到仙台，再走西口回酒店。出發前再對。",
-                },
-              ]}
-            />
-            <DataTable
-              columns={["情況", "改做"]}
-              rows={[
-                ["錯過 13:10", "13:25（14:32 到）；13:40（14:47 到）自行前往仍可用"],
-                ["改乘仙山線", "官方寫快速約 1 小時 5 分；不虛構發車分鐘，出發前對 JR 時刻表"],
-              ]}
-            />
-          </>
-        }
-        timeline={
-          <Timeline
-            items={[
+          <AlternativeSlots
+            visitModes={[
               {
+                attractionId: "ginzan",
+                defaultMode: "tour",
+                periods: [
+                  {
+                    label: "下午",
+                    self: {
+                      id: "ginzan-afternoon-highway-bus",
+                      children: (
+                        <>
+                          <Timeline
+                        items={[
+                          {
+                            kind: "transport",
+                            title: "酒店出發，步行至 22番",
+                            description: "視班次；13:10 約 12:45 出發（估算）",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "由酒店步行約 4–5 分（估算；約 150 公尺，酒店在 5F）至仙台站前 22番（青葉通り旧エデン）",
+                                  "酒店在西口，不是東口 76 番",
+                                  "另留買票排隊時間",
+                                  "趕 13:25 約 13:00 前到站；趕 13:40 約 13:15 前到站（估算）",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "高速巴士往山形駅前",
+                            description: "現行土日祝表",
+                            price: "片道 1,100 日圓",
+                            detail: (
+                              <TimeList
+                                selectable
+                                listId="ginzan:alt-self:highway-to-yamagata"
+                                intro="1/11 是成人の日，用現行土日祝表（2026年4月1日改正），出發前再對 2027年1月："
+                                times={[
+                                  { id: "13:10", label: "13:10 開、14:17 到山形駅前" },
+                                  { id: "13:25", label: "錯過則 13:25 開、14:32 到" },
+                                  { id: "13:40", label: "再遲 13:40 開、14:47 到；自行前往仍可用" },
+                                ]}
+                                note="已確認：山交バス／宮城交通官方土日祝表，查閱 2026-11-21。若高速巴士停駛可改乘 JR 仙山線至山形，出發前對 JR 時刻表。"
+                              />
+                            ),
+                          },
+                          {
+                            kind: "transport",
+                            title: "山形駅前轉山交巴士往大正ろまん館",
+                            description: "班次出發前再對",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "不是由仙台酒店走路可到",
+                                  "停車序：山形駅前、山形駅西口、大正ろまん館",
+                                  "官方時刻表的發車分鐘尚未核實，不虛構；出發前再對山交時刻表",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "大正ろまん館轉官方接駁入村",
+                            description: "每 20 分一班",
+                            price: "14:00–18:00 往返 1,500 日圓（提前預訂 1,200）",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "館發：每時 00、20、40",
+                                  "村發：每時 10、30、50",
+                                  "往路末班 18:00，復路末班 19:30，車程約 10 分",
+                                  "2026-12-19 起實施時間帶票價；建議前一日 17:00 前預約",
+                                  "無預約也可乘，但可能久候",
+                                  "積雪時或只到銀山莊前，再步行約 10 分",
+                                  "優先乘「往路開出 90 分後」的復路班",
+                                ]}
+                                note="已確認：尾花沢市規制事務局官方接駁頁，查閱 2026-11-21。"
+                              />
+                            ),
+                          },
+                        ]}
+                      />
+                        </>
+                      ),
+                    },
+                    tour: {
+                      id: "ginzan-tour-kkday-183402",
+                      children: (
+                        <Timeline
+                      items={[
+                      {
                 title: "酒店出發",
                 description: "12:45（估算）",
                 detail: (
@@ -85,7 +126,7 @@ export function GinzanDay() {
                 ),
                 link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
               },
-              {
+                {
                 title: "高速巴士往山形",
                 description: "13:10–14:17",
                 price: "片道 1,100 日圓",
@@ -95,11 +136,13 @@ export function GinzanDay() {
                       "22番上車",
                       "1/11 是成人の日，現行土日祝表（2026年4月1日改正），出發前再對 2027年1月",
                       "到站後轉東口，15:00 前到集合點",
+                      "14:17 到站至 15:00 前到集合點之間，可在東口 S-PAL 2F 丹野こんにゃく買玉こんにゃく當小食。官方月曜 9:30–19:30（準 S-PAL）。不要坐下來吃正餐，以免錯過 15:20 集合。2027年當日營業未公布，現行參考，出發前再對",
                     ]}
+                    note="若高速巴士停駛可改乘 JR 仙山線至山形，出發前對 JR 時刻表。"
                   />
                 ),
               },
-              {
+                {
                 title: "東口集合，開出跟團",
                 description: "15:20 集合，15:30 開出",
                 detail: (
@@ -123,31 +166,102 @@ export function GinzanDay() {
                   />
                 ),
               },
-              {
+                {
                 title: "大正浪漫館轉接駁",
                 description: "16:50",
                 detail: "若當日須轉乘。接駁費團不含。",
                 link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
               },
-              {
+                {
                 title: "銀山溫泉街",
                 description: "約 16:50–18:20",
                 detail: (
-                  <TimeList
-                    times={[
-                      "停留約 90 分",
-                      "不適合作正餐；午餐留在仙台，晚餐優先山形站附近",
-                    ]}
-                  />
+                  <>
+                    <TimeList
+                      times={[
+                        "停留約 90 分，不適合作正餐",
+                        "可到伊豆の華點揚げ茄子おろしそば或蕎麦ソフト。11:00–18:00，LO 17:30；茶刻甘味 14:30–18:00。水曜定休，1/11 月曜現行有開，不定期休。酒刻要預約，本行程不另訂。團約 16:50 到，趕 LO 偏緊。2027年當日營業未公布，現行參考，出發前再對",
+                        "入口附近江戸屋可買胡桃餅菓子或山形漬物。冬期至 18:30，年中無休。2027年當日營業未公布，現行參考",
+                      ]}
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsGinzanOnsen.href, label: "Google 地圖：銀山温泉" },
               },
-              {
+                    ]}
+                      idScope="ginzan:下午"
+                    />
+                      ),
+                    },
+                  },
+                  {
+                    label: "晚上",
+                    self: {
+                      id: "ginzan-afternoon-highway-bus",
+                      children: (
+                        <>
+                          <Timeline
+                      items={[
+                        {
+                          title: "在銀山温泉街",
+                          description: "最遲 19:30 離村",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "優先乘「往路開出 90 分後」的復路班",
+                                "復路末班 19:30，車程約 10 分回大正ろまん館",
+                                "積雪時或從銀山莊前再步行約 10 分",
+                                "街上可到伊豆の華或江戸屋；正餐回仙台後再吃利久",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsGinzanOnsen.href, label: "Google 地圖：銀山温泉" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "大正ろまん館轉山交巴士回山形駅前",
+                          description: "班次出發前再對",
+                          detail: "不虛構發車分鐘。到站後轉 1 番乘高速巴士。",
+                          link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "高速巴士回仙台，走西口回酒店",
+                          description: "現行土日祝表",
+                          price: "片道 1,100 日圓",
+                          detail: (
+                            <TimeList
+                              selectable
+                              listId="ginzan:alt-night:highway-to-sendai"
+                              intro="山形駅前 1 番開，現行土日祝表（2026年4月1日改正），出發前再對 2027年1月："
+                              times={[
+                                { id: "20:33", label: "20:33 開、21:41 到仙台駅前" },
+                                { id: "21:03", label: "21:03 開、22:11 到" },
+                                { id: "21:33", label: "21:33 開、22:41 到（末班）" },
+                                "走西口回酒店，官方徒步約 3 分，另加 5F",
+                                "若要在仙台吃晚餐，到站後可先走西口至利久 西口本店（料理 LO 22:00）。20:33 到 21:41 較寬裕；21:33 末班約 22:41 到則已過 LO。2027年當日營業未公布，現行參考",
+                              ]}
+                              note="已確認：山交バス官方土日祝表，查閱 2026-11-21。"
+                            />
+                          ),
+                          link: { href: refs.mapsWalk.href, label: "Google 地圖：西口步行至酒店" },
+                        },
+                      ]}
+                    />
+                        </>
+                      ),
+                    },
+                    tour: {
+                      id: "ginzan-tour-kkday-183402",
+                      children: (
+                        <Timeline
+                      items={[
+                      {
                 title: "返回接駁，山形站解散",
                 description: "18:20 回程，20:00 解散",
                 detail: "解散後轉站前 1 番。",
               },
-              {
+                {
                 title: "高速巴士回仙台（較穩）",
                 description: "20:33–21:41",
                 price: "片道 1,100 日圓",
@@ -157,10 +271,100 @@ export function GinzanDay() {
                       "山形站前 1 番上車",
                       "不要趕 20:13",
                       "走西口回酒店，約 21:55 到",
+                      "若要在仙台吃晚餐，到站後先走西口至牛たん炭焼 利久 西口本店（西口徒歩約 4 分）。晚餐 17:00–22:30，料理 LO 22:00；無休。1/11 是祝日，現行月～金與土日晚餐時段相同，祝日分段出發前再對。時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及。2027年當日營業未公布，現行參考",
                     ]}
                   />
                 ),
                 link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
+              },
+                    ]}
+                      idScope="ginzan:晚上"
+                    />
+                      ),
+                    },
+                  },
+                ],
+              },
+            ]}
+          />
+        }
+        timeline={
+          <TimelinePeriods
+            periods={[
+              {
+                label: "下午",
+                items: [],
+              },
+              {
+                label: "晚上",
+                items: [],
+              },
+            ]}
+          />
+        }
+        mustBuy={
+          <MustBuy
+            items={[
+              {
+                id: "ginzan-tanno-konnyaku",
+                kind: "goods",
+                image: foodPhotos.tamaKonnyaku,
+                periods: ["下午"],
+                item: "玉こんにゃく",
+                shop: { href: refs.mapsSpalTanno.href, label: "丹野こんにゃく エスパル山形店" },
+                walk: "山形駅東口 S-PAL 2F；集合點在 S-PAL 前",
+                hours: "官方月曜 9:30–19:30（準 S-PAL）",
+                price: "售價出發前再對",
+                when: "約 14:17 到山形駅後、15:00 前到集合點前買。不要坐下來吃正餐，以免錯過 15:20 集合。2027年當日營業未公布，現行參考。",
+                share: [
+                  { href: refs.tannoShop.href, label: refs.tannoShop.title },
+                  { href: refs.spalYamagataOfficial.href, label: refs.spalYamagataOfficial.title },
+                ],
+              },
+              {
+                id: "ginzan-izunohana",
+                kind: "restaurant",
+                image: foodPhotos.oroshiSoba,
+                periods: ["下午"],
+                item: "揚げ茄子おろしそば／蕎麦ソフト",
+                shop: { href: refs.mapsIzunohana.href, label: "伊豆の華" },
+                walk: "銀山温泉街",
+                hours: "11:00–18:00，LO 17:30；茶刻甘味 14:30–18:00。水曜定休，1/11 月曜現行有開，不定期休。酒刻要預約，本行程不另訂",
+                price: "售價出發前再對",
+                when: "團約 16:50–18:20 在街；若要坐下來吃，須趕 LO 17:30，偏緊。2027年當日營業未公布，現行參考。",
+                share: [
+                  { href: refs.izunohanaOfficial.href, label: refs.izunohanaOfficial.title },
+                  { href: refs.izunohanaReview.href, label: refs.izunohanaReview.title },
+                ],
+              },
+              {
+                id: "ginzan-edoya",
+                kind: "goods",
+                image: foodPhotos.kurumiMochi,
+                periods: ["下午"],
+                item: "胡桃餅菓子／山形漬物",
+                shop: { href: refs.mapsEdoya.href, label: "おみやげの店 江戸屋" },
+                walk: "銀山温泉入口附近，徒步約 2 分",
+                hours: "8:00–21:00，冬期至 18:30，年中無休",
+                price: "售價出發前再對",
+                when: "約 16:50–18:20 停留內可買。2027年當日營業未公布，現行參考。",
+                share: [{ href: refs.edoyaOfficial.href, label: refs.edoyaOfficial.title }],
+              },
+              {
+                id: "ginzan-rikyu-dinner",
+                kind: "restaurant",
+                image: foodPhotos.rikyuGyutan,
+                periods: ["晚上"],
+                item: "炭焼牛たん／極定食",
+                shop: { href: refs.mapsHotelRikyu.href, label: "牛たん炭焼 利久 西口本店" },
+                walk: "仙台駅西口徒歩約 4 分；到站後先去用餐再回酒店較穩",
+                hours: "晚餐 17:00–22:30，料理 LO 22:00；無休。1/11 是祝日，現行月～金與土日晚餐時段相同，祝日分段出發前再對",
+                price: "售價出發前再對",
+                when: "團約 21:41 到仙台駅前，時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及。2027年當日營業未公布，現行參考。",
+                share: [
+                  { href: refs.rikyuNishiguchi.href, label: refs.rikyuNishiguchi.title },
+                  { href: refs.rikyuReview.href, label: refs.rikyuReview.title },
+                ],
               },
             ]}
           />
@@ -179,6 +383,19 @@ export function GinzanDay() {
           refs.mapsYamagataBus1,
           refs.mapsTaishoRoman,
           refs.mapsGinzanOnsen,
+          refs.mapsHotelSendaiWalk,
+          refs.mapsWalk,
+          refs.tannoShop,
+          refs.spalYamagataOfficial,
+          refs.mapsSpalTanno,
+          refs.izunohanaOfficial,
+          refs.izunohanaReview,
+          refs.mapsIzunohana,
+          refs.edoyaOfficial,
+          refs.mapsEdoya,
+          refs.rikyuNishiguchi,
+          refs.rikyuReview,
+          refs.mapsHotelRikyu,
         ]}
       />
     </DayPanel>
