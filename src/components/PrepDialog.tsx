@@ -1,5 +1,6 @@
 import { prepGroups } from "../data/prep";
 import { usePrep } from "../hooks/usePrep";
+import { ModalDialog } from "./ModalDialog";
 
 export function PrepChecklist() {
   const { isChecked, toggle } = usePrep();
@@ -39,5 +40,19 @@ export function PrepChecklist() {
         </section>
       ))}
     </div>
+  );
+}
+
+export function PrepDialog({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <ModalDialog open={open} title="出發準備" onClose={onClose} maxWidth="36rem">
+      <PrepChecklist />
+    </ModalDialog>
   );
 }

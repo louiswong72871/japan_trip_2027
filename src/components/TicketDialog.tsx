@@ -7,6 +7,7 @@ import {
 } from "../data/ticketReminders";
 import type { DayId } from "../data/pages";
 import { useConfirmations } from "../hooks/useConfirmations";
+import { ModalDialog } from "./ModalDialog";
 import { TextLink } from "./TextLink";
 
 function TicketRow({
@@ -115,3 +116,25 @@ export function TicketChecklist({
     </div>
   );
 }
+
+export function TicketDialog({
+  open,
+  onClose,
+  onJumpDay,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onJumpDay: (id: DayId) => void;
+}) {
+  const jump = (id: DayId) => {
+    onJumpDay(id);
+    onClose();
+  };
+
+  return (
+    <ModalDialog open={open} title="購票確認" onClose={onClose} maxWidth="36rem">
+      <TicketChecklist open={open} onJump={jump} />
+    </ModalDialog>
+  );
+}
+

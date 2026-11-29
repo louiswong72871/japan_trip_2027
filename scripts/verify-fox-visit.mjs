@@ -216,8 +216,10 @@ const vite = await createServer({
 try {
   const foxMod = await vite.ssrLoadModule("/src/verify/foxVisitModes.tsx");
   const foodMod = await vite.ssrLoadModule("/src/verify/foodPeriodPlacement.tsx");
+  const sourceMod = await vite.ssrLoadModule("/src/verify/sourceDialog.tsx");
   const foxFailures = foxMod.runFoxVisitModeChecks();
   const foodFailures = foodMod.runFoodPeriodPlacementChecks();
+  const sourceFailures = sourceMod.runSourceDialogChecks();
   let failed = false;
   if (foxFailures.length > 0) {
     failed = true;
@@ -227,10 +229,10 @@ try {
     }
   } else {
     console.log("fox visit mode render checks passed");
-    console.log("- Fox and Ginzan render 自行前往／報團前往 tabs, with no extra visit-mode checkbox");
-    console.log("- Fox defaults to self-go, Ginzan defaults to the tour; saved dayId:visit:attractionId wins");
-    console.log("- only the selected itinerary is shown, consistently across that attraction's periods");
-    console.log("- KKday 23981 unconfirmed/return copy remains in the Fox tour itinerary");
+    console.log("- Fox uses a public-transport main timeline, with the 東北本線＋市民巴士 schedule and KKday 23981 in 補充, not 自行前往／報團前往 tabs");
+    console.log("- Ginzan still renders 自行前往／報團前往 tabs, with no extra visit-mode checkbox");
+    console.log("- Ginzan defaults to the tour; saved dayId:visit:attractionId wins");
+    console.log("- only the selected Ginzan itinerary is shown, consistently across that attraction's periods");
     console.log("- depart-time checkboxes stay inline; Ginzan food stays in 下午／晚上, not at the page top");
     console.log("- days without a self/tour pair do not get empty tabs");
   }
@@ -246,6 +248,17 @@ try {
     console.log("- Ginzan restaurants are not at the page top and are no longer labelled 早上; afternoon snacks and evening Sendai dinner are used instead");
     console.log("- restaurant and food cards are full width, with a checkbox to select that slot");
     console.log("- Ginzan 1/11 food cards render local PNG photos labelled as 參考圖, with no remote hotlinks");
+  }
+  if (sourceFailures.length > 0) {
+    failed = true;
+    console.error("source dialog checks failed:");
+    for (const failure of sourceFailures) {
+      console.error(`- ${failure}`);
+    }
+  } else {
+    console.log("source dialog checks passed");
+    console.log("- each day keeps a compact 參考來源 control that opens a dialog");
+    console.log("- source titles and URLs stay inside the dialog, not in the main timeline body");
   }
 
   const photoAssets = [

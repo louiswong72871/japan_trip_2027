@@ -11,7 +11,6 @@ import { SelectedTimesProvider } from "../hooks/useSelectedTimes";
 import { TodosProvider } from "../hooks/useTodos";
 
 const FOX_VISIT_KEY = "fox:visit:fox-village";
-const FOX_SELF_ID = "fox-self-transit";
 const FOX_TOUR_ID = "fox-morning-kkday-23981";
 const GINZAN_VISIT_KEY = "ginzan:visit:ginzan";
 const GINZAN_SELF_ID = "ginzan-afternoon-highway-bus";
@@ -224,69 +223,78 @@ export function runFoxVisitModeChecks(): string[] {
     "Days without a self/tour pair must not get empty visit-mode tabs",
   );
 
-  const empty = renderFoxDay(null);
-  const emptyPairs = count(empty, 'class="visit-mode-pair"');
-  expect(failures, count(empty, "1/12 狐狸村") >= 1 || count(empty, "宮城藏王狐狸村") >= 1, "Fox day heading did not render");
-  expect(failures, emptyPairs === 2, `expected 2 visit-mode tab groups (早上+下午), got ${emptyPairs}`);
-  expect(failures, count(empty, "選項1") === 0 && count(empty, "選項2") === 0, "Fox visit modes must not keep 選項1／選項2 cards");
-  expect(failures, count(empty, ">自行前往</h4>") === 0 && count(empty, ">報團前往</h4>") === 0, "Fox visit modes must use tabs, not option-card titles");
-  expect(failures, !empty.includes("交通／條件提醒"), "Fox day should no longer render a 交通／條件提醒 section after transport alternatives were folded into main-line notes");
-
-  for (const label of ["早上", "下午"] as const) {
-    expectTabs(failures, block(empty, label), `Fox default ${label}`, "self", FOX_SELF_ID);
+  function splitPeriod(label: "早上" | "下午" | "晚上"): { main: string; supplement: string } {
+    const html = block(empty, label);
+    const at = html.indexOf('class="period-supplements"');
+    if (at < 0) {
+      return { main: html, supplement: "" };
+    }
+    return { main: html.slice(0, at), supplement: html.slice(at) };
   }
-  const foxDefaultMorningPanel = panelMeta(block(empty, "早上"))?.html ?? "";
-  const foxDefaultAfternoonPanel = panelMeta(block(empty, "下午"))?.html ?? "";
-  expect(failures, foxDefaultMorningPanel.includes("09:41") && foxDefaultMorningPanel.includes("やまびこ 132號"), "Fox default self morning should show the 09:41 shinkansen");
+
+  const empty = renderFoxDay(null);
+  expect(failures, count(empty, "1/12 狐狸村") >= 1 || count(empty, "宮城藏王狐狸村") >= 1, "Fox day heading did not render");
   expect(
     failures,
-    !foxDefaultMorningPanel.includes("KKday 23981") && !foxDefaultMorningPanel.includes("尚未下訂"),
-    "Fox default self must not also render the tour itinerary in the 早上 panel",
+    count(empty, 'class="visit-mode-pair"') === 0 && count(empty, "visit-mode-tabs") === 0,
+    "Fox day must not use 自行前往／報團前往 visit-mode tabs",
+  );
+  expect(failures, count(empty, "選項1") === 0 && count(empty, "選項2") === 0, "Fox schedules must not use 選項1／選項2 cards");
+  expect(failures, count(empty, ">自行前往</h4>") === 0 && count(empty, ">報團前往</h4>") === 0, "Fox day must not title the day as 自行前往／報團前往");
+  expect(failures, !empty.includes("交通／條件提醒"), "Fox day should no longer render a 交通／條件提醒 section after transport alternatives were folded into main-line notes");
+  expect(
+    failures,
+    !block(empty, "早上").includes('data-trip-tab=') && !block(empty, "下午").includes('data-trip-tab='),
+    "Fox same-day route alternative must not use kind=trip period tabs",
+  );
+
+  const foxMorning = splitPeriod("早上");
+  const foxAfternoon = splitPeriod("下午");
+  expect(
+    failures,
+    foxMorning.main.includes("09:41") && foxMorning.main.includes("やまびこ 132號") && foxMorning.main.includes("10:15–10:49"),
+    "Fox main morning should show the 09:41 shinkansen and 10:15 loop bus",
   );
   expect(
     failures,
-    foxDefaultAfternoonPanel.includes("15:00 開、15:36 到（第 2 便／末班）") && foxDefaultAfternoonPanel.includes("やまびこ 143號"),
-    "Fox default self afternoon should show the return buses and shinkansen",
+    !foxMorning.main.includes("KKday 23981") && !foxMorning.main.includes("尚未下訂") && !foxMorning.main.includes("06:27–07:15"),
+    "Fox main morning must not replace the timeline with the citizen-bus alternative or the charter backup",
   );
   expect(
     failures,
-    !foxDefaultAfternoonPanel.includes("約 4.5 小時，送回出發點") && !foxDefaultAfternoonPanel.includes("KKday 23981"),
-    "Fox default self must not also render the tour itinerary in the 下午 panel",
+    foxMorning.supplement.includes("東北本線＋市民巴士") &&
+      foxMorning.supplement.includes("06:27–07:15") &&
+      foxMorning.supplement.includes("07:58–08:43") &&
+      foxMorning.supplement.includes("KKday 23981") &&
+      foxMorning.supplement.includes("尚未下訂"),
+    "Fox morning 補充 should keep the 東北本線＋市民巴士 schedule and KKday 23981 as a backup",
+  );
+  expect(
+    failures,
+    foxAfternoon.main.includes("15:00 開、15:36 到（第 2 便／末班）") && foxAfternoon.main.includes("やまびこ 143號"),
+    "Fox main afternoon should show the return buses and shinkansen",
+  );
+  expect(
+    failures,
+    !foxAfternoon.main.includes("KKday 23981") && !foxAfternoon.supplement.includes("KKday 23981"),
+    "Fox afternoon must not render the charter backup in the main timeline or 補充",
   );
   expect(
     failures,
     empty.includes('type="checkbox"') && empty.includes("09:41"),
-    "Fox depart-time checkboxes should stay inline in the selected self itinerary",
+    "Fox depart-time checkboxes should stay inline in the main itinerary",
   );
   expect(failures, !empty.includes(">出發班次</h4>"), "Fox depart-time checkboxes should not move into a side 出發班次 card");
 
-  const tourHtml = renderFoxDay(FOX_TOUR_ID);
-  for (const label of ["早上", "下午"] as const) {
-    expectTabs(failures, block(tourHtml, label), `Fox tour ${label}`, "tour", FOX_TOUR_ID);
-  }
-  const foxTourMorningPanel = panelMeta(block(tourHtml, "早上"))?.html ?? "";
-  const foxTourAfternoonPanel = panelMeta(block(tourHtml, "下午"))?.html ?? "";
+  const leftoverTour = renderFoxDay(FOX_TOUR_ID);
   expect(
     failures,
-    foxTourMorningPanel.includes("KKday 23981") &&
-      foxTourMorningPanel.includes("尚未下訂") &&
-      foxTourMorningPanel.includes("約 4.5 小時，送回出發點"),
-    "Fox saved tour should show the KKday 23981 itinerary, unconfirmed note, and return copy in 早上",
+    count(leftoverTour, 'class="visit-mode-pair"') === 0 &&
+      leftoverTour.includes("やまびこ 132號") &&
+      leftoverTour.includes("15:00 開、15:36 到（第 2 便／末班）") &&
+      leftoverTour.includes("KKday 23981"),
+    "A previously saved Fox tour id must not switch the day off the public-transport main timeline; KKday 23981 stays a backup",
   );
-  expect(
-    failures,
-    !foxTourMorningPanel.includes("やまびこ 132號") && !foxTourAfternoonPanel.includes("15:00 開、15:36 到（第 2 便／末班）"),
-    "Fox saved tour must not leave the self-go timetable in the 早上 or 下午 panels",
-  );
-  expect(failures, foxTourAfternoonPanel.includes("KKday 23981") && foxTourAfternoonPanel.includes("約 4.5 小時，送回出發點"), "Fox saved tour afternoon should still show the tour return copy");
-  expect(failures, !block(tourHtml, "早上").includes("交通／條件提醒"), "Fox tour morning should not keep a 交通／條件提醒 section");
-
-  const selfHtml = renderFoxDay(FOX_SELF_ID);
-  for (const label of ["早上", "下午"] as const) {
-    expectTabs(failures, block(selfHtml, label), `Fox saved self ${label}`, "self", FOX_SELF_ID);
-  }
-  const foxSavedSelfMorningPanel = panelMeta(block(selfHtml, "早上"))?.html ?? "";
-  expect(failures, foxSavedSelfMorningPanel.includes("やまびこ 132號") && !foxSavedSelfMorningPanel.includes("KKday 23981"), "Fox saved self should keep the self timetable only");
 
   const ginzanDefault = renderGinzanDay(null);
   expect(failures, count(ginzanDefault, 'class="visit-mode-pair"') === 2, "Ginzan should have visit-mode tabs in 下午 and 晚上");

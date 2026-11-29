@@ -54,8 +54,9 @@ export const confirmationItems: ConfirmationItem[] = [
   {
     id: "fox-transport",
     label: "1/12 狐狸村交通",
-    pendingKind: "unarranged",
+    pendingKind: "unconfirmed",
     defaultStatus: "pending",
+    canvasNote: "主線為新幹線轉循環巴士，現行 2612 平日表，出發前再對 2027年1月",
     appearsIn: ["fox"],
     inGaps: true,
   },

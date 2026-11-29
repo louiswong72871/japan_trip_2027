@@ -36,7 +36,7 @@ export const initialTodos: TodoItem[] = [
   { id: "flights", text: "去程與回程航班已核實", done: true, days: TODO_DAYS_BY_ID.flights },
   { id: "kkday", text: "下訂 1/11 KKday 183402", done: false, days: TODO_DAYS_BY_ID.kkday },
   { id: "bus11", text: "出發前再對 1/11 高速巴士時刻", done: false, days: TODO_DAYS_BY_ID.bus11 },
-  { id: "fox", text: "狐狸村定於 1/12，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.fox },
+  { id: "fox", text: "1/12 狐狸村主線已按現行表寫入，出發前再對 2027年1月時刻", done: false, days: TODO_DAYS_BY_ID.fox },
   { id: "juhyo", text: "樹冰定於 1/13 日間自行，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.juhyo },
   { id: "gyutan", text: "1/10 晚 味太助本店：出發前致電 022-225-4641 確認四人入座", done: false, days: TODO_DAYS_BY_ID.gyutan },
   { id: "seri", text: "1/12 晚 せり草庵：預約四人芹鍋（022-217-1660）", done: false, days: TODO_DAYS_BY_ID.seri },

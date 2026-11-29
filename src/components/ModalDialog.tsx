@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
 import { gsap, motionDuration, prefersReducedMotion, useGSAP } from "../motion/gsap";
 import { Button } from "./Button";
 
@@ -22,14 +22,14 @@ export function ModalDialog({
   title,
   onClose,
   children,
-  widthClass = "w-[min(32rem,92vw)]",
+  maxWidth = "32rem",
   bodyRef,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
-  widthClass?: string;
+  maxWidth?: string;
   bodyRef?: Ref<HTMLDivElement | null>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -151,25 +151,32 @@ export function ModalDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`nb-card nb-frame fixed inset-0 z-50 m-auto h-fit max-h-[85vh] ${widthClass} overflow-hidden p-0 text-card-fg`}
+      className="nb-card nb-frame nb-modal text-card-fg"
+      style={{ "--nb-modal-max-width": maxWidth } as CSSProperties}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
         }
       }}
     >
-      <div className="flex max-h-[85vh] flex-col">
-        <div className="flex items-center justify-between gap-3 px-6 pt-6 pb-3 sm:px-7">
-          <h2 id={titleId} className="font-serif text-xl font-bold">
-            {title}
-          </h2>
-          <Button variant="ghost" onClick={onClose}>
-            關閉
-          </Button>
-        </div>
-        <div ref={bodyRef} className="overflow-auto px-6 pt-2 pb-7 sm:px-7">
-          {children}
-        </div>
+      <div className="nb-modal-header flex items-center justify-between gap-3 px-6 pt-6 pb-3 sm:px-7">
+        <h2 id={titleId} className="font-serif text-xl font-bold">
+          {title}
+        </h2>
+        <Button
+          variant="ghost"
+          type="button"
+          className="relative z-10"
+          onClick={(event) => {
+            event.stopPropagation();
+            onClose();
+          }}
+        >
+          關閉
+        </Button>
+      </div>
+      <div ref={bodyRef} className="nb-modal-body px-6 pt-2 pb-7 sm:px-7">
+        {children}
       </div>
     </dialog>
   );

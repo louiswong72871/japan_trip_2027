@@ -3,9 +3,9 @@ import { BackToTop } from "./components/BackToTop";
 import { Button } from "./components/Button";
 import { DayPager } from "./components/DayPager";
 import { DayTabs } from "./components/DayTabs";
-import { ChecklistDialog, type ChecklistFocus } from "./components/ChecklistDialog";
 import { IntroWipe } from "./components/IntroWipe";
-import { ThemeToggle } from "./components/ThemeToggle";
+import { PrepDialog } from "./components/PrepDialog";
+import { TicketDialog } from "./components/TicketDialog";
 import { countPendingTicketReminders } from "./data/ticketReminders";
 import { DEFAULT_DAY, days, isDayId, type DayId } from "./data/pages";
 import { dayViews } from "./days";
@@ -37,17 +37,22 @@ function scrollDayLayoutToTop() {
 
 function AppShell() {
   const [page, setPage] = useState<DayId>(readHash);
-  const [checklistOpen, setChecklistOpen] = useState(false);
-  const [checklistFocus, setChecklistFocus] = useState<ChecklistFocus>("tickets");
+  const [ticketsOpen, setTicketsOpen] = useState(false);
+  const [prepOpen, setPrepOpen] = useState(false);
   const { get } = useConfirmations();
   const pendingTickets = countPendingTicketReminders((id) => get(id).status);
   const DayView = dayViews[page];
   const shouldScroll = useRef(false);
   const shellRef = useRef<HTMLDivElement>(null);
 
-  const openChecklist = useCallback((section: ChecklistFocus) => {
-    setChecklistFocus(section);
-    setChecklistOpen(true);
+  const openTickets = useCallback(() => {
+    setPrepOpen(false);
+    setTicketsOpen(true);
+  }, []);
+
+  const openPrep = useCallback(() => {
+    setTicketsOpen(false);
+    setPrepOpen(true);
   }, []);
 
   const openPage = useCallback((id: DayId) => {
@@ -113,9 +118,9 @@ function AppShell() {
             <div className="flex flex-col items-stretch gap-2.5 p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-3">
               <Button
                 variant="accent"
-                aria-pressed={checklistOpen && checklistFocus === "tickets"}
+                aria-pressed={ticketsOpen}
                 aria-haspopup="dialog"
-                onClick={() => openChecklist("tickets")}
+                onClick={openTickets}
                 className="ticket-reminder-btn w-full px-2 md:px-4"
               >
                 <span className="md:hidden">購票</span>
@@ -128,17 +133,14 @@ function AppShell() {
               </Button>
               <Button
                 variant="secondary"
-                aria-pressed={checklistOpen && checklistFocus === "prep"}
+                aria-pressed={prepOpen}
                 aria-haspopup="dialog"
-                onClick={() => openChecklist("prep")}
+                onClick={openPrep}
                 className="w-full px-2 md:px-4"
               >
                 <span className="md:hidden">準備</span>
                 <span className="hidden md:inline">出發準備</span>
               </Button>
-              <span className="flex justify-center md:justify-start">
-                <ThemeToggle />
-              </span>
             </div>
           </aside>
           <section className="min-w-0 flex-1 bg-transparent">
@@ -154,12 +156,12 @@ function AppShell() {
             </main>
           </section>
         </div>
-        <ChecklistDialog
-          open={checklistOpen}
-          focus={checklistFocus}
-          onClose={() => setChecklistOpen(false)}
+        <TicketDialog
+          open={ticketsOpen}
+          onClose={() => setTicketsOpen(false)}
           onJumpDay={openPage}
         />
+        <PrepDialog open={prepOpen} onClose={() => setPrepOpen(false)} />
         <BackToTop />
       </div>
     </>

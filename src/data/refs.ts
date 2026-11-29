@@ -9,7 +9,7 @@ export const refs = {
   kkday: {
     title: "KKday 183402 銀山溫泉夜景半日遊",
     site: "KKday",
-    date: "2026-11-13",
+    date: "2026-11-28",
     href: "https://www.kkday.com/zh-hk/product/183402",
   },
   hotel: {
@@ -101,6 +101,12 @@ export const refs = {
     site: "Google 地圖",
     date: "2026-11-19",
     href: "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%9F%B3%E8%94%B5%E7%8E%8B%E9%A7%85",
+  },
+  mapsShiroishi: {
+    title: "Google 地圖：白石駅",
+    site: "Google 地圖",
+    date: "2026-11-29",
+    href: "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%9F%B3%E9%A7%85",
   },
   mapsKoha: {
     title: "Google 地圖：かき松島こうは 松島海岸駅前店",
@@ -261,20 +267,38 @@ export const refs = {
   foxHome: {
     title: "宮城藏王キツネ村 官網",
     site: "官網",
-    date: "2026-11-14",
+    date: "2026-11-29",
     href: "https://zao-fox-village.com/",
   },
   foxCalendar: {
-    title: "宮城藏王キツネ村 2027年1月營業日曆",
+    title: "宮城藏王キツネ村 營業日曆",
     site: "官網",
-    date: "2026-11-14",
+    date: "2026-11-29",
     href: "https://zao-fox-village.com/descriptions/calendar",
   },
   takeya: {
     title: "タケヤ交通 白石藏王山麓循環線",
     site: "タケヤ交通",
-    date: "2026-11-14",
+    date: "2026-11-29",
     href: "https://takeyakotsu.jp/zao-access/",
+  },
+  takeyaLoopPdf: {
+    title: "タケヤ交通 白石蔵王山麓循環線 時刻表 PDF",
+    site: "タケヤ交通",
+    date: "2026-11-29",
+    href: "https://takeyakotsu.jp/wp-content/uploads/2024/09/shiroishizaoline.pdf",
+  },
+  shiroishiCitizenBus: {
+    title: "白石市民巴士「きゃっするくん」",
+    site: "白石市",
+    date: "2026-11-29",
+    href: "https://www.city.shiroishi.miyagi.jp/soshiki/17/883.html",
+  },
+  shiroishiFukuokaTimetable: {
+    title: "白石市民巴士 綜合時刻表：福岡線（令和8年4月1日）",
+    site: "白石市",
+    date: "2026-11-29",
+    href: "https://www.city.shiroishi.miyagi.jp/uploaded/attachment/29221.pdf",
   },
   matsutaki: {
     title: "大崎八幡宮 松焚祭",
@@ -295,34 +319,64 @@ export const refs = {
     href: "https://www.oosaki-hachiman.or.jp/traffic/",
   },
   accessLine: {
-    title: "みやぎ蔵王山麓アクセス線（土日祝）",
+    title: "みやぎ蔵王山麓アクセス線（2026-11-01～2027-03-28 土日祝）",
     site: "タケヤ交通",
-    date: "2026-11-14",
+    date: "2026-11-29",
     href: "https://takeyakotsu.jp/miyagizao-access/",
+  },
+  sendaiShinkansenUpWd: {
+    title: "仙台駅 東北新幹線 東京方面 平日時刻表（2612）",
+    site: "JR東日本",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/timetable/tt0913/0913030.html",
+  },
+  yamabiko126: {
+    title: "やまびこ 126號 停車站時刻（現行表）",
+    site: "JR東日本",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/train/030/030531.html",
   },
   yamabiko132: {
     title: "やまびこ 132號 停車站時刻（現行表）",
     site: "JR東日本",
-    date: "2026-11-14",
-    href: "https://timetables.jreast.co.jp/2611/train/030/030261.html",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/train/030/030281.html",
   },
   yamabiko141: {
     title: "やまびこ 141號 停車站時刻（現行表）",
     site: "JR東日本",
-    date: "2026-11-14",
-    href: "https://timetables.jreast.co.jp/2611/train/030/030111.html",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/train/030/030131.html",
   },
   yamabiko143: {
     title: "やまびこ 143號 停車站時刻（現行表）",
     site: "JR東日本",
-    date: "2026-11-19",
-    href: "https://timetables.jreast.co.jp/2611/train/030/030101.html",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/train/030/030121.html",
   },
   shiroishiDown: {
-    title: "白石蔵王駅 東北新幹線 仙台・盛岡方面 平日時刻表",
+    title: "白石蔵王駅 東北新幹線 仙台・盛岡方面 平日時刻表（2612）",
     site: "JR東日本",
-    date: "2026-11-19",
-    href: "https://timetables.jreast.co.jp/2611/timetable/tt0851/0851010.html",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/timetable/tt0851/0851010.html",
+  },
+  sendaiTohokuUpWd: {
+    title: "仙台駅 東北本線 白石・福島方面 平日時刻表（2612）",
+    site: "JR東日本",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/timetable/tt0913/0913090.html",
+  },
+  localSendaiShiroishi627: {
+    title: "東北本線 仙台 06:27 開、白石 07:15 到（現行平日表）",
+    site: "JR東日本",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/train/070/073291.html",
+  },
+  shiroishiTohokuUpWd: {
+    title: "白石駅 東北本線 福島・郡山方面 平日時刻表（2612）",
+    site: "JR東日本",
+    date: "2026-11-29",
+    href: "https://timetables.jreast.co.jp/2612/timetable/tt0850/0850020.html",
   },
   klookFoxOkama: {
     title: "宮城藏王御釜與狐狸村一日遊",
@@ -339,7 +393,7 @@ export const refs = {
   kkdayFoxPrivate: {
     title: "東北宮城包車半日遊｜藏王狐狸村",
     site: "KKday",
-    date: "2026-11-13",
+    date: "2026-11-28",
     href: "https://www.kkday.com/zh-hk/product/23981-miyagi-fox-village-tour-sendai-japan",
   },
   klookFoxGinzan: {
@@ -351,13 +405,13 @@ export const refs = {
   kkdayJuhyoGinzan: {
     title: "KKday 藏王纜車樹冰＋銀山溫泉街一日遊",
     site: "KKday",
-    date: "2026-11-19",
+    date: "2026-11-28",
     href: "https://www.kkday.com/zh-hk/product/746170",
   },
   klookJuhyoGinzan: {
     title: "Klook 仙台藏王樹冰＋銀山溫泉一日遊",
     site: "Klook",
-    date: "2026-11-19",
+    date: "2026-11-28",
     href: "https://www.klook.com/zh-HK/activity/128152-yamagata-zao-cable-car-ginzan-onsen-one-day-tour-from-sendai/",
   },
   kakiGoya: {
@@ -831,7 +885,7 @@ export const refs = {
   foxAccess: {
     title: "宮城蔵王キツネ村 交通のご案内",
     site: "官網",
-    date: "2026-11-21",
+    date: "2026-11-29",
     href: "https://zao-fox-village.com/access",
   },
   yamagataJuhyoGuide: {
@@ -1011,7 +1065,7 @@ export const refs = {
   foxFacilities: {
     title: "宮城蔵王キツネ村 施設の紹介（賣店）",
     site: "宮城蔵王キツネ村",
-    date: "2026-11-21",
+    date: "2026-11-29",
     href: "https://zao-fox-village.com/descriptions/facilities",
   },
   zao36Shop: {

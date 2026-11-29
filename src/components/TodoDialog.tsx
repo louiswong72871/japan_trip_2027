@@ -28,7 +28,7 @@ export function TodoDialog({
   };
 
   return (
-    <ModalDialog open={open} title="待辦" onClose={onClose} widthClass="w-[min(30rem,92vw)]">
+    <ModalDialog open={open} title="待辦" onClose={onClose} maxWidth="30rem">
       <ul className="flex max-h-[50vh] flex-col gap-1 overflow-auto">
         {items.map((item) => (
           <li key={item.id}>

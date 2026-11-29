@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
 :root {
   /* Neo-Brutalism + RISO inks on a light snow-white dotted ground.
      Palette fills: pink #FE90E8, cyan #C0F7FE, lime #99E885,
@@ -69,58 +67,6 @@
   :root {
     --stack-gap: 1.5rem;
   }
-}
-
-[data-theme="dark"] {
-  --bg: #12161c;
-  --fg: #f4f7fa;
-  --card: #1c222b;
-  --card-fg: #f4f7fa;
-  --muted: #161b23;
-  --muted-fg: #c5cdd6;
-  --border: #f4f7fa;
-  --primary: #fe90e8;
-  --on-primary: #111318;
-  --secondary: #c0f7fe;
-  --on-secondary: #111318;
-  --accent: #f7cb46;
-  --on-accent: #111318;
-  --accent-text: #f4f7fa;
-  --destructive: #ff8aab;
-  --on-destructive: #111318;
-  --ring: #f7cb46;
-  --pink: #fe90e8;
-  --cyan: #c0f7fe;
-  --lime: #99e885;
-  --yellow: #f7cb46;
-  --cream: #ffdc8b;
-  --ink: #000000;
-  --teal: #99e885;
-  --on-teal: #111318;
-  --blue: #9ec0e6;
-  --warning-bg: #f7cb46;
-  --warning-fg: #111318;
-  --warning-border: #000000;
-  --success-bg: #99e885;
-  --success-fg: #111318;
-  --success-border: #000000;
-  --info-bg: #c0f7fe;
-  --info-fg: #111318;
-  --status-pending: var(--yellow);
-  --status-confirmed: var(--lime);
-  --status-info: var(--cyan);
-  --shadow: 4px 4px 0 #f7cb46;
-  --shadow-color: #f7cb46;
-  --stroke: 3px solid #000000;
-  --hero-overlay: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.86),
-    rgba(0, 0, 0, 0.38) 46%,
-    transparent
-  );
-  --dot: rgba(220, 230, 240, 0.28);
-  --dot-soft: rgba(220, 230, 240, 0.12);
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -238,10 +184,6 @@ main {
   box-shadow: none;
 }
 
-[data-theme="dark"] .nb-card {
-  border-color: color-mix(in srgb, #fff 28%, transparent);
-}
-
 .nb-frame {
   border: 3px solid #000;
   border-radius: var(--radius);
@@ -311,9 +253,73 @@ dialog::backdrop {
   opacity: var(--dialog-fade, 1);
 }
 
-[data-theme="dark"] dialog::backdrop {
-  background: rgba(0, 0, 0, 0.72);
-  opacity: var(--dialog-fade, 1);
+/* Modal sizing lives here, not in Tailwind utilities. UA dialog rules set
+   height/width: fit-content and a max-height/max-width, and those beat
+   Tailwind v4's zero-specificity utilities. Author rules on dialog.nb-modal
+   keep a fixed viewport size so the neo-brutal 3px border and 4px shadow
+   stay inside the visible screen; the body scrolls instead of the dialog
+   growing. Height uses dvh with an svh cap so mobile toolbars cannot push
+   it off-screen. GSAP only clears opacity/transform, so these sizes stay. */
+dialog.nb-modal {
+  --nb-modal-max-width: 32rem;
+  --nb-modal-gutter: 0.75rem;
+  --nb-modal-shadow: 4px;
+  --nb-modal-top: calc(
+    var(--nb-modal-gutter) + max(env(safe-area-inset-top, 0px), 1.75rem)
+  );
+  --nb-modal-right: calc(var(--nb-modal-gutter) + var(--nb-modal-shadow) + env(safe-area-inset-right, 0px));
+  --nb-modal-bottom: calc(
+    var(--nb-modal-gutter) + var(--nb-modal-shadow) + max(env(safe-area-inset-bottom, 0px), 1.25rem)
+  );
+  --nb-modal-left: calc(var(--nb-modal-gutter) + env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  position: fixed;
+  top: var(--nb-modal-top);
+  right: var(--nb-modal-right);
+  bottom: var(--nb-modal-bottom);
+  left: var(--nb-modal-left);
+  z-index: 50;
+  /* display:flex is only applied while [open]. A closed <dialog> must stay
+     display:none; an author display rule otherwise wins over the UA hide
+     rule and the dialog remains on screen after 關閉. */
+  flex-direction: column;
+  /* Pin to the fixed containing block so size follows the visible
+     screen, not dvh/svh (those can overflow in mobile device mode).
+     Width caps at --nb-modal-max-width and stays centered; height
+     stays fixed between the insets. Override UA dialog fit-content
+     and max-height so the box cannot grow or clip the viewport. */
+  width: auto;
+  height: auto;
+  max-width: var(--nb-modal-max-width);
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+  padding: 0;
+}
+
+dialog.nb-modal[open] {
+  display: flex;
+}
+
+dialog.nb-modal:not([open]) {
+  display: none;
+}
+
+.nb-modal-header {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.nb-modal-body {
+  position: relative;
+  z-index: 0;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .day-tab-slider {
@@ -351,13 +357,14 @@ dialog::backdrop {
   background-color: var(--bg);
 }
 
-.snow-paper > * {
+.snow-paper > *:not(dialog) {
   position: relative;
   z-index: 1;
 }
 
 /* Keep skip links out of flow; otherwise .snow-paper > * overrides .sr-only
-   and pushes the sticky sidebar down, clipping the theme toggle on mobile. */
+   and pushes the sticky sidebar down on mobile. Modal dialogs are excluded
+   above so their position:fixed and z-index stay intact. */
 .snow-paper > .sr-only {
   position: absolute;
 }
@@ -391,11 +398,6 @@ dialog::backdrop {
     radial-gradient(circle, #3aa0b5 0.55px, transparent 0.7px);
   background-size: 6px 6px, 9px 9px;
   background-position: 0 0, 3px 4px;
-}
-
-[data-theme="dark"] .riso-photo::after {
-  mix-blend-mode: overlay;
-  opacity: 0.14;
 }
 
 .photo-frame {
@@ -732,11 +734,6 @@ input[type="checkbox"]:checked::after {
   border-top: 1px solid color-mix(in srgb, #000 22%, transparent);
 }
 
-[data-theme="dark"] .condition-row + .condition-row {
-  border-top-color: color-mix(in srgb, #fff 28%, transparent);
-}
-
-
 .period-block {
   display: flex;
   flex-direction: column;
@@ -745,7 +742,7 @@ input[type="checkbox"]:checked::after {
 
 .period-heading-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
@@ -780,10 +777,6 @@ input[type="checkbox"]:checked::after {
   cursor: pointer;
 }
 
-[data-theme="dark"] .period-alt-toggle {
-  border-color: color-mix(in srgb, #fff 72%, transparent);
-}
-
 .period-alt-toggle[aria-expanded="true"] {
   background: var(--pink);
   color: #111318;
@@ -798,10 +791,6 @@ input[type="checkbox"]:checked::after {
   height: 4px;
   width: 100%;
   margin: 0;
-  background: var(--teal);
-}
-
-[data-theme="dark"] .period-divider {
   background: var(--teal);
 }
 
@@ -915,24 +904,6 @@ input[type="checkbox"]:checked::after {
 }
 
 .record-check-item[data-status="rejected"] {
-  background: var(--pink);
-}
-
-[data-theme="dark"] .record-check-item {
-  border-color: color-mix(in srgb, #000 18%, #99a);
-  background: #fff;
-  color: #111318;
-}
-
-[data-theme="dark"] .record-check-item[data-status="pending"] {
-  background: #fff;
-}
-
-[data-theme="dark"] .record-check-item[data-status="confirmed"] {
-  background: var(--lime);
-}
-
-[data-theme="dark"] .record-check-item[data-status="rejected"] {
   background: var(--pink);
 }
 
@@ -1063,39 +1034,6 @@ input[type="checkbox"]:checked::after {
 }
 
 .alt-option-card[data-selected="false"] .alt-activity-title {
-  color: var(--option-card-unselected);
-}
-
-[data-theme="dark"] .alt-option-card,
-[data-theme="dark"] .alt-option-card[data-selected="true"],
-[data-theme="dark"] .alt-option-card[data-selected="static"],
-[data-theme="dark"] .alt-option-card[data-selected="false"],
-[data-theme="dark"] .food-banner,
-[data-theme="dark"] .food-banner[data-selected="true"],
-[data-theme="dark"] .food-banner[data-selected="false"] {
-  background: #fff;
-}
-
-[data-theme="dark"] .alt-option-card[data-selected="true"],
-[data-theme="dark"] .alt-option-card[data-selected="static"] {
-  --fg: var(--option-card-ink);
-  --card-fg: var(--option-card-ink);
-  --muted-fg: var(--option-card-muted);
-  --accent-text: var(--option-card-ink);
-  border-color: #000;
-  color: var(--option-card-ink);
-}
-
-[data-theme="dark"] .alt-option-card[data-selected="false"] {
-  --fg: var(--option-card-unselected);
-  --card-fg: var(--option-card-unselected);
-  --muted-fg: var(--option-card-unselected-muted);
-  --accent-text: var(--option-card-unselected);
-  border-color: #9aa0a6;
-  color: var(--option-card-unselected);
-}
-
-[data-theme="dark"] .alt-option-card[data-selected="false"] .alt-activity-title {
   color: var(--option-card-unselected);
 }
 
@@ -1313,16 +1251,6 @@ input[type="checkbox"]:checked::after {
   color: var(--fg);
 }
 
-[data-theme="dark"] .food-banner-periods label {
-  background: #fff;
-  color: var(--option-card-ink, #111318);
-}
-
-[data-theme="dark"] .food-banner-periods label[data-checked="true"] {
-  border-color: #000;
-  color: var(--option-card-ink, #111318);
-}
-
 .alt-option-index {
   margin: 0 0 0.2rem;
   font-family: var(--font-serif);
@@ -1331,7 +1259,6 @@ input[type="checkbox"]:checked::after {
   letter-spacing: 0.08em;
   color: var(--fg);
 }
-
 
 .period-addon-heading {
   margin: 0 0 0.7rem;
@@ -1348,6 +1275,10 @@ input[type="checkbox"]:checked::after {
 .period-supplements,
 .visit-mode-pair {
   margin-top: 0;
+}
+
+.source-dialog-control {
+  margin: 0;
 }
 
 .visit-mode-pair {
@@ -1412,21 +1343,6 @@ input[type="checkbox"]:checked::after {
   min-width: 0;
 }
 
-[data-theme="dark"] .visit-mode-tab,
-[data-theme="dark"] .period-trip-tab {
-  background: #fff;
-  color: #111318;
-}
-
-[data-theme="dark"] .visit-mode-tab[aria-selected="true"],
-[data-theme="dark"] .visit-mode-tab[data-selected="true"],
-[data-theme="dark"] .period-trip-tab[aria-selected="true"],
-[data-theme="dark"] .period-trip-tab[data-selected="true"] {
-  border-color: #000;
-  background: #fff;
-  color: #111318;
-}
-
 .food-banner[data-selected="true"],
 .food-banner[data-selected="false"] {
   background: #fff;
@@ -1438,14 +1354,6 @@ input[type="checkbox"]:checked::after {
 
 .food-banner[data-selected="true"] {
   border-color: #000;
-}
-
-[data-theme="dark"] .food-banner[data-selected="true"] {
-  border-color: #000;
-}
-
-[data-theme="dark"] .food-banner[data-selected="false"] {
-  border-color: #9aa0a6;
 }
 
 .day-guide {
@@ -1482,17 +1390,6 @@ input[type="checkbox"]:checked::after {
   .day-guide > section {
     padding: 1.35rem 1.5rem;
   }
-}
-
-[data-theme="dark"] .day-guide > section,
-[data-theme="dark"] .day-guide-compare > article {
-  --fg: #111318;
-  --card: #fff;
-  --card-fg: #111318;
-  --muted-fg: #3c434c;
-  --accent-text: #111318;
-  background: #fff;
-  color: #111318;
 }
 
 .day-guide-heading {
