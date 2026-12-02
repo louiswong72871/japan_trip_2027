@@ -2,6 +2,7 @@ import { ConfirmableStatus } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
+import { DayMustPay } from "../components/DayMustPay";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
@@ -10,39 +11,30 @@ import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
 import { foodPhotos } from "../data/foodPhotos";
+import { supportPhotos } from "../data/supportPhotos";
 
 const day = days[4];
 
 export function DontoDay() {
   return (
     <DayPanel day={day}>
+      <DayMustPay dayId="donto" />
       <DaySchedule
         alternatives={
           <AlternativeSlots
-            reminders={[
-              {
-                label: "早上",
-                children: (
-                  <>
-                    <ConfirmableStatus id="koha-open" />
-                  </>
-                ),
-              },
-              {
-                label: "晚上",
-                children: (
-                  <>
-                    <ConfirmableStatus id="donto-traffic" />
-                  </>
-                ),
-              },
-            ]}
+            mainTabLabels={{ 下午: "松島伴手禮" }}
+            mainTabDetails={{ 下午: "阿部蒲鉾店、ずんだ茶寮、仙台駅" }}
+            mainTabImages={{ 下午: supportPhotos.matsushimaKaigan }}
+            mainExtras={{
+              早上: <ConfirmableStatus id="koha-open" />,
+              晚上: <ConfirmableStatus id="donto-traffic" />,
+            }}
             supplements={[
               {
                 label: "下午",
                 children: (
                   <>
-                    <AlternativeActivity kind="trip" id="donto-afternoon-matsushima-walk" tabLabel="松島海岸步行" title="松島海岸步行：五大堂、瑞巌寺、福浦橋">
+                    <AlternativeActivity kind="trip" id="donto-afternoon-matsushima-walk" tabLabel="松島散步" tabDetail="五大堂、瑞巌寺、福浦橋" tabImage={supportPhotos.matsushimaGodaido} title="松島海岸步行：五大堂、瑞巌寺、福浦橋">
                     <Timeline
                       items={[
                         {
@@ -60,12 +52,13 @@ export function DontoDay() {
                         },
                         {
                           title: "五大堂",
-                          description: "官方徒步約 8 分",
+                          image: supportPhotos.matsushimaGodaido,
+                          description: "徒歩約 8 分",
                           detail: (
                             <TimeList
                               times={[
-                                "松島町官方：松島海岸駅から徒歩8分",
-                                "入場費用未在町官方頁標明，出發前再對",
+                                "松島海岸駅徒歩約 8 分",
+                                "入場費用出發前再對",
                               ]}
                             />
                           ),
@@ -78,12 +71,11 @@ export function DontoDay() {
                           detail: (
                             <TimeList
                               times={[
-                                "官方：最終受付為閉門前 30 分，即 1 月 15:00",
+                                "最終受付為閉門前 30 分，即 1 月 15:00",
                                 "拝観所要約 30–40 分",
                                 "JR松島海岸駅より徒歩10分",
                                 "小孩（中小）500 日圓",
                               ]}
-                              note="已確認：瑞巌寺官方拝観案内，查閱 2026-11-21。"
                             />
                           ),
                           link: { href: refs.mapsZuiganji.href, label: "Google 地圖：松島海岸駅步行至瑞巌寺" },
@@ -95,8 +87,7 @@ export function DontoDay() {
                           detail: (
                             <TimeList
                               times={[
-                                "松島町官方營業與票價，查閱 2026-11-21",
-                                "由松島海岸駅步行分鐘未在町官方頁標明，出發前再對",
+                                "步行分鐘出發前再對",
                               ]}
                             />
                           ),
@@ -133,7 +124,7 @@ export function DontoDay() {
                   <TimeList
                     times={[
                       <span key="aoba">
-                        從 <TextLink href={refs.mapsHotelAoba.href}>あおば通出口 1</TextLink> 入站較近（酒店官方徒步約 1 分）
+                        從 <TextLink href={refs.mapsHotelAoba.href}>あおば通出口 1</TextLink> 入站較近（酒店徒歩約 1 分）
                       </span>,
                       <span key="kaigan">
                         趕 11:30 前到 <TextLink href={refs.mapsMatsushimaKaigan.href}>松島海岸駅</TextLink>
@@ -215,7 +206,7 @@ export function DontoDay() {
                   <>
                     <TimeList
                       times={[
-                        "酒店西口官方徒歩約 3 分入站",
+                        "酒店西口徒歩約 3 分入站",
                         "喜久福：喜久水庵 2F北側，8:00–21:00",
                         "萩の月：菓匠三全 おみやげ処せんだい1號店 2F，8:00–21:00",
                         "松焚祭會開到夜間，不要把盒裝留到祭後才買",
@@ -239,11 +230,12 @@ export function DontoDay() {
                 items: [
                 {
                 title: "大崎八幡宮松焚祭",
+                image: supportPhotos.dontosai,
                 description: "傍晚至夜間",
                 price: "參觀免費",
                 detail: (
                   <TimeList
-                    intro="常態／2026 年模式，非 2027 年已公布時刻"
+                    intro="2027 時刻未公布，以下按 2026 模式"
                     times={[
                       "不要由酒店走路去（約 4.7 公里）；乘巴士",
                       <span key="west-bus">
@@ -307,7 +299,7 @@ export function DontoDay() {
                 shop: { href: refs.mapsAbeMatsushima.href, label: "阿部蒲鉾店 松島寺町店" },
                 walk: "せんだい旅日和：松島海岸駅徒步約 3 分",
                 hours: "9:00–18:00（松島觀光協會）；手焼き至閉店約 30 分前",
-                price: "手焼き 1枚 400 日圓（稅込，官方）",
+                price: "手焼き 1枚 400 日圓（稅込）",
                 when: "時間緊則略過。",
                 share: [{ href: refs.abeMatsushimaReview.href, label: refs.abeMatsushimaReview.title }],
               },
@@ -318,9 +310,9 @@ export function DontoDay() {
                 item: "喜久福／萩の月",
                 image: foodPhotos.daifuku,
                 shop: { href: refs.mapsKikufukuSendai.href, label: "喜久水庵 仙台駅2F北側" },
-                walk: "回仙台後，酒店西口官方徒步約 3 分入站",
+                walk: "回仙台後，酒店西口徒歩約 3 分入站",
                 hours: "喜久水庵、菓匠三全 おみやげ処せんだい1號店均 8:00–21:00",
-                price: "萩の月公式通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
+                price: "萩の月通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
                 when: "出發趕松焚祭前買齊；這是仙台盒裝伴手禮的最後機會。",
                 share: [
                   { href: refs.kikufukuReview.href, label: refs.kikufukuReview.title },

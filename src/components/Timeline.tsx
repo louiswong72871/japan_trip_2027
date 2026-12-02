@@ -10,6 +10,7 @@ import {
 } from "./Alternatives";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
+import { MoneyText } from "./Money";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
 import { useDay } from "../hooks/useDay";
 
@@ -98,60 +99,68 @@ function TimelineItem({
       data-checked={alternative?.selected && showCheckbox ? "true" : "false"}
       className={`timeline-step${showChoiceChecks ? " timeline-step--with-check" : ""}${last ? " timeline-step--last" : ""}`}
     >
-      <div className="timeline-step-time">
-        {showCheckbox ? (
-          <label className="timeline-step-check-hit flex shrink-0 cursor-pointer items-center justify-center">
-            <input
-              type="checkbox"
-              checked={Boolean(alternative?.selected)}
-              onChange={() => alternative?.toggle()}
-              aria-labelledby={titleId}
-            />
-          </label>
-        ) : null}
-        <p className="timeline-step-time-text">
-          {item.description}
-        </p>
-      </div>
       <div className="timeline-step-rail">
         {showRail ? (
           <span
-            className={`absolute left-1/2 w-[3px] -translate-x-1/2 bg-fg ${
+            className={`timeline-rail-line absolute left-1/2 -translate-x-1/2 ${
               active ? "top-3 bottom-0" : last ? "top-0 h-4" : "inset-y-0"
             }`}
             aria-hidden="true"
           />
         ) : null}
         <span
-          className={`relative z-1 mt-0.5 size-3.5 shrink-0 rounded-sm border-2 border-ink sm:size-4 ${
-            active ? "bg-pink" : "bg-cyan"
+          className={`timeline-node relative z-1 mt-0.5 shrink-0 ${
+            active ? "is-active" : ""
           }`}
           aria-hidden="true"
         />
       </div>
-      <div className="timeline-step-body">
-        <div className={item.image ? "content-photo-row" : undefined}>
-          <div className={item.image ? "content-photo-copy" : undefined}>
-            <div className="timeline-step-heading">
+      <div className="timeline-step-main">
+        <div className="timeline-step-header">
+          <div className="timeline-step-time">
+            {showCheckbox ? (
+              <label className="timeline-step-check-hit flex shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={Boolean(alternative?.selected)}
+                  onChange={() => alternative?.toggle()}
+                  aria-labelledby={titleId}
+                />
+              </label>
+            ) : null}
+            <p className="timeline-step-time-text">
+              {item.description}
+            </p>
+          </div>
+          <div className="timeline-step-heading">
+            <div className="item-title-row">
               <h3 id={titleId} className="timeline-step-title">
                 {item.title}
               </h3>
               {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
             </div>
+          </div>
+        </div>
+        <div className="timeline-step-body">
+        <div className={item.image ? "content-photo-row" : undefined}>
+          <div className={item.image ? "content-photo-copy" : undefined}>
             {item.price ? (
-              <p className="mt-1.5 text-base font-bold tabular-nums text-fg">{item.price}</p>
+              <p className="text-base font-bold">
+                <MoneyText>{item.price}</MoneyText>
+              </p>
             ) : null}
             {item.detail ? (
-              <div className="mt-2.5 text-base text-pretty text-fg">{item.detail}</div>
+              <div className={`${item.price ? "mt-2.5" : ""} text-base text-pretty text-fg`}>{item.detail}</div>
             ) : null}
             {otherLink ? (
-              <p className="mt-3">
+              <p className="mt-4">
                 <TextLink href={otherLink.href}>{otherLink.label}</TextLink>
               </p>
             ) : null}
           </div>
           {item.image ? <ContentPhoto image={item.image} /> : null}
         </div>
+      </div>
       </div>
     </li>
   );
@@ -164,12 +173,20 @@ const PERIOD_ORDER: PeriodLabel[] = ["早上", "下午", "晚上"];
 export function TimelinePeriods({
   periods,
 }: {
-  periods: { label: PeriodLabel; items: TimelineEntry[] }[];
+  periods: {
+    label: PeriodLabel;
+    items: TimelineEntry[];
+    /** Hide this period's main timeline when a non-main trip option is selected in that earlier period. */
+    continueMainFrom?: PeriodLabel;
+  }[];
 }) {
   const day = useDay();
   const addon = usePeriodAddon();
   const options = useSelectedOptions();
   const itemsByLabel = new Map(periods.map((period) => [period.label, period.items]));
+  const continueFromByLabel = new Map(
+    periods.map((period) => [period.label, period.continueMainFrom]),
+  );
   const visible = PERIOD_ORDER.filter((label) =>
     periodHasContent({
       itemCount: itemsByLabel.get(label)?.length ?? 0,
@@ -179,8 +196,8 @@ export function TimelinePeriods({
   );
 
   return (
-    <div>
-      {visible.map((label, index) => {
+    <div className="period-stack">
+      {visible.map((label) => {
         const items = itemsByLabel.get(label) ?? [];
         const visitTakesTimeline = Boolean(
           addon && addon.visitModes.some((group) => group.periods.some((period) => period.label === label)),
@@ -191,9 +208,19 @@ export function TimelinePeriods({
           savedId: options.selectedId(day.id, label),
         });
         const tripTakesTimeline = trip.selectedActivity != null;
+        const continueMainFrom = continueFromByLabel.get(label);
+        const priorTrip = continueMainFrom
+          ? periodTripTabState({
+              supplements: addon?.supplements ?? [],
+              label: continueMainFrom,
+              savedId: options.selectedId(day.id, continueMainFrom),
+            })
+          : null;
+        const hideContinuedMain = Boolean(
+          priorTrip && priorTrip.activities.length > 0 && priorTrip.selectedActivity != null,
+        );
         return (
-          <section key={label} className="period-block">
-            {index > 0 ? <div className="period-divider" role="separator" /> : null}
+          <section key={label} className="period-block" data-period={label}>
             <div className="period-heading-row">
               <h3 className="period-heading">{label}</h3>
             </div>
@@ -202,12 +229,17 @@ export function TimelinePeriods({
                 activities={trip.activities}
                 label={label}
                 mainLabel={addon?.mainTabLabels?.[label] ?? "主線"}
+                mainDetail={addon?.mainTabDetails?.[label]}
+                mainImage={addon?.mainTabImages?.[label]}
               />
             ) : null}
-            {!visitTakesTimeline && !tripTakesTimeline && items.length > 0 ? (
-              <Timeline items={items} idScope={`${day.id}:${label}`} />
+            {!visitTakesTimeline && !tripTakesTimeline && !hideContinuedMain && (items.length > 0 || addon?.mainExtras?.[label]) ? (
+              <div className="period-trip-panel">
+                {addon?.mainExtras?.[label]}
+                {items.length > 0 ? <Timeline items={items} idScope={`${day.id}:${label}`} /> : null}
+              </div>
             ) : null}
-            <PeriodAddonSections label={label} />
+            {hideContinuedMain ? null : <PeriodAddonSections label={label} />}
           </section>
         );
       })}

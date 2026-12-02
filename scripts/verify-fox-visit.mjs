@@ -282,17 +282,17 @@ try {
   }
 
   const css = readFileSync(path.join(root, "src/index.css"), "utf8");
-  const hasMobileGap = css.includes("--stack-gap: 1.25rem");
-  const hasDesktopGap = css.includes("--stack-gap: 1.5rem");
+  const hasMobileGap = css.includes("--stack-gap: 1.75rem");
+  const hasDesktopGap = css.includes("--stack-gap: 2.15rem");
   const listUsesGap = /\.food-banner-list\s*\{[^}]*gap:\s*var\(--stack-gap\);[^}]*margin-top:\s*0;/.test(css);
   if (!hasMobileGap || !hasDesktopGap || !listUsesGap) {
     failed = true;
     console.error("container spacing rule is missing or stacked margins were not cleared:");
-    if (!hasMobileGap) console.error("- expected --stack-gap: 1.25rem for mobile");
-    if (!hasDesktopGap) console.error("- expected --stack-gap: 1.5rem from 40rem");
+    if (!hasMobileGap) console.error("- expected --stack-gap: 1.75rem for mobile");
+    if (!hasDesktopGap) console.error("- expected --stack-gap: 2.15rem from 40rem");
     if (!listUsesGap) console.error("- food-banner-list should use gap: var(--stack-gap) and margin-top: 0");
   } else {
-    console.log("container spacing uses --stack-gap (1.25rem mobile / 1.5rem desktop) without stacked list margins");
+    console.log("container spacing uses --stack-gap (1.75rem mobile / 2.15rem desktop) without stacked list margins");
   }
 
   if (failed) {

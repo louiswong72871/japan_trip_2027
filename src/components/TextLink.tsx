@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { IconMap } from "./icons";
+import { IconMapPin } from "./icons";
 
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -38,49 +38,23 @@ export function MapIconLink({
   return (
     <a
       href={href}
-      className={`map-link map-icon-link ${className}`.trim()}
+      className={`map-icon-link ${className}`.trim()}
       target="_blank"
       rel="noopener noreferrer"
-      title={label}
-      aria-label={label}
+      aria-label={`${label}（另開新分頁）`}
     >
-      <IconMap />
-      <span className="sr-only">（另開新分頁）</span>
+      <IconMapPin />
     </a>
   );
-}
-
-function textFrom(children: ReactNode): string | null {
-  if (typeof children === "string" || typeof children === "number") {
-    return String(children);
-  }
-  return null;
 }
 
 export function TextLink({ href, children, className = "", ...props }: Props) {
   const external = href.startsWith("http");
   const maps = isGoogleMapsUrl(href);
-  const label = textFrom(children);
-  const iconOnly = label !== null && isMapIconLink(href, label);
   const externalProps = external
     ? { target: "_blank" as const, rel: "noopener noreferrer" }
     : {};
   const newTab = external ? <span className="sr-only">（另開新分頁）</span> : null;
-
-  if (maps && iconOnly) {
-    return (
-      <a
-        href={href}
-        className={`map-link ${className}`.trim()}
-        aria-label={label}
-        {...externalProps}
-        {...props}
-      >
-        <IconMap />
-        {newTab}
-      </a>
-    );
-  }
 
   if (maps) {
     return (
@@ -90,8 +64,8 @@ export function TextLink({ href, children, className = "", ...props }: Props) {
         {...externalProps}
         {...props}
       >
-        {children}
-        <IconMap className="map-pin" />
+        <span className="map-place-name">{children}</span>
+        <IconMapPin />
         {newTab}
       </a>
     );
@@ -100,7 +74,7 @@ export function TextLink({ href, children, className = "", ...props }: Props) {
   return (
     <a
       href={href}
-      className={`cursor-pointer font-semibold text-accent-text underline decoration-2 decoration-fg underline-offset-4 hover:bg-yellow hover:text-ink hover:decoration-ink ${className}`}
+      className={`text-link ${className}`.trim()}
       {...externalProps}
       {...props}
     >

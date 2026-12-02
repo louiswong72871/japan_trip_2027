@@ -1,11 +1,16 @@
 import { useState, type KeyboardEvent } from "react";
 import type { DayId } from "../data/pages";
+import { isTodoVisibleOnDay } from "../data/todoVisibility";
+import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import { useTodos } from "../hooks/useTodos";
 import { Button } from "./Button";
 
 export function DayTodos({ dayId }: { dayId: DayId }) {
   const { todosForDay, addTodo, toggleTodo } = useTodos();
-  const items = todosForDay(dayId);
+  const options = useSelectedOptions();
+  const items = todosForDay(dayId).filter((item) =>
+    isTodoVisibleOnDay(item, dayId, options.selectedId),
+  );
   const [draft, setDraft] = useState("");
 
   const submit = () => {

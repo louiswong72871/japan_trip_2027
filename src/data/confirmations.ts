@@ -1,4 +1,5 @@
 import type { DayId } from "./pages";
+import { refs } from "./refs";
 
 export type PendingKind = "unordered" | "unconfirmed" | "unarranged";
 export type ConfirmStatus = "pending" | "confirmed" | "rejected";
@@ -13,6 +14,8 @@ export type ConfirmationItem = {
   optional?: boolean;
   /** Used by GapStatusList if that list is rendered */
   inGaps?: boolean;
+  href?: string;
+  linkLabel?: string;
 };
 
 export const CONFIRM_STORAGE_KEY = "sendai-2027-confirmations";
@@ -39,6 +42,8 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "KKday 183402 銀山溫泉夜景半日遊",
     pendingKind: "unordered",
     defaultStatus: "pending",
+    href: refs.kkday.href,
+    linkLabel: "KKday 183402",
     appearsIn: ["ginzan"],
     inGaps: true,
   },
@@ -48,6 +53,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "現行表，出發前再對 2027年1月",
+    href: refs.busSy.href,
+    linkLabel: "高速巴士時刻",
     appearsIn: ["ginzan"],
     inGaps: true,
   },
@@ -57,6 +64,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "主線為新幹線轉循環巴士，現行 2612 平日表，出發前再對 2027年1月",
+    href: refs.takeya.href,
+    linkLabel: "循環巴士時刻",
     appearsIn: ["fox"],
     inGaps: true,
   },
@@ -66,6 +75,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unarranged",
     defaultStatus: "pending",
     canvasNote: "現行平日表，出發前再對 2027年1月；仙台東口冬季直達巴士 2026-27 季尚未公布，不能當可訂",
+    href: refs.busSy.href,
+    linkLabel: "高速巴士時刻",
     appearsIn: ["juhyo"],
     inGaps: true,
   },
@@ -75,6 +86,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "出發前致電確認（022-353-3588 二號店）",
+    href: refs.koha.href,
+    linkLabel: "かき松島こうは",
     appearsIn: ["donto"],
     inGaps: true,
   },
@@ -84,6 +97,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "常態／2026 年模式，非 2027 年已公布時刻",
+    href: refs.matsutaki.href,
+    linkLabel: "松焚祭",
     appearsIn: ["donto"],
     inGaps: true,
   },
@@ -93,6 +108,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "已記入；電郵尚未找到訂房確認，出發前再對入住時段。頁面未顯示入住與退房時刻。",
+    href: refs.airbnbTokyo.href,
+    linkLabel: "Airbnb 房源",
     appearsIn: ["tokyo", "harry", "depart"],
     inGaps: true,
   },
@@ -102,6 +119,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "座位預計 2026-12-15 10:00（日本時間）開賣，現在還買不到",
+    href: refs.seatSale.href,
+    linkLabel: "指定席開賣說明",
     appearsIn: ["tokyo"],
     inGaps: true,
   },
@@ -111,6 +130,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "預購 1/15 下午（改期則改 1/17）。須官網日時指定，現場窗口不賣。",
+    href: refs.teamlabTickets.href,
+    linkLabel: "官方購票",
     appearsIn: ["tokyo", "tokyo17"],
     inGaps: true,
   },
@@ -120,6 +141,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "1/16 或 1/17 上午。已開放至 2027-03-31 入場；日曆可選不等於有位。",
+    href: refs.studioTickets.href,
+    linkLabel: "官方購票",
     appearsIn: ["harry"],
     inGaps: true,
   },
@@ -129,6 +152,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "1/16 傍晚；2027-01-02 00:00（日本時間）開賣，前一日可免費取消",
+    href: refs.skyTickets.href,
+    linkLabel: "官方購票",
     appearsIn: ["harry", "tokyo17"],
     inGaps: true,
   },
@@ -138,6 +163,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位。",
+    href: refs.sumoTickets.href,
+    linkLabel: "官方購票",
     appearsIn: ["tokyo17"],
     optional: true,
     inGaps: true,
@@ -148,6 +175,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unordered",
     defaultStatus: "pending",
     canvasNote: "只在已有日時指定票時改走。2026-12-10 10:00（日本時間）開賣；無票不要當主線。",
+    href: refs.ghibliTicket.href,
+    linkLabel: "官方購票",
     appearsIn: ["tokyo17"],
     optional: true,
     inGaps: true,
@@ -158,6 +187,8 @@ export const confirmationItems: ConfirmationItem[] = [
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
     canvasNote: "現行平日表，出發前再對。全車指定席，要先取位。",
+    href: refs.skylinerTimetable.href,
+    linkLabel: "官方時刻表",
     appearsIn: ["depart"],
     inGaps: true,
   },

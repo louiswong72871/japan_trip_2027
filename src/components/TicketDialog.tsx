@@ -26,21 +26,22 @@ function TicketRow({
   return (
     <article className="record-check-item" data-status={status} data-ticket-id={id}>
       <div className="min-w-0">
-        <p className="text-xs font-bold text-ink/80">{reminder.whenLabel}</p>
+        <p className="ticket-reminder-when">{reminder.whenLabel}</p>
         <p className="ticket-reminder-status" data-kind={reminder.statusKind}>
           {reminder.statusLabel}
         </p>
-        <p className="mt-1 text-base font-bold text-ink">{reminder.label}</p>
+        <p className="ticket-reminder-title mt-1">
+          {reminder.item.href ? (
+            <TextLink href={reminder.item.href}>{reminder.label}</TextLink>
+          ) : (
+            reminder.label
+          )}
+        </p>
         {reminder.optional ? (
-          <p className="mt-0.5 text-xs font-bold text-ink/75">僅改選備選時須買</p>
+          <p className="ticket-reminder-note mt-0.5">僅改選備選時須買</p>
         ) : null}
         {reminder.item.saleNote && reminder.item.saleKind !== "already-on-sale" ? (
-          <p className="mt-1 text-xs leading-snug text-ink/80">{reminder.item.saleNote}</p>
-        ) : null}
-        {reminder.item.href && reminder.item.linkLabel ? (
-          <p className="mt-1.5 text-sm">
-            <TextLink href={reminder.item.href}>{reminder.item.linkLabel}</TextLink>
-          </p>
+          <p className="ticket-reminder-note mt-1">{reminder.item.saleNote}</p>
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -55,7 +56,7 @@ function TicketRow({
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label={`${reminder.label}的確認`}>
+      <div className="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label={`${reminder.label}的確認`}>
         <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
           <input
             type="checkbox"
@@ -103,7 +104,7 @@ export function TicketChecklist({
       </p>
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`ticket-section-${section.id}`}>
-          <h3 id={`ticket-section-${section.id}`} className="font-serif text-base font-bold text-fg">
+          <h3 id={`ticket-section-${section.id}`} className="ticket-section-title">
             {section.label}
           </h3>
           <div className="ticket-reminder-list mt-2">

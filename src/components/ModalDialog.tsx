@@ -151,7 +151,7 @@ export function ModalDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="nb-card nb-frame nb-modal text-card-fg"
+      className="nb-card nb-modal text-card-fg"
       style={{ "--nb-modal-max-width": maxWidth } as CSSProperties}
       onClick={(event) => {
         if (event.target === event.currentTarget) {

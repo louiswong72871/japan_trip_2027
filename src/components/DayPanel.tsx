@@ -100,7 +100,7 @@ export function DayPanel({
       id={`panel-${day.id}`}
       aria-labelledby={`tab-${day.id}`}
     >
-      <header className="px-4 pt-5 sm:px-10 sm:pt-8">
+      <header className="page-column pt-5 sm:pt-8">
         <figure className="photo-frame riso-photo relative">
           <picture>
             <source srcSet={photo.srcSet} type="image/webp" />
@@ -128,10 +128,6 @@ export function DayPanel({
             className="pointer-events-none absolute inset-x-0 top-0 h-3/4 bg-gradient-to-b from-black/80 via-black/45 to-transparent"
             aria-hidden="true"
           />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent"
-            aria-hidden="true"
-          />
           <div className="absolute inset-x-0 top-0 z-10">
             <h2
               data-day-heading
@@ -142,31 +138,21 @@ export function DayPanel({
             >
               <span className="sr-only">{day.heading}</span>
               <span aria-hidden="true" className="block">
-                <span className="flex flex-wrap items-end gap-x-3 gap-y-2">
-                  <span className="font-display text-[1.7rem] leading-none font-bold tracking-wide text-white sm:text-[2.35rem]">
+                <span className="flex flex-wrap items-end gap-x-4 gap-y-2.5">
+                  <span className="day-date font-display tracking-wide text-white">
                     {meta.latinDate}
                   </span>
-                  <span className="nb-frame mb-0.5 inline-flex min-h-9 items-center bg-pink px-3.5 py-1 font-serif text-base font-bold text-ink sm:text-lg">
+                  <span className="day-name-badge mb-0.5 inline-flex min-h-9 items-center px-4 py-1.5 text-ink">
                     {meta.name}
                   </span>
                 </span>
               </span>
             </h2>
           </div>
-          <figcaption className="absolute right-4 bottom-3 z-10 max-w-[min(100%-2rem,24rem)] text-right sm:right-6">
-            <a
-              href={photo.href}
-              target="_blank"
-              rel="noreferrer"
-              className="photo-credit"
-            >
-              照片：{photo.credit} · {photo.license}
-            </a>
-          </figcaption>
         </figure>
       </header>
-      <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-10 sm:pt-10">
-        <div className="space-y-7">
+      <div className="page-column pt-7 sm:pt-10">
+        <div className="day-stack">
           <DayTodos dayId={day.id} />
           {children}
         </div>

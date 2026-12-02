@@ -5,6 +5,7 @@ import { DepartDay } from "../days/DepartDay";
 import { FoxDay } from "../days/FoxDay";
 import { GinzanDay } from "../days/GinzanDay";
 import { HarryDay } from "../days/HarryDay";
+import { JuhyoDay } from "../days/JuhyoDay";
 import { KawagoeDay } from "../days/KawagoeDay";
 import { TokyoDay } from "../days/TokyoDay";
 import { listTicketReminders } from "../data/ticketReminders";
@@ -58,6 +59,14 @@ function beforeFirstPeriod(html: string): string {
 
 function block(html: string, label: string): string | undefined {
   return extractPeriodBlocks(html).find((period) => period.label === label)?.html;
+}
+
+
+function hasConfirmCardTitle(html: string, label: string): boolean {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `class="confirm-card-title"[^>]*>\\s*(?:<a[^>]*>)?${escaped}`,
+  ).test(html);
 }
 
 function expect(failures: string[], condition: boolean, message: string) {
@@ -238,35 +247,78 @@ export function runFoodPeriodPlacementChecks(): string[] {
     !beforeFirstPeriod(depart).includes("大黒家") && !beforeFirstPeriod(depart).includes("period-foods"),
     "Depart food must not appear at the page top",
   );
+
+  const tokyoAfternoon = block(tokyo, "下午") ?? "";
+  const departAfternoon = block(depart, "下午") ?? "";
+
+  const teamlabCard = "teamLab Planets 官網日時票";
+  const skyCard = "SHIBUYA SKY 日時指定券";
   expect(
     failures,
     beforeFirstPeriod(tokyo).includes("day-top-alerts") &&
       beforeFirstPeriod(tokyo).includes("1/15 はやぶさ指定席 e票") &&
-      beforeFirstPeriod(tokyo).includes("teamLab Planets 官網日時票") &&
+      !hasConfirmCardTitle(beforeFirstPeriod(tokyo), teamlabCard) &&
+      hasConfirmCardTitle(tokyoAfternoon, teamlabCard) &&
+      tokyoAfternoon.includes("官網日時指定預購") &&
       !tokyo.includes("交通／條件提醒"),
-    "Tokyo ticket confirmations should sit in day-top alerts, not a period reminder block",
+    "Tokyo hayabusa stays in day-top alerts; teamLab confirmation sits inside the selected afternoon activity, not as a day-level reminder",
   );
   expect(
     failures,
     beforeFirstPeriod(harry).includes("哈利波特影城官方 Standard 票") &&
-      beforeFirstPeriod(harry).includes("SHIBUYA SKY 日時指定券") &&
+      !hasConfirmCardTitle(beforeFirstPeriod(harry), skyCard) &&
+      hasConfirmCardTitle(harryEvening, skyCard) &&
+      harryEvening.includes("日時指定券") &&
       !harry.includes("交通／條件提醒"),
-    "Harry ticket confirmations should both sit in day-top alerts",
+    "Harry Studio ticket stays in day-top alerts; SHIBUYA SKY confirmation sits inside the selected evening activity",
   );
   expect(
     failures,
-    beforeFirstPeriod(depart).includes("1/18 Skyliner 時刻與取位") && !depart.includes("交通／條件提醒"),
-    "Depart Skyliner confirmation should sit above 早上／下午, with no leftover reminder heading",
+    !beforeFirstPeriod(depart).includes("1/18 Skyliner 時刻與取位") &&
+      departAfternoon.includes("1/18 Skyliner 時刻與取位") &&
+      departAfternoon.includes("Skyliner 時刻表") &&
+      !depart.includes("交通／條件提醒"),
+    "Depart Skyliner confirmation sits inside the selected 浅草寺 afternoon panel, with no leftover reminder heading",
   );
 
   const kawagoe = renderDay(<KawagoeDay />);
   expect(
     failures,
-    beforeFirstPeriod(kawagoe).includes("day-top-alerts") &&
-      beforeFirstPeriod(kawagoe).includes("僅改選備選時須買") &&
-      beforeFirstPeriod(kawagoe).includes("1/17 ジブリ美術館") &&
+    !beforeFirstPeriod(kawagoe).includes("day-top-alerts") &&
+      !kawagoe.includes("1/17 ジブリ美術館") &&
+      !kawagoe.includes("1/17 初場所") &&
       !kawagoe.includes("交通／條件提醒"),
-    "Kawagoe optional tickets should sit in day-top alerts and be labelled as alternatives",
+    "Kawagoe no longer shows optional sumo/Ghibli/teamLab/SKY tickets as day-level alerts; those options are gone or only appear inside the selected activity",
+  );
+  expect(
+    failures,
+    !kawagoe.includes("若改 1/17 看初場所") && !kawagoe.includes("若已決定 1/17 去ジブリ"),
+    "Kawagoe 紀錄 must hide sumo and Ghibli todos even if stored days still include tokyo17",
+  );
+
+  const busCard = "1/11 高速巴士時刻";
+  expect(
+    failures,
+    !hasConfirmCardTitle(beforeFirstPeriod(ginzan), busCard) &&
+      !beforeFirstPeriod(ginzan).includes("下訂 1/11 KKday 183402") &&
+      !beforeFirstPeriod(ginzan).includes("出發前再對 1/11 高速巴士時刻") &&
+      hasConfirmCardTitle(ginzanAfternoon, busCard) &&
+      ginzanAfternoon.includes("KKday 183402"),
+    "Ginzan bus-time confirm sits inside the selected visit-mode panel; KKday and bus11 todos stay off day 紀錄",
+  );
+
+  const juhyo = renderDay(<JuhyoDay />);
+  const juhyoMorning = block(juhyo, "早上") ?? "";
+  const juhyoTransportCard = "1/13 樹冰交通";
+  expect(
+    failures,
+    beforeFirstPeriod(juhyo).includes("不保證看到完整樹冰") &&
+      beforeFirstPeriod(juhyo).includes("出發前要查") &&
+      !hasConfirmCardTitle(beforeFirstPeriod(juhyo), juhyoTransportCard) &&
+      hasConfirmCardTitle(juhyoMorning, juhyoTransportCard) &&
+      beforeFirstPeriod(juhyo).includes("樹冰定於 1/13 日間自行，交通尚未安排") &&
+      !juhyo.includes("交通／條件提醒"),
+    "Juhyo transport confirm sits inside the selected 樹冰 morning panel; Callout and 出發前要查 stay day-level; 樹冰 紀錄 todo remains when 樹冰 is selected",
   );
 
   const tickets = listTicketReminders(new Date("2026-11-27T13:52:00+08:00"));

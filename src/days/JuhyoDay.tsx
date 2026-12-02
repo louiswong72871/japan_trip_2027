@@ -1,16 +1,20 @@
-import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { ConfirmableStatus } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { ConditionCards } from "../components/ConditionCards";
 import { MustBuy } from "../components/MustBuy";
 import { Callout } from "../components/Callout";
 import { TextLink } from "../components/TextLink";
 import { DayPanel } from "../components/DayPanel";
+import { DayMustPay } from "../components/DayMustPay";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { TimeList } from "../components/TimeList";
-import { TimelinePeriods } from "../components/Timeline";
+import { Timeline, TimelinePeriods } from "../components/Timeline";
+import { ContentPhoto } from "../components/ContentPhoto";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
+import { sightPhotos } from "../data/sightPhotos";
+import { supportPhotos } from "../data/supportPhotos";
 
 const day = days[3];
 
@@ -18,131 +22,334 @@ export function JuhyoDay() {
   return (
     <DayPanel day={day}>
       <Callout lead="不保證看到完整樹冰">
-        1/13 是 1 月中旬。公式樹冰頁：1月為成長期，2月最盛，3月衰退。山形蔵王觀光寫例年見頃為 1
-        月下旬至 2 月末，不是保證當日看得到樹冰。必去地蔵山頂駅，不用宮城澄川或蔵王中央ロープウェイ代替。纜車與巴士均可因吹雪停駛。主線仍是自助早出發，勿趕末班。查閱 2026-11-25。
+        必去地蔵山頂駅。不用宮城澄川或蔵王中央ロープウェイ代替，不要改去滑雪。纜車與巴士可因吹雪停駛。可上山則 05:45 走主線；已決定不能上山則旅館約 08:05，走當日備選温泉街時間表。勿趕末班。不要留在仙台。
       </Callout>
-      <DayTopAlerts ids={["juhyo-transport"]} />
       <section className="day-guide" aria-label="1/13 樹冰當日要點">
         <section>
           <h3 className="day-guide-heading">出發前要查</h3>
-          <p className="day-guide-lede">前一天對氣溫與風，當日早上對運行，出發前再看即時影像。查閱 2026-11-25。</p>
           <ol className="day-guide-steps">
             <li>
-              <p className="day-guide-step-title">前一天查氣溫與風</p>
+              <p className="day-guide-step-title">前一晚：決定要不要 05:45 出發</p>
               <p className="day-guide-step-detail">
-                公式樹冰頁：1–2 月平均氣溫約零下 10–15℃，平均風速約 10–15 m/s。地蔵山頂駅標高 1,661 m，樹氷高原駅 1,331 m。
-                tenki.jp <TextLink href={refs.tenkiZaoRopeway.href}>蔵王ロープウェイ天氣</TextLink>
-                頁註明顯示的是山腳附近預報，不代表山頂。
+                查樹冰頁與 tenki.jp <TextLink href={refs.tenkiZaoRopeway.href}>蔵王ロープウェイ天氣</TextLink>
+                （山腳附近，不代表山頂）。若已明顯不是樹冰日，或已顯示兩段都停：不用 05:45，旅館約 08:05–08:10 趕 08:30 高速巴士。
               </p>
             </li>
             <li>
-              <p className="day-guide-step-title">當日早上確認兩段纜車</p>
+              <p className="day-guide-step-title">05:45 出發前：查運行</p>
               <p className="day-guide-step-detail">
                 對 <TextLink href={refs.ropewayGuide.href}>冬季乘車案內</TextLink>
                 {" 與 "}
                 <TextLink href={refs.zaoResortStatus.href}>本日のゲレンデ情報</TextLink>
-                。兩段可分開停駛。
+                。兩段可分開停駛。沒有固定公布時刻。若仍想上山，須查完仍趕得及 05:45；睡到約 8 點就趕不上主線。不要到山麓駅空等已停纜車重開。
               </p>
             </li>
             <li>
-              <p className="day-guide-step-title">出發前再看即時影像</p>
+              <p className="day-guide-step-title">出發前：看即時影像</p>
               <p className="day-guide-step-detail">
                 公式 <TextLink href={refs.ropewayLiveCam.href}>ライブカメラ</TextLink>
-                標在山麓駅側；觀光協會鏡頭也是由山麓駅望向地蔵岳，不代表山頂天氣或樹冰能見度。
+                在山麓駅側，夜間很暗，不代表山頂能見度。
               </p>
             </li>
           </ol>
-        </section>
-        <section>
-          <h3 className="day-guide-heading">優先乘車票</h3>
-          <p className="day-guide-lede">公式可在網上買優先乗車券，只加快第一段上山。山頂線與回程仍可能要排隊。查閱 2026-11-25。</p>
-          <ul className="day-guide-list">
-            <li>適用：山麓線上り（蔵王山麓駅→樹氷高原駅）</li>
-            <li>山頂線、回程及其他區間：走一般候車列</li>
-            <li>券上時刻是目安，不保證準時上車；混雜或運行情況可取消優先列</li>
-            <li>除纜車停駛外，買後不取消、不退款</li>
-            <li>購買時段與餘額出發前再對公式 WEB予約頁，不要用非官方 QR 或留言領票</li>
-          </ul>
-          <p className="day-guide-lede">
-            <TextLink href={refs.ropewayTicket.href}>{refs.ropewayTicket.title}</TextLink>
-          </p>
-        </section>
-        <section>
-          <h3 className="day-guide-heading">先想好玩什麼再買票</h3>
-          <p className="day-guide-lede">
-            兩段線：蔵王山麓駅—樹氷高原駅—地蔵山頂駅，在樹氷高原駅轉乘。主線只看樹冰，不是滑雪日。票價為現行參考（公式冬季案内，查閱 2026-11-25），2027年當日未公布，出發前再對。
-          </p>
-          <div className="day-guide-compare">
-            <article>
-              <h4 className="day-guide-subheading">只看樹冰（主線）</h4>
-              <ul className="day-guide-list">
-                <li>買地蔵山頂駅往復觀光票（公式：4 區間，大人往復 4,400 日圓）</li>
-                <li>在樹氷高原駅轉乘山頂線</li>
-                <li>各區間只可乘 1 次</li>
-              </ul>
-            </article>
-            <article>
-              <h4 className="day-guide-subheading">若要滑雪（備註）</h4>
-              <ul className="day-guide-list">
-                <li>此行四人不是滑雪日，不要當主線</li>
-                <li>滑雪票只含山麓駅上り至樹氷高原駅 1 區間</li>
-                <li>另需當日有效スキーリフト券</li>
-              </ul>
-            </article>
-          </div>
         </section>
       </section>
       <DaySchedule
         alternatives={
           <AlternativeSlots
+            mainTabLabels={{ 早上: "樹冰" }}
+            mainTabDetails={{ 早上: "蔵王ロープウェイ山麓駅、樹氷高原駅、地蔵山頂駅" }}
+            mainTabImages={{ 早上: supportPhotos.juhyo }}
+            mainExtras={{
+              早上: (
+                <>
+                  <ConfirmableStatus id="juhyo-transport" />
+                  <DayMustPay dayId="juhyo" planId="main" />
+                  <section className="day-guide" aria-label="纜車票">
+                    <section>
+                      <h3 className="day-guide-heading">優先乘車票</h3>
+                      <ul className="day-guide-list">
+                        <li>適用：山麓線上り（蔵王山麓駅→樹氷高原駅）</li>
+                        <li>山頂線、回程及其他區間：走一般候車列</li>
+                        <li>券上時刻是目安，不保證準時上車；混雜或運行情況可取消優先列</li>
+                        <li>除纜車停駛外，買後不取消、不退款</li>
+                        <li>
+                          購買時段與餘額出發前再對
+                          <TextLink href={refs.ropewayTicket.href}>WEB予約頁</TextLink>
+                          ，不要用非官方 QR 或留言領票
+                        </li>
+                      </ul>
+                    </section>
+                    <section>
+                      <h3 className="day-guide-heading">買哪種纜車票</h3>
+                      <div className="day-guide-compare">
+                        <article>
+                          <h4 className="day-guide-subheading">只看樹冰（主線）</h4>
+                          <ul className="day-guide-list">
+                            <li>買地蔵山頂駅往復觀光票（4 區間，大人往復 4,400 日圓）</li>
+                            <li>在樹氷高原駅轉乘山頂線</li>
+                            <li>各區間只可乘 1 次</li>
+                          </ul>
+                        </article>
+                        <article>
+                          <h4 className="day-guide-subheading">若要滑雪（備註）</h4>
+                          <ul className="day-guide-list">
+                            <li>此行四人不是滑雪日，不要當主線</li>
+                            <li>滑雪票只含山麓駅上り至樹氷高原駅 1 區間</li>
+                            <li>另需當日有效スキーリフト券</li>
+                          </ul>
+                        </article>
+                      </div>
+                    </section>
+                  </section>
+                </>
+              ),
+            }}
             supplements={[
               {
                 label: "早上",
                 children: (
                   <>
-                    <AlternativeActivity kind="trip" id="juhyo-morning-weather-stop" tabLabel="吹雪改温泉街／市區" title="纜車或巴士吹雪停駛">
+                    <AlternativeActivity
+                      kind="trip"
+                      id="juhyo-weather-onsen-town"
+                      tabLabel="温泉街"
+                      tabDetail="蔵王温泉街"
+                     tabImage={supportPhotos.zaoOnsenTown}
+                      title="天氣不好：仍去蔵王温泉街"
+                    >
+                      <ConfirmableStatus id="juhyo-transport" />
+                      <DayMustPay dayId="juhyo" planId="onsen" />
+                      <Timeline
+                        items={[
+                          {
+                            kind: "transport",
+                            title: "酒店出發（較主線晚）",
+                            description: "趕 8:30 則 08:05–08:10；改乘 8:45 則 08:20–08:25",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "由酒店步行約 4–5 分至仙台站前 22番（青葉通り旧エデン）",
+                                  "酒店在西口，不是東口 76 番",
+                                  "另留買票排隊時間",
+                                  "1/13 是平日，不要用土日祝時刻；12/29–1/3 才改土日祝表，1/13 不是那段",
+                                  "已決定不上山才用此表，不必趕首班纜車",
+                                  "若已按主線 05:45 出發、抵達後纜車才停：不必折返，留在温泉街，按下面活動與回程即可",
+                                  "約 11:00 到站後若兩段剛好在開：山麓上行最終 16:00，由バスターミナル步行約 10–15 分仍可短暫上山，再趕 C2 16:20 或 17:20。只是彈性，不是第二條樹冰主線。不要用宮城澄川或蔵王中央ロープウェイ代替，也不要在山麓駅空等重開",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "高速巴士往山形",
+                            description: "08:30–09:37",
+                            price: "片道 1,100 日圓",
+                            detail: (
+                              <TimeList
+                                intro="趕 10:20 Z90"
+                                times={[
+                                  "08:30 開、09:37 到（轉 10:20 Z90，較穩）",
+                                  "08:45 開、09:52 到（轉 10:20 Z90）",
+                                  "09:00 開、10:07 到（趕不上 10:20，改轉 11:20 Z90）",
+                                  "09:20 開、10:27 到（轉 11:20 Z90）",
+                                  "09:30 開、10:37 到（轉 11:20 Z90）",
+                                  "09:40 開、10:47 到（轉 11:20 Z90）",
+                                ]}
+                                note="22番上車，到山形駅前。錯過 8:30 或 8:45，下一班約 10–15 分；9:00 起改轉 11:20 Z90。"
+                              />
+                            ),
+                          },
+                          {
+                            kind: "transport",
+                            title: "Z90 往蔵王温泉",
+                            description: "10:20–10:57",
+                            price: "大人片道 1,200 日圓",
+                            detail: (
+                              <TimeList
+                                intro="山形駅前 1 番開，到蔵王温泉バスターミナル"
+                                times={[
+                                  "10:20 開、10:57 到（接 8:30／8:45 高速巴士）",
+                                  "11:20 開、11:57 到（接 9:00 起的班次）",
+                                  "12:20 開、12:57 到",
+                                  "13:20 開、13:57 到",
+                                ]}
+                                note="定員制，滿員改的士上山，約 7,000 日圓。不是由仙台酒店走路可到。已到山形駅前而 Z90 本身停駛：原路乘高速巴士回仙台。平日回程山形駅前 1 番末班 21:33 開、22:41 到仙台駅前；末班後沒有增發。"
+                              />
+                            ),
+                            link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
+                            image: sightPhotos.zaoOnsenBusTerminal,
+                          },
+                          {
+                            title: "蔵王温泉街：吃飯、走路、泡湯",
+                            description: "約 11:00–16:00",
+                            image: sightPhotos.zaoOnsenTownWinter,
+                            detail: (
+                              <>
+                                <TimeList
+                                  times={[
+                                    <>
+                                      由バスターミナル沿
+                                      <TextLink href={refs.mapsTakayuDori.href}>高湯通り</TextLink>
+                                      走。街景不是樹冰替代。1/13 星期三，觀光協會案内所火・水定休，不要當室內備案
+                                    </>,
+                                    <>
+                                      <TextLink href={refs.mapsSukawaJinja.href}>酢川温泉神社</TextLink>
+                                      ：高湯通り一の鳥居可停。參道急坡，積雪或結冰時不要硬走完。地址：山形市蔵王温泉坂の上関神811-6。無固定參觀時刻
+                                    </>,
+                                    <>
+                                      足湯無料（VISIT YAMAGATA）：下湯前足湯通年 6:00–22:00；
+                                      <TextLink href={refs.mapsRobataZao.href}>ろばた</TextLink>
+                                      前足湯通年 8:00–21:30。不要去新左衛門足湯（冬季 12–3 月不可）
+                                    </>,
+                                    <>
+                                      午餐：高湯通り{" "}
+                                      <TextLink href={refs.mapsChotto.href}>蔵王カフェ＆バル Chotto</TextLink>
+                                      （日–木 11:30 起，LO 18:00；火曜定休，1/13 水曜現行有開；出發前再對）
+                                    </>,
+                                    <>
+                                      或在{" "}
+                                      <TextLink href={refs.mapsKawaraya.href}>すのこの湯 かわらや</TextLink>
+                                      {" "}
+                                      輕食：ざるそば 850 日圓、天ざる／天ぷらそば 1,400 日圓；9:30–19:00，木曜定休，1/13 水曜現行有開。出發前再對（023-694-9007）
+                                    </>,
+                                    <>
+                                      也可到{" "}
+                                      <TextLink href={refs.mapsRobataZao.href}>ろばた</TextLink>
+                                      {" "}
+                                      ：11:00–15:00，LO 14:30，最終入店 14:00；出發前再對
+                                    </>,
+                                    "泡湯優先 かわらや（日帰り可入）：大人 600 日圓、小孩 300 日圓；9:30–19:00，木曜定休。毛巾租借未標明，請自備或到場再問",
+                                    <>
+                                      或{" "}
+                                      <TextLink href={refs.mapsShimoyu.href}>下湯共同浴場</TextLink>
+                                      （バスターミナル最近；6:00–22:00 通年，大人 300 日圓、小人 100 日圓，料金箱投現金）。無人，沒有淋浴與上鎖置物櫃；強酸性泉，不可用肥皂。毛巾請自備。下湯前手湯與足湯通年 6:00–22:00，無料
+                                    </>,
+                                    <>
+                                      <TextLink href={refs.mapsGenshichi.href}>源七露天の湯</TextLink>
+                                      只作午後備選：10:00–19:00，水曜日 14:00–19:00（亦有寫水曜日或終日休，出發前致電 023-693-0268）。大人 600 日圓；毛巾 300 日圓、レンタルバスタオル 400 日圓；ボディソープ與洗髮精有備。巴士總站徒歩 10 分
+                                    </>,
+                                    "不要去湯の花茶屋 新左衛門の湯（毎週水曜定休）。不要去蔵王温泉大露天風呂（11 月下旬–4 月中旬冬季休業）",
+                                    <>
+                                      <TextLink href={refs.mapsShirakaba.href}>白樺商店</TextLink>
+                                      （土合710-1）：稲花餅，9:30–17:00、不定休（023-694-9528）
+                                    </>,
+                                    <>
+                                      小食：
+                                      <TextLink href={refs.mapsTakayuParlor.href}>TAKAYU温泉パーラー</TextLink>
+                                      ，10:00–12:00、13:00–17:30（ドリンク LO 17:15）；1–3 月無休，臨時休看 Instagram。不要改去滑雪，也不要改乘蔵王中央ロープウェイ或宮城澄川代替樹冰
+                                    </>,
+                                    <>
+                                      不列入必走：
+                                      <TextLink href={refs.mapsSambe.href}>いがもちの里さんべ</TextLink>
+                                      已遷童子平（蔵王温泉1221-2），カフェ 9:30–17:00、販売 8:30 至售完、不定休（023-694-9538）。不要特地走去延誤 16:20。高湯堂冬季 9:30–12:00／14:00–19:00，出發前再對。山形酒のミュージアム水曜日定休，緑屋水曜・木曜定休，1/13 都不要去
+                                    </>,
+                                  ]}
+                                />
+                                <ContentPhoto image={sightPhotos.sukawaOnsenJinja} />
+                                <ShareLinks
+                                  links={[
+                                    { href: refs.zaoOnsenAbout.href, label: refs.zaoOnsenAbout.title },
+                                    { href: refs.visitYamagataKawaraya.href, label: refs.visitYamagataKawaraya.title },
+                                    { href: refs.chottoFeelTheZao.href, label: refs.chottoFeelTheZao.title },
+                                    { href: refs.sukawaJinja.href, label: refs.sukawaJinja.title },
+                                    { href: refs.visitYamagataHotspringZao.href, label: refs.visitYamagataHotspringZao.title },
+                                    { href: refs.shirakabaOfficial.href, label: refs.shirakabaOfficial.title },
+                                  ]}
+                                />
+                              </>
+                            ),
+                            link: { href: refs.mapsTakayuDori.href, label: "Google 地圖：蔵王温泉 高湯通り" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "C2 回山形站",
+                            description: "16:20–17:05",
+                            price: "大人片道 1,200 日圓",
+                            detail: (
+                              <TimeList
+                                intro="蔵王温泉バスターミナル開，到山形駅前"
+                                times={[
+                                  "15:20 開、16:05 到（接 16:23 或之後的高速巴士較穩；16:13 較緊）",
+                                  "16:20 開、17:05 到（接 17:18，與主線相同）",
+                                  "17:20 開、18:05 到（接 18:18，較鬆）",
+                                  "18:40 開、19:25 到（接 19:33 較緊，較穩 19:48）",
+                                  "19:50 開、20:27 到（末班；接 20:58，或末班高速巴士 21:33）",
+                                ]}
+                                note="錯過 16:20 改乘 17:20 或之後。錯過末班 19:50：山形駅前的士約 7,000 日圓，再趕 21:33 高速巴士。"
+                              />
+                            ),
+                            link: { href: refs.mapsZaoBusTerminal.href, label: "Google 地圖：蔵王温泉バスターミナル" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "高速巴士回仙台",
+                            description: "17:18–18:26",
+                            price: "片道 1,100 日圓",
+                            detail: (
+                              <TimeList
+                                intro="山形駅前 1 番開，到仙台駅前"
+                                times={[
+                                  "16:23 開、17:31 到（接 15:20 C2，較穩）",
+                                  "17:18 開、18:26 到（接 16:20 C2）",
+                                  "18:18 開、19:26 到（接 17:20 C2）",
+                                  "19:33 開、20:41 到（接 18:40 C2，較緊）",
+                                  "19:48 開、20:56 到（接 18:40 C2，較穩）",
+                                  "20:58 開、22:06 到（接 19:50 C2）",
+                                  "21:33 開、22:41 到（末班；末班後沒有增發）",
+                                ]}
+                                note="走西口回酒店。錯過 21:33：改的士回仙台，車費出發前再對，不在此標價。回程後仍可到たんや善治郎駅前本店（11:00–23:00，LO 22:30）。"
+                              />
+                            ),
+                            link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
+                          },
+                        ]}
+                      />
                       <ConditionCards
                         items={[
                           {
                             id: "both-closed",
-                            if: "出發前官方兩段纜車都顯示停駛",
+                            if: "出發前官方兩段纜車都顯示停駛，或明顯不是看樹冰的日子",
                             then: (
                               <>
-                                當日不上山。不要抵達後才在山麓駅等重開（不保證恢復）。出發前對{" "}
-                                <TextLink href={refs.ropewayGuide.href}>運行</TextLink>。兩段纜車可分開停駛。
+                                不要留在仙台，改走上面蔵王温泉街時間表。前一晚已能判斷的話，不用 05:45，旅館約 08:05。05:45 前再對{" "}
+                                <TextLink href={refs.ropewayGuide.href}>運行</TextLink>
+                                {" 與 "}
+                                <TextLink href={refs.ropewayLiveCam.href}>ライブカメラ</TextLink>
+                                。不要抵達後才在山麓駅等重開（不保證恢復）。兩段纜車可分開停駛。
                               </>
                             ),
+                          },
+                          {
+                            id: "already-left",
+                            if: "已按主線早出發，抵達後纜車才停",
+                            then: "不到樹冰。勿從山麓駅走路上去。留在蔵王温泉街按上面活動與 C2／高速巴士回程。剛到巴士總站不必趕 11:20 C2，較穩 15:20、16:20 或 17:20。",
+                          },
+                          {
+                            id: "late-ascent",
+                            if: "已走温泉街班、約 11:00 到站後兩段剛好在開",
+                            then: "山麓線上行最終 16:00，由バスターミナル步行約 10–15 分仍可短暫上山，再趕 C2 16:20 或較鬆的 17:20。這只是彈性，不是第二條樹冰主線。不要用宮城澄川或蔵王中央ロープウェイ代替。不要在山麓駅空等重開。",
                           },
                           {
                             id: "z90-stopped",
                             if: "已到山形駅前而 Z90 停駛",
-                            then: "原路乘高速巴士回仙台。平日回程班次見下午／晚上時間軸。",
+                            then: "原路乘高速巴士回仙台。平日山形駅前 1 番末班 21:33 開、22:41 到仙台駅前；末班後沒有增發。",
                           },
                           {
                             id: "summit-closed",
                             if: "山麓線有開、山頂線停駛",
-                            then: "最多到樹氷高原駅。那裡不是地蔵山頂的樹冰原。不要走路去山頂。",
-                          },
-                          {
-                            id: "arrived-onsen",
-                            if: "兩段都停、人已到山麓／温泉街",
-                            then: (
-                              <>
-                                不到樹冰。勿從山麓駅走路上去。改在蔵王温泉街吃飯或泡湯，乘 
-                                <TextLink href={refs.c2.href}>C2</TextLink> 回山形。若剛到巴士總站，11:20
-                                較緊，較穩 12:20 或 13:20。C2 平日蔵王温泉バスターミナル開：7:00、7:45、8:40、9:40、10:20、11:20、12:20、13:20、14:20、15:20、16:20、17:20、18:40、19:50（末班）。現行平日表，出發前再對。
-                              </>
-                            ),
+                            then: "若仍按主線上山，最多到樹氷高原駅。那裡不是地蔵山頂的樹冰原。不要走路去山頂。",
                           },
                           {
                             id: "poor-visibility",
                             if: "纜車有開但吹雪或濃霧",
-                            then: "可能看不到樹冰。山頂展望台也可能關閉。不保證當日再恢復。山麓線上行最終 16:00。",
+                            then: "可能看不到樹冰。山頂展望台也可能關閉。不保證當日再恢復。若出發前已明顯不是看樹冰的日子，改走上面温泉街時間表。",
                           },
                           {
                             id: "no-substitute",
                             if: "纜車停駛或看不到樹冰",
-                            then: "不要改用宮城澄川雪上車「樹冰幻想回廊」或蔵王中央ロープウェイ代替。",
+                            then: "不要改用宮城澄川雪上車「樹冰幻想回廊」或蔵王中央ロープウェイ代替，也不要改去狐狸村（與樹冰不可同日）。不要改去滑雪當替代。",
                           },
                         ]}
                       />
@@ -183,7 +390,7 @@ export function JuhyoDay() {
                     selectable
                     listId="juhyo:main:highway-to-yamagata"
                     defaultSelectedId="06:10"
-                    intro="現行平日表，趕 7:40 Z90（出發前再對 2027年1月）："
+                    intro="趕 7:40 Z90"
                     times={[
                       { id: "06:10", label: "06:10 開、07:17 到（轉 7:40 Z90）" },
                       { id: "06:25", label: "06:25 開、07:32 到（較緊，轉 7:40 Z90）" },
@@ -204,7 +411,7 @@ export function JuhyoDay() {
                     selectable
                     listId="juhyo:main:z90-to-zao"
                     defaultSelectedId="07:40"
-                    intro="現行平日表，山形駅前 1 番開，到蔵王温泉バスターミナル（出發前再對 2027年1月）："
+                    intro="山形駅前 1 番開，到蔵王温泉バスターミナル"
                     times={[
                       { id: "07:40", label: "07:40 開、08:20 到" },
                       { id: "08:40", label: "08:40 開、09:17 到" },
@@ -215,7 +422,7 @@ export function JuhyoDay() {
                       { id: "13:20", label: "13:20 開、13:57 到" },
                       { id: "14:20", label: "14:20 開、14:57 到（較緊／停留較短）" },
                     ]}
-                    note="定員制，滿員可在山形駅前改的士上山（縣官方寫約 7,000 日圓，出發前再對）。不是由仙台酒店走路可到。更晚的 Z90 趕不上山麓上行 16:00。"
+                    note="定員制，滿員可在山形駅前改的士上山，約 7,000 日圓。不是由仙台酒店走路可到。更晚的 Z90 趕不上山麓上行 16:00。"
                   />
                 ),
                 link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
@@ -230,7 +437,7 @@ export function JuhyoDay() {
                       "由バスターミナル步行約 10–15 分至蔵王ロープウェイ山麓駅",
                       "去地蔵山頂駅，在樹氷高原駅轉乘；不用宮城澄川代替",
                       "優先乘車只適用山麓線上り，山頂線與回程仍可能要排隊",
-                      "地蔵山頂駅往復大人 4,400 日圓為現行參考（查閱 2026-11-25），出發前再對",
+                      "地蔵山頂駅往復大人 4,400 日圓",
                       "樹氷高原駅往復 2,200 日圓，不到山頂才考慮",
                       "山頂線 8:45–16:45",
                       "不要走到蔵王中央ロープウェイ温泉駅",
@@ -243,9 +450,11 @@ export function JuhyoDay() {
               },
               {
                 label: "下午",
+                continueMainFrom: "早上",
                 items: [
                 {
                 title: "在山頂，傍晚前下山",
+                image: supportPhotos.juhyo,
                 description: "傍晚前",
                 detail: (
                   <TimeList
@@ -262,7 +471,7 @@ export function JuhyoDay() {
                 detail: (
                   <TimeList
                     times={[
-                      "官方山麓駅賣店，賣山形伴手禮與纜車原創商品",
+                      "山麓駅賣店：山形伴手禮與纜車原創商品",
                       "營業時間出發前再對（纜車山麓線 8:30–17:00）",
                       "買完後步行約 10–15 分至バスターミナル趕 16:20 C2",
                     ]}
@@ -278,7 +487,7 @@ export function JuhyoDay() {
                     selectable
                     listId="juhyo:main:c2-to-yamagata"
                     defaultSelectedId="16:20"
-                    intro="現行平日表，蔵王温泉バスターミナル開，到山形駅前（出發前再對 2027年1月）："
+                    intro="蔵王温泉バスターミナル開，到山形駅前"
                     times={[
                       { id: "14:20", label: "14:20 開、15:05 到" },
                       { id: "15:20", label: "15:20 開、16:05 到" },
@@ -301,7 +510,7 @@ export function JuhyoDay() {
                     selectable
                     listId="juhyo:main:highway-to-sendai"
                     defaultSelectedId="17:18"
-                    intro="現行平日表，山形駅前 1 番開，到仙台駅前（出發前再對 2027年1月）："
+                    intro="山形駅前 1 番開，到仙台駅前"
                     times={[
                       { id: "17:18", label: "17:18 開、18:26 到（接 16:20 C2）" },
                       { id: "18:18", label: "18:18 開、19:26 到（接 17:20 C2）" },
@@ -327,10 +536,10 @@ export function JuhyoDay() {
                       <>
                         <TimeList
                           times={[
-                            "由酒店走西口約 5–8 分（估算，含 5F）；官方 JR仙台駅徒歩 1 分",
+                            "由酒店走西口約 5–8 分（估算，含 5F）；JR仙台駅徒歩 1 分",
                             "1/13 星期三平日，15:00–19:00 可致電預約 022-723-1877",
                             "樹冰異日較疲，選近路；味太助 LO 20:30 這天較緊",
-                            "官方未標價，出發前再對",
+                            "售價出發前再對",
                           ]}
                         />
                         <ShareLinks links={[{ href: refs.zenjiroReview.href, label: refs.zenjiroReview.title }]} />
@@ -363,7 +572,7 @@ export function JuhyoDay() {
       <section className="day-guide">
         <section>
           <h3 className="day-guide-heading">只看樹冰要帶</h3>
-          <p className="day-guide-lede">公式提醒可低於零下 10℃，須防寒。只寫品名，不是購物清單。查閱 2026-11-25。</p>
+          <p className="day-guide-note">可低於零下 10℃，須防寒。</p>
           <ul className="day-guide-list">
             <li>防水防風外套</li>
             <li>保暖中層</li>
@@ -376,7 +585,7 @@ export function JuhyoDay() {
             <li>太陽眼鏡</li>
             <li>暖包</li>
           </ul>
-          <p className="day-guide-lede">備註：四人行程不是滑雪日。若另滑才另備雪褲、雪靴、護目鏡、頭盔與雪具，並另買當日リフト券。</p>
+          <p className="day-guide-note">此行不是滑雪日。不要另備滑雪裝備當主線。</p>
         </section>
       </section>
       <SourceList
@@ -405,6 +614,32 @@ export function JuhyoDay() {
           refs.zenjiroShops,
           refs.zenjiroReview,
           refs.mapsHotelZenjiro,
+          refs.zaoOnsenAbout,
+          refs.zaoOnsenGourmet,
+          refs.visitYamagataKyodo,
+          refs.visitYamagataKawaraya,
+          refs.visitYamagataGenshichi,
+          refs.kawarayaOfficial,
+          refs.genshichiOfficial,
+          refs.zaoInfoCenter,
+          refs.chottoFeelTheZao,
+          refs.yamagataBusFare2024,
+          refs.mapsTakayuDori,
+          refs.mapsShimoyu,
+          refs.mapsKawaraya,
+          refs.mapsGenshichi,
+          refs.mapsChotto,
+          refs.mapsTakayuParlor,
+          refs.mapsRobataZao,
+          refs.visitYamagataHotspringZao,
+          refs.zaoOnsenShopping,
+          refs.shirakabaOfficial,
+          refs.sambeOfficial,
+          refs.sukawaJinja,
+          refs.zaoSakeMuseum,
+          refs.mapsSukawaJinja,
+          refs.mapsShirakaba,
+          refs.mapsSambe,
         ]}
       />
     </DayPanel>

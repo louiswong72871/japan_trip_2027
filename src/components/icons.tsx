@@ -128,6 +128,14 @@ export function IconMoon(props: IconProps) {
   );
 }
 
+export function IconMenu(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <path d="M5 7h14M5 12h14M5 17h14" />
+    </TabIcon>
+  );
+}
+
 export function IconClose(props: IconProps) {
   return (
     <TabIcon {...props}>
@@ -163,6 +171,28 @@ export function IconMap(props: IconProps) {
       {title ? <title>{title}</title> : null}
       <path d="M12 21s7-6.8 7-11.2A7 7 0 0 0 5 9.8C5 14.2 12 21 12 21z" />
       <circle cx="12" cy="9.8" r="2.35" fill="#000" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconMapPin(props: IconProps) {
+  const { title, className = "", ...rest } = props;
+  return (
+    <svg
+      className={`map-pin ${className}`.trim()}
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden={title ? undefined : true}
+      role={title ? "img" : undefined}
+      {...rest}
+    >
+      {title ? <title>{title}</title> : null}
+      <path
+        fillRule="evenodd"
+        d="M12 21s7-6.8 7-11.2A7 7 0 0 0 5 9.8C5 14.2 12 21 12 21zm0-13.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"
+      />
     </svg>
   );
 }

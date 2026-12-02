@@ -1,5 +1,3 @@
-import { TextLink } from "./TextLink";
-
 export type TimelinePhoto = {
   src: string;
   srcSet: string;
@@ -30,12 +28,11 @@ export function ContentPhoto({ image }: { image: TimelinePhoto }) {
           />
         </picture>
       </div>
-      <figcaption>
-        {image.caption ? <p className="photo-caption">{image.caption}</p> : null}
-        <TextLink href={image.href} className="photo-credit">
-          照片：{image.credit} · {image.license}
-        </TextLink>
-      </figcaption>
+      {image.caption ? (
+        <figcaption>
+          <p className="photo-caption">{image.caption}</p>
+        </figcaption>
+      ) : null}
     </figure>
   );
 }

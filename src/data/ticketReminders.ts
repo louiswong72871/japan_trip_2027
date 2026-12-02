@@ -40,7 +40,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleKind: "already-on-sale",
     saleNote: "已開放至 2027-03-31 入場；日曆可選不等於有位。",
     href: refs.studioTickets.href,
-    linkLabel: refs.studioTickets.title,
+    linkLabel: "官方購票",
     days: [{ id: "harry" }, { id: "tokyo17", optional: true }],
   },
   {
@@ -49,7 +49,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleAt: { year: 2026, month: 12, day: 5, hour: 10, minute: 0 },
     saleNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位。",
     href: refs.sumoTickets.href,
-    linkLabel: refs.sumoTickets.title,
+    linkLabel: "官方購票",
     days: [{ id: "tokyo17", optional: true }],
   },
   {
@@ -58,7 +58,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleAt: { year: 2026, month: 12, day: 10, hour: 10, minute: 0 },
     saleNote: "只在已有日時指定票時改走。2026-12-10 10:00（日本時間）開賣；無票不要當主線。",
     href: refs.ghibliTicket.href,
-    linkLabel: refs.ghibliTicket.title,
+    linkLabel: "官方購票",
     days: [{ id: "tokyo17", optional: true }],
   },
   {
@@ -67,7 +67,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleAt: { year: 2026, month: 12, day: 15, hour: 10, minute: 0 },
     saleNote: "座位預計 2026-12-15 10:00（日本時間）開賣，現在還買不到。",
     href: refs.seatSale.href,
-    linkLabel: refs.seatSale.title,
+    linkLabel: "指定席開賣說明",
     days: [{ id: "tokyo" }],
   },
   {
@@ -76,7 +76,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleAt: { year: 2027, month: 1, day: 2, hour: 0, minute: 0 },
     saleNote: "1/16 傍晚；2027-01-02 00:00（日本時間）開賣，前一日可免費取消。",
     href: refs.skyTickets.href,
-    linkLabel: refs.skyTickets.title,
+    linkLabel: "官方購票",
     days: [{ id: "harry" }, { id: "tokyo17", optional: true }],
   },
   {
@@ -84,7 +84,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleKind: "asap",
     saleNote: "無固定開賣日，盡早下訂。",
     href: refs.kkday.href,
-    linkLabel: refs.kkday.title,
+    linkLabel: "KKday 183402",
     days: [{ id: "ginzan" }],
   },
   {
@@ -92,7 +92,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleKind: "asap",
     saleNote: "預購 1/15 下午（改期則改 1/17）。須官網日時指定，現場窗口不賣。無固定開賣日。",
     href: refs.teamlabTickets.href,
-    linkLabel: refs.teamlabTickets.title,
+    linkLabel: "官方購票",
     days: [{ id: "tokyo" }, { id: "tokyo17", optional: true }],
   },
   {
@@ -100,7 +100,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     saleKind: "before-departure",
     saleNote: "現行平日表，出發前再對。全車指定席，要先取位。",
     href: refs.skylinerTimetable.href,
-    linkLabel: refs.skylinerTimetable.title,
+    linkLabel: "官方時刻表",
     days: [{ id: "depart" }],
   },
 ];

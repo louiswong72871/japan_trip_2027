@@ -16,7 +16,7 @@ export function DataTable({
               <th
                 key={column}
                 scope="col"
-                className="border-b-[3px] border-ink px-4 py-3 font-bold whitespace-nowrap"
+                className="data-table-head px-4 py-3 font-bold whitespace-nowrap"
               >
                 {column}
               </th>

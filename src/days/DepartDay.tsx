@@ -1,12 +1,15 @@
-import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { ConfirmableStatus, DayTopAlerts } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
+import { DayMustPay } from "../components/DayMustPay";
 import { SourceList } from "../components/SourceList";
+import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
+import { supportPhotos } from "../data/supportPhotos";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 
 const day = days[8];
@@ -17,11 +20,21 @@ export function DepartDay() {
 
   return (
     <DayPanel day={day}>
-      <DayTopAlerts ids={["tokyo-airbnb", "return-skyliner"]} />
+      {!outletOn ? <DayMustPay dayId="depart" /> : null}
+      <DayTopAlerts ids={["tokyo-airbnb"]} />
       <DaySchedule
         alternatives={
           <AlternativeSlots
-            mainTabLabels={{ 早上: "主線：浅草寺" }}
+            mainTabLabels={{ 早上: "浅草寺" }}
+            mainTabDetails={{ 早上: "金龍山浅草寺" }}
+            mainTabImages={{ 早上: supportPhotos.sensoji }}
+            mainExtras={
+              outletOn
+                ? undefined
+                : {
+                    下午: <ConfirmableStatus id="return-skyliner" />,
+                  }
+            }
             supplements={[
               {
                 label: "早上",
@@ -30,7 +43,9 @@ export function DepartDay() {
                     <AlternativeActivity
                       kind="trip"
                       id="depart-morning-shisui-outlet"
-                      tabLabel="Outlet 購物"
+                      tabLabel="Outlet"
+                      tabDetail="酒々井プレミアム・アウトレット"
+                     tabImage={supportPhotos.shisuiOutlet}
                       title="酒々井プレミアム・アウトレット購物"
                       link={{ href: refs.mapsShisuiOutlet.href, label: "Google 地圖：酒々井プレミアム・アウトレット" }}
                     >
@@ -42,7 +57,7 @@ export function DepartDay() {
                             detail: (
                               <TimeList
                                 times={[
-                                  "物販 10:00–20:00；カフェ 9:30–20:00；レストラン 11:00–21:00。公式：季節等により変動あり。2026 年 1 月平日新聞稿亦為 10:00–20:00。2027 年 1 月未公布，現行參考，查閱 2026-11-27",
+                                  "物販 10:00–20:00；カフェ 9:30–20:00；レストラン 11:00–21:00。季節或會改",
                                   "定休日年 1 回（2 月）；1/18 月曜不是公式已刊的定休日",
                                 ]}
                               />
@@ -73,7 +88,7 @@ export function DepartDay() {
                             price: "大人片道 1,300 日圓",
                             detail: (
                               <TimeList
-                                intro="公式現行表（2026/3/20 現在），毎日開；IC 或信用卡觸控可用（一部車輛不可）；不可預約，先到先得。2027 年 1 月未公布，現行參考，出發前再對："
+                                intro="毎日開。不可預約，先到先得。IC 或觸控可用（一部車輛不可）"
                                 times={[
                                   "9:20 開、10:15 到",
                                   "9:40 開、10:35 到",
@@ -86,6 +101,7 @@ export function DepartDay() {
                           },
                           {
                             title: "寄放行李後購物",
+                            image: supportPhotos.shisuiOutlet,
                             description: "開館後至趕 17:40 巴士前",
                             price: "特大ロッカー 1,000 日圓",
                             detail: (
@@ -106,7 +122,7 @@ export function DepartDay() {
                             price: "大人片道 500 日圓",
                             detail: (
                               <TimeList
-                                intro="公式現行表（2024/12/9 現在）；上車時付費；IC 或觸控信用卡可用；不可預約。高速運行約 15 分。T2 下車在 1F 3番のりば。2027 年 1 月未公布，現行參考，出發前再對："
+                                intro="上車時付費。不可預約。約 15 分。T2 下車在 1F 3番のりば"
                                 times={[
                                   "16:45 開、約 17:03 到 T2",
                                   "17:40 開、約 17:58 到 T2（建議；目標約 17:45–18:30 到 T2，趕 20:55 UO693）",
@@ -140,7 +156,7 @@ export function DepartDay() {
                           "行李留在住宿",
                           "南口步行約 3 分入大山駅",
                           "東武東上線至池袋，轉山手線至上野，再轉銀座線至浅草",
-                          "現行較快一例車上約 42 分、轉乘 2 次，門到門約 55–70 分（估算，查閱 2026-11-18）",
+                          "較快一例車上約 42 分、轉乘 2 次，門到門約 55–70 分（估算）",
                           "不必預購票",
                         ]}
                       />
@@ -149,20 +165,21 @@ export function DepartDay() {
                   },
                   {
                     title: "浅草駅步行至金龍山浅草寺",
-                    description: "官方徒歩約 5 分",
+                    description: "徒歩約 5 分",
                     detail: "由浅草駅步行至雷門、仲見世、本堂。不是由大山住宿走路可到。",
                     link: { href: refs.mapsAsakusaSensojiWalk.href, label: "Google 地圖：浅草駅步行至金龍山浅草寺" },
                   },
                   {
                     title: "金龍山浅草寺（雷門、仲見世、本堂）",
+                    image: supportPhotos.sensoji,
                     description: "約 10:00–12:30（估算）",
                     detail: (
                       <TimeList
                         times={[
-                          "10–3 月本堂開堂 6:30–17:00（官方，查閱 2026-11-19）",
+                          "10–3 月本堂開堂 6:30–17:00",
                           "不必預購",
                           "約 10:00 後若走仲見世，可在舟和 浅草 仲見世１號店買芋ようかん等（10:00–19:00 無休）",
-                          "11:00 後若要坐下來吃，雷門附近大黒家天麩羅 本店可點海老天丼。現行 11:00–20:00。可能須排隊，須約 12:30 離開浅草。2027年當日營業未公布，現行參考",
+                          "11:00 後若要坐下來吃，雷門附近大黒家天麩羅 本店可點海老天丼。現行 11:00–20:00。可能須排隊，須約 12:30 離開浅草",
                           "最遲約 12:30 離開，趕回住宿取行李；須約 13:30–14:00 前回到大山",
                         ]}
                       />
@@ -198,20 +215,30 @@ export function DepartDay() {
               },
                 {
                 title: "Skyliner 至成田第2航廈",
-                description: "現行平日 16:45 開，約 17:22 到 T2",
+                description: "平日 16:45 開，約 17:22 到 T2",
                 price: "約 2,470 日圓",
                 detail: (
-                  <TimeList
-                    selectable
-                    listId="depart:main:skyliner"
-                    defaultSelectedId="16:45"
-                    intro="日暮里至空港第2ビル最快約 36 分（官方）。全車指定席，要先取位。到 T2 後辦理登機。京成現行平日表，出發前再對。"
-                    times={[
-                      { id: "16:45", label: "16:45 開，約 17:22 到 T2" },
-                      { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:10 前由住宿出發）" },
-                    ]}
-                    note="錯過 16:45 可接 17:05 Skyliner。仍要目標 17:55 前到 T2。"
-                  />
+                  <>
+                    <TimeList
+                      selectable
+                      listId="depart:main:skyliner"
+                      defaultSelectedId="16:45"
+                      intro={
+                        <>
+                          全車指定席，要先取位。對
+                          <TextLink href={refs.skylinerTimetable.href}>Skyliner 時刻表</TextLink>
+                          與
+                          <TextLink href={refs.skylinerFares.href}>運賃</TextLink>
+                          。最快約 36 分
+                        </>
+                      }
+                      times={[
+                        { id: "16:45", label: "16:45 開，約 17:22 到 T2" },
+                        { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:10 前由住宿出發）" },
+                      ]}
+                      note="錯過 16:45 可接 17:05 Skyliner。仍要目標 17:55 前到 T2。"
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsOyamaNarita.href, label: "Google 地圖：大山駅至成田第2航廈" },
               },
@@ -254,7 +281,7 @@ export function DepartDay() {
                 item: "芋ようかん等仲見世點心",
                 shop: { href: refs.mapsFunawaNakamise.href, label: "舟和 浅草 仲見世１號店" },
                 walk: "在金龍山浅草寺表參道仲見世，不要另繞",
-                hours: "10:00–19:00，無休（官方）；仲見世各店時間不同（台東区）",
+                hours: "10:00–19:00，無休；仲見世各店時間不同",
                 price: "價格出發前再對",
                 when: "早上若走淺草寺，約 10:00 後於參道順路買；須約 13:30–14:00 前回到大山。",
               },
@@ -267,7 +294,7 @@ export function DepartDay() {
                 walk: "雷門附近，傳法院通；由仲見世左轉約 1–2 分",
                 hours: "現行 11:00–20:00",
                 price: "售價出發前再對",
-                when: "11:00 後至約 12:30 離開浅草前。可能須排隊。2027年當日營業未公布，現行參考。",
+                when: "11:00 後至約 12:30 離開浅草前。可能須排隊。",
                 share: [
                   { href: refs.daikokuyaOfficial.href, label: refs.daikokuyaOfficial.title },
                   { href: refs.daikokuyaReview.href, label: refs.daikokuyaReview.title },

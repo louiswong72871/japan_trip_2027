@@ -2,6 +2,7 @@ import { DayTopAlerts } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy, RestaurantCardBody } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
+import { DayMustPay } from "../components/DayMustPay";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
@@ -16,6 +17,7 @@ const day = days[2];
 export function FoxDay() {
   return (
     <DayPanel day={day}>
+      <DayMustPay dayId="fox" />
       <DayTopAlerts ids={["fox-transport"]} />
       <DaySchedule
         alternatives={
@@ -34,7 +36,7 @@ export function FoxDay() {
                           detail: (
                             <TimeList
                               times={[
-                                "走仙台站西口（官方徒步 3 分）",
+                                "走仙台站西口（徒歩約 3 分）",
                                 "入站轉東北本線 5 番線",
                                 "酒店早餐 6:30 開，此出發波未必趕及",
                               ]}
@@ -49,7 +51,7 @@ export function FoxDay() {
                           detail: (
                             <TimeList
                               times={[
-                                "現行平日表，白石駅 07:15 到（出發前再對 2027年1月）",
+                                "白石駅 07:15 到",
                                 "出西口，在西口巴士站上等 07:58 福岡線",
                                 "07:01 開、07:51 到的普通車只餘約 7 分轉巴士，較緊，不作為此路線主班",
                                 "再遲 07:25 開、08:14 到，趕不上 07:58；改回主線乘新幹線趕 10:15 循環巴士",
@@ -156,7 +158,7 @@ export function FoxDay() {
                     detail: (
                       <TimeList
                         times={[
-                          "走仙台站西口（官方徒步 3 分）",
+                          "走仙台站西口（徒歩約 3 分）",
                           "入站轉 3 樓新幹線改札、4 樓 14 番線",
                           "發車前 20–25 分到月台",
                         ]}
@@ -173,7 +175,7 @@ export function FoxDay() {
                         selectable
                         listId="fox:main:shinkansen-outbound"
                         defaultSelectedId="09:41"
-                        intro="現行平日表（JR東日本 2612），趕 10:15 巴士第 1 便（出發前再對 2027年1月）："
+                        intro="趕 10:15 巴士第 1 便"
                         times={[
                           { id: "08:07", label: "08:07 開、08:20 到，やまびこ 126號" },
                           { id: "08:40", label: "08:40 開、08:53 到，やまびこ 128號" },
@@ -189,17 +191,25 @@ export function FoxDay() {
                     description: "10:15–10:49",
                     price: "大人 1,000 日圓",
                     detail: (
+                      <>
                       <TimeList
                         selectable
                         listId="fox:main:bus-to-village"
                         defaultSelectedId="10:15"
-                        intro="タケヤ交通 白石蔵王山麓循環線；官方只標便數。1/12 平日不能用山麓アクセス線："
+                        intro={
+                          <>
+                            只標便數，對
+                            <TextLink href={refs.takeya.href}>循環巴士時刻</TextLink>
+                            。1/12 平日不能用山麓アクセス線
+                          </>
+                        }
                         times={[
                           { id: "10:15", label: "10:15 開、10:49 到（第 1 便）" },
                           { id: "13:05", label: "13:05 開、13:39 到（第 2 便）" },
                         ]}
                         note="白石蔵王駅前上車，在站前等車。不定預約。錯過或滿員 10:15 可改乘 13:05 第 2 便，或改乘白石蔵王駅前的士。"
                       />
+                      </>
                     ),
                   },
                   {
@@ -207,16 +217,21 @@ export function FoxDay() {
                     description: "10:49–15:00",
                     price: "入場 1,500 日圓，現場現金",
                     detail: (
-                      <TimeList
-                        times={[
-                          "無前售票，個人不用預約",
-                          "冬季營業 9:00–16:00，最終入場 15:30",
-                          "暴風雪可縮短；雨天照常",
-                          "園內官方賣店有キツネグッズ，15:00 離場前買；售價出發前再對",
-                          "15:00 必須離場趕末班",
-                          "自備午餐",
-                        ]}
-                      />
+                      <>
+                        <TimeList
+                          times={[
+                            <>
+                              無前售票，個人不用預約；詳見
+                              <TextLink href={refs.foxHome.href}>宮城蔵王キツネ村官網</TextLink>
+                            </>,
+                            "冬季營業 9:00–16:00，最終入場 15:30",
+                            "暴風雪可縮短；雨天照常",
+                            "園內官方賣店有キツネグッズ，15:00 離場前買；售價出發前再對",
+                            "15:00 必須離場趕末班",
+                            "自備午餐",
+                          ]}
+                        />
+                      </>
                     ),
                     link: { href: refs.mapsFoxVillage.href, label: "Google 地圖：宮城蔵王キツネ村" },
                   },
@@ -251,7 +266,7 @@ export function FoxDay() {
                         selectable
                         listId="fox:main:shinkansen-return"
                         defaultSelectedId="16:51"
-                        intro="現行平日表。末班循環巴士 15:36 到白石蔵王駅（出發前再對 2027年1月）："
+                        intro="末班循環巴士 15:36 到白石蔵王駅"
                         times={[
                           { id: "15:51", label: "15:51 開、16:05 到，やまびこ 141號（較緊）" },
                           { id: "16:51", label: "16:51 開、17:05 到，やまびこ 143號（較穩）" },
@@ -280,10 +295,10 @@ export function FoxDay() {
                         <TimeList
                           times={[
                             "一月是根芹當季。宮城縣官方推薦此店的合鴨仙台せり鍋",
-                            "官方：仙台駅徒歩 3 分；由酒店約 6–10 分（估算，含 5F）",
+                            "仙台駅徒歩約 3 分；由酒店約 6–10 分（估算，含 5F）",
                             "平日 17:00–22:00，料理 LO 21:30；1/12 星期二有開",
                             "味太助本店這天定休",
-                            "四人可先致電預約 022-217-1660；官方未標鍋物價格，出發前再對",
+                            "四人可先致電預約 022-217-1660；售價出發前再對",
                           ]}
                         />
                         <ShareLinks

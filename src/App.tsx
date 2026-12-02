@@ -3,6 +3,7 @@ import { BackToTop } from "./components/BackToTop";
 import { Button } from "./components/Button";
 import { DayPager } from "./components/DayPager";
 import { DayTabs } from "./components/DayTabs";
+import { IconClose, IconMenu } from "./components/icons";
 import { IntroWipe } from "./components/IntroWipe";
 import { PrepDialog } from "./components/PrepDialog";
 import { TicketDialog } from "./components/TicketDialog";
@@ -23,6 +24,24 @@ function readHash(): DayId {
   return isDayId(id) ? id : DEFAULT_DAY;
 }
 
+const DAY_NAV_DESKTOP = "(min-width: 64rem)";
+
+function useDesktopDayNav() {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(DAY_NAV_DESKTOP).matches,
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia(DAY_NAV_DESKTOP);
+    const sync = () => setIsDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  return isDesktop;
+}
+
 function scrollDayLayoutToTop() {
   const layout = document.querySelector<HTMLElement>("[data-day-layout]");
   if (!layout) {
@@ -39,21 +58,37 @@ function AppShell() {
   const [page, setPage] = useState<DayId>(readHash);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [prepOpen, setPrepOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isDesktopNav = useDesktopDayNav();
+  const menuRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const restoreMenuFocusRef = useRef(true);
   const { get } = useConfirmations();
   const pendingTickets = countPendingTicketReminders((id) => get(id).status);
   const DayView = dayViews[page];
   const shouldScroll = useRef(false);
   const shellRef = useRef<HTMLDivElement>(null);
 
-  const openTickets = useCallback(() => {
-    setPrepOpen(false);
-    setTicketsOpen(true);
+  const closeMenu = useCallback((restoreFocus = true) => {
+    restoreMenuFocusRef.current = restoreFocus;
+    setMenuOpen(false);
   }, []);
 
+  const openMenu = useCallback(() => {
+    setMenuOpen(true);
+  }, []);
+
+  const openTickets = useCallback(() => {
+    closeMenu(false);
+    setPrepOpen(false);
+    setTicketsOpen(true);
+  }, [closeMenu]);
+
   const openPrep = useCallback(() => {
+    closeMenu(false);
     setTicketsOpen(false);
     setPrepOpen(true);
-  }, []);
+  }, [closeMenu]);
 
   const openPage = useCallback((id: DayId) => {
     shouldScroll.current = true;
@@ -62,7 +97,8 @@ function AppShell() {
     if (window.location.hash !== hash) {
       window.history.pushState({ day: id }, "", hash);
     }
-  }, []);
+    closeMenu(true);
+  }, [closeMenu]);
 
   useLayoutEffect(() => {
     if (!shouldScroll.current) {
@@ -85,6 +121,67 @@ function AppShell() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isDesktopNav) {
+      closeMenu(false);
+    }
+  }, [isDesktopNav, closeMenu]);
+
+  const overlayOpen = menuOpen && !isDesktopNav;
+
+  useEffect(() => {
+    if (!overlayOpen) {
+      return;
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (event.key !== "Tab" || !menuRef.current) {
+        return;
+      }
+      const unique = [
+        ...menuRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]"),
+      ].filter((node) => node.tabIndex >= 0);
+      if (unique.length === 0) {
+        return;
+      }
+      const first = unique[0];
+      const last = unique[unique.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey && (active === first || !menuRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !menuRef.current.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [overlayOpen, closeMenu]);
+
+  useLayoutEffect(() => {
+    if (!overlayOpen) {
+      return;
+    }
+    const root = menuRef.current;
+    const selected = root?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    (selected ?? root?.querySelector<HTMLElement>("button, a[href]"))?.focus();
+    return () => {
+      if (restoreMenuFocusRef.current) {
+        menuToggleRef.current?.focus();
+      }
+    };
+  }, [overlayOpen]);
+
   const current = days.find((day) => day.id === page) ?? days[0];
 
   return (
@@ -93,64 +190,108 @@ function AppShell() {
       <div ref={shellRef} className="snow-paper min-h-dvh text-fg">
         <a
           href="#daily-tabs"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border-[3px] focus:border-ink focus:bg-yellow focus:px-3 focus:py-2 focus:font-bold focus:text-ink focus:shadow-brutal"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-yellow focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
+          onClick={(event) => {
+            event.preventDefault();
+            if (isDesktopNav) {
+              document.getElementById(`tab-${page}`)?.focus();
+              return;
+            }
+            openMenu();
+          }}
         >
           跳至每日行程
         </a>
         <div data-day-layout className="flex min-h-dvh">
+          {overlayOpen ? (
+            <div
+              className="day-menu-backdrop"
+              onClick={() => closeMenu(true)}
+              aria-hidden="true"
+            />
+          ) : null}
           <aside
+            ref={menuRef}
+            id="day-menu"
             data-day-nav
-            className="sticky top-0 z-20 flex h-dvh w-[4.75rem] shrink-0 flex-col border-r-[3px] border-border bg-card shadow-brutal md:w-60"
+            data-open={overlayOpen ? "true" : undefined}
+            className="day-nav"
+            role={overlayOpen ? "dialog" : undefined}
+            aria-modal={overlayOpen ? true : undefined}
+            aria-labelledby="day-menu-title"
           >
-            <div className="hidden px-4 py-5 md:block">
-              <p className="flex items-center gap-2 text-xs font-semibold text-muted-fg">
-                <span className="ornament-dots text-fg" aria-hidden="true" />
-                仙台 · 藏王 · 東京
-              </p>
-              <h1 className="mt-2 font-serif text-lg leading-snug font-bold text-pretty">
-                2027仙台冬旅計劃（可修訂）
-              </h1>
-            </div>
-            <h1 className="sr-only md:hidden">2027仙台冬旅計劃（可修訂）</h1>
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <DayTabs value={page} onChange={openPage} />
-            </div>
-            <div className="flex flex-col items-stretch gap-2.5 p-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:p-3">
-              <Button
-                variant="accent"
-                aria-pressed={ticketsOpen}
-                aria-haspopup="dialog"
-                onClick={openTickets}
-                className="ticket-reminder-btn w-full px-2 md:px-4"
-              >
-                <span className="md:hidden">購票</span>
-                <span className="hidden md:inline">購票提醒</span>
-                {pendingTickets > 0 ? (
-                  <span className="ticket-reminder-count" aria-label={`尚有 ${pendingTickets} 項未確認`}>
-                    {pendingTickets}
-                  </span>
-                ) : null}
-              </Button>
-              <Button
-                variant="secondary"
-                aria-pressed={prepOpen}
-                aria-haspopup="dialog"
-                onClick={openPrep}
-                className="w-full px-2 md:px-4"
-              >
-                <span className="md:hidden">準備</span>
-                <span className="hidden md:inline">出發準備</span>
-              </Button>
-            </div>
+              <div className="day-menu-header">
+                <div className="min-w-0">
+                  <p className="day-menu-kicker">
+                    <span className="ornament-dots text-fg" aria-hidden="true" />
+                    仙台 · 藏王 · 東京
+                  </p>
+                  <h1 id="day-menu-title" className="day-menu-title">
+                    2027仙台冬旅計劃（可修訂）
+                  </h1>
+                </div>
+                {isDesktopNav ? null : (
+                <button
+                  type="button"
+                  className="day-menu-close"
+                  aria-label="關閉日期選單"
+                  onClick={() => closeMenu(true)}
+                >
+                  <IconClose width={20} height={20} />
+                </button>
+                )}
+              </div>
+              <div className="day-menu-days">
+                <DayTabs value={page} onChange={openPage} />
+              </div>
+              <div className="day-menu-actions">
+                <Button
+                  variant="accent"
+                  aria-pressed={ticketsOpen}
+                  aria-haspopup="dialog"
+                  onClick={openTickets}
+                  className="ticket-reminder-btn w-full"
+                >
+                  購票提醒
+                  {pendingTickets > 0 ? (
+                    <span className="ticket-reminder-count" aria-label={`尚有 ${pendingTickets} 項未確認`}>
+                      {pendingTickets}
+                    </span>
+                  ) : null}
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-pressed={prepOpen}
+                  aria-haspopup="dialog"
+                  onClick={openPrep}
+                  className="w-full"
+                >
+                  出發準備
+                </Button>
+              </div>
           </aside>
           <section className="min-w-0 flex-1 bg-transparent">
+            <div className="day-menu-bar">
+              <button
+                ref={menuToggleRef}
+                type="button"
+                className="day-menu-toggle"
+                aria-label="選擇日期"
+                aria-haspopup="dialog"
+                aria-expanded={overlayOpen}
+                aria-controls={overlayOpen ? "day-menu" : undefined}
+                onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
+              >
+                <IconMenu width={22} height={22} />
+              </button>
+            </div>
             <main>
               <p className="sr-only">{current.label}</p>
               <DayView />
-              <div className="mx-auto max-w-5xl px-4 pb-8 sm:px-10 sm:pb-12">
+              <div className="page-column pb-10 sm:pb-14">
                 <DayPager page={page} onChange={openPage} />
                 <p className="mt-8 text-xs text-muted-fg">
-                  此為行程計劃的視覺預覽，尚未公開部署。尚未下訂或待確認的項目會標示狀態，可在本機註記，不會代為購票或改訂。規劃原稿仍以畫布頁為準。
+                  尚未下訂或待確認的項目會標示；不會代為購票或改訂。
                 </p>
               </div>
             </main>

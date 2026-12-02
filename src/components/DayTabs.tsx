@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { days, type DayId, type DayPage } from "../data/pages";
 import { refs } from "../data/refs";
 import { dayIcons } from "./dayIcons";
@@ -15,7 +15,7 @@ function moveSliderTo(slider: HTMLElement, item: HTMLElement) {
 
 function CityLabel({ children }: { children: string }) {
   return (
-    <p className="px-2 pt-1 text-left text-[0.625rem] leading-tight font-bold text-muted-fg md:px-3 md:text-xs">
+    <p className="day-tab-city">
       {children}
     </p>
   );
@@ -30,9 +30,6 @@ export function DayTabs({
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLSpanElement>(null);
-  const hoverArmedRef = useRef(true);
-  const [hoverId, setHoverId] = useState<DayId | null>(null);
-  const highlightId = hoverId ?? value;
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -68,7 +65,7 @@ export function DayTabs({
     }
 
     const sync = () => {
-      const item = list.querySelector<HTMLElement>(`[data-day-tab="${highlightId}"]`);
+      const item = list.querySelector<HTMLElement>(`[data-day-tab="${value}"]`);
       if (item) {
         moveSliderTo(slider, item);
         slider.dataset.ready = "true";
@@ -86,7 +83,7 @@ export function DayTabs({
       observer.disconnect();
       window.removeEventListener("resize", sync);
     };
-  }, [highlightId]);
+  }, [value]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = days.findIndex((day) => day.id === value);
@@ -106,48 +103,13 @@ export function DayTabs({
       return;
     }
     event.preventDefault();
-    selectDay(days[next].id);
+    onChange(days[next].id);
     const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     buttons?.[next]?.focus();
   };
 
-  const moveHighlightTo = (id: DayId, item: HTMLElement) => {
-    setHoverId(id);
-    const slider = sliderRef.current;
-    if (slider) {
-      moveSliderTo(slider, item);
-      slider.dataset.ready = "true";
-    }
-  };
-
-  const onPointerEnterItem = (id: DayId) => (event: PointerEvent<HTMLButtonElement>) => {
-    if (!hoverArmedRef.current) {
-      return;
-    }
-    moveHighlightTo(id, event.currentTarget);
-  };
-
-  const onPointerMoveItem = (id: DayId) => (event: PointerEvent<HTMLButtonElement>) => {
-    if (!hoverArmedRef.current) {
-      hoverArmedRef.current = true;
-    }
-    moveHighlightTo(id, event.currentTarget);
-  };
-
-  const onPointerLeaveMenu = () => {
-    hoverArmedRef.current = true;
-    setHoverId(null);
-  };
-
-  const selectDay = (id: DayId) => {
-    hoverArmedRef.current = false;
-    setHoverId(null);
-    onChange(id);
-  };
-
   const renderDayTab = (day: DayPage) => {
     const selected = value === day.id;
-    const highlighted = highlightId === day.id;
     const Icon = dayIcons[day.id];
     const datePart = day.label.split(" ")[0] ?? day.label;
     return (
@@ -160,22 +122,17 @@ export function DayTabs({
         aria-controls={`panel-${day.id}`}
         id={`tab-${day.id}`}
         tabIndex={selected ? 0 : -1}
-        onClick={() => selectDay(day.id)}
-        onPointerEnter={onPointerEnterItem(day.id)}
-        onPointerMove={onPointerMoveItem(day.id)}
-        className={`relative z-1 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg bg-transparent px-2 text-left text-sm md:min-h-12 md:px-3 ${
-          highlighted ? "font-bold text-ink" : "font-medium text-muted-fg"
+        onClick={() => onChange(day.id)}
+        className={`day-tab relative z-1 flex w-full cursor-pointer items-center text-left ${
+          selected ? "is-current font-bold text-ink" : "font-medium text-muted-fg"
         }`}
       >
         <Icon />
-        <span className="font-latin text-[0.95rem] leading-none font-bold tracking-wide md:hidden">
-          {datePart}
-        </span>
-        <span className="hidden md:inline">
-          <span className="font-latin text-[0.95rem] leading-none font-bold tracking-wide">
+        <span className="day-tab-label">
+          <span className="day-tab-date font-latin tracking-wide">
             {datePart}
           </span>
-          {day.label.slice(datePart.length)}
+          <span className="day-tab-name">{day.label.slice(datePart.length).trim()}</span>
         </span>
       </button>
     );
@@ -196,25 +153,23 @@ export function DayTabs({
       aria-label="每日行程"
       aria-orientation="vertical"
       onKeyDown={onKeyDown}
-      onPointerLeave={onPointerLeaveMenu}
-      className="day-tab-list relative flex flex-col gap-1.5 p-2 md:p-3"
+      className="day-tab-list relative flex flex-col"
     >
       <span ref={sliderRef} className="day-tab-slider" aria-hidden="true" />
       <CityLabel>仙台</CityLabel>
       {sendaiDays.map(renderDayTab)}
       <div
-        className="mx-2 my-1 h-px shrink-0 bg-[color-mix(in_srgb,var(--muted-fg)_22%,transparent)] md:mx-3 md:my-1.5"
+        className="mx-2 my-2 h-px shrink-0 bg-[color-mix(in_srgb,var(--muted-fg)_22%,transparent)]"
         role="presentation"
         aria-hidden="true"
       />
-      <div className="flex flex-col items-start gap-0.5">
+      <div className="flex flex-col items-start gap-1">
         <CityLabel>東京</CityLabel>
         <TextLink
           href={refs.hostCheckinGuide.href}
-          className="px-2 text-left text-[0.625rem] leading-tight md:px-3 md:text-xs"
+          className="day-tab-guide"
         >
-          <span className="md:hidden">簡報</span>
-          <span className="hidden md:inline">房東簡報</span>
+          房東簡報
         </TextLink>
       </div>
       {tokyoDays.map(renderDayTab)}

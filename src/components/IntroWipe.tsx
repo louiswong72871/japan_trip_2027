@@ -101,7 +101,7 @@ export function IntroWipe({
   return (
     <div
       ref={overlayRef}
-      className="pointer-events-none fixed inset-0 z-[100] bg-pink"
+      className="pointer-events-none fixed inset-0 z-[100] bg-yellow"
       aria-hidden="true"
     />
   );

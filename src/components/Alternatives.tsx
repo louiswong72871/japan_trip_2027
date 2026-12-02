@@ -6,12 +6,16 @@ import {
   useCallback,
   useContext,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
+  useState,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
 import { useDay } from "../hooks/useDay";
+import type { TimelinePhoto } from "./ContentPhoto";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import type { AlternativeSlotLabel as SlotLabel } from "../data/selectedOptions";
 import { MustBuy, PeriodFoods, type MustBuyEntry } from "./MustBuy";
@@ -70,6 +74,9 @@ type AlternativeSlotsProps = {
   reminders?: PeriodBlock[];
   supplements?: PeriodBlock[];
   mainTabLabels?: Partial<Record<AlternativeSlotLabel, string>>;
+  mainTabDetails?: Partial<Record<AlternativeSlotLabel, string>>;
+  mainTabImages?: Partial<Record<AlternativeSlotLabel, TimelinePhoto>>;
+  mainExtras?: Partial<Record<AlternativeSlotLabel, ReactNode>>;
 };
 
 function elementType(node: ReactNode): unknown {
@@ -103,6 +110,9 @@ export type PeriodAddonValue = {
   supplements: PeriodBlock[];
   foods: MustBuyEntry[];
   mainTabLabels: Partial<Record<AlternativeSlotLabel, string>>;
+  mainTabDetails: Partial<Record<AlternativeSlotLabel, string>>;
+  mainTabImages: Partial<Record<AlternativeSlotLabel, TimelinePhoto>>;
+  mainExtras: Partial<Record<AlternativeSlotLabel, ReactNode>>;
 };
 
 const PeriodAddonContext = createContext<PeriodAddonValue | null>(null);
@@ -147,7 +157,8 @@ export function periodHasContent(args: {
     visitModeForPeriod(addon.visitModes, args.label) != null ||
     blocksForPeriod(addon.reminders, args.label).length > 0 ||
     blocksForPeriod(addon.supplements, args.label).length > 0 ||
-    addon.foods.some((item) => item.periods.includes(args.label))
+    addon.foods.some((item) => item.periods.includes(args.label)) ||
+    addon.mainExtras[args.label] != null
   );
 }
 
@@ -168,6 +179,9 @@ export function DaySchedule({
     supplements: plan.supplements ?? [],
     foods: getMustBuyItems(mustBuy),
     mainTabLabels: plan.mainTabLabels ?? {},
+    mainTabDetails: plan.mainTabDetails ?? {},
+    mainExtras: plan.mainExtras ?? {},
+    mainTabImages: plan.mainTabImages ?? {},
   };
 
   return (
@@ -210,11 +224,17 @@ export function AlternativeSlots({
   reminders,
   supplements,
   mainTabLabels,
+  mainTabDetails,
+  mainTabImages,
+  mainExtras,
 }: AlternativeSlotsProps) {
   void visitModes;
   void reminders;
   void supplements;
   void mainTabLabels;
+  void mainTabDetails;
+  void mainTabImages;
+  void mainExtras;
   return null;
 }
 
@@ -242,6 +262,8 @@ export type AlternativeActivityProps = {
   id: string;
   title: string;
   tabLabel?: string;
+  tabDetail?: string;
+  tabImage?: TimelinePhoto;
   slot?: AlternativeSlotLabel;
   kind: AlternativeKind;
   link?: { href: string; label: string };
@@ -478,23 +500,30 @@ export function PeriodTripTabs({
   activities,
   label,
   mainLabel = "主線",
+  mainDetail,
+  mainImage,
 }: {
   activities: ReactElement<AlternativeActivityProps>[];
   label: AlternativeSlotLabel;
   mainLabel?: string;
+  mainDetail?: string;
+  mainImage?: TimelinePhoto;
 }) {
   const day = useDay();
   const options = useSelectedOptions();
   const tablistId = useId();
   const savedId = options.selectedId(day.id, label);
+  // Unknown or deleted saved ids (e.g. a removed 1/17 Harry tab) fall back to 主線.
   const selectedId =
     savedId && activities.some((item) => item.props.id === savedId) ? savedId : MAIN_TRIP_TAB;
   const panelId = `${tablistId}-panel`;
   const tabs = [
-    { id: MAIN_TRIP_TAB, label: mainLabel },
+    { id: MAIN_TRIP_TAB, name: mainLabel, detail: mainDetail ?? "", image: mainImage },
     ...activities.map((item) => ({
       id: item.props.id,
-      label: item.props.tabLabel ?? item.props.title,
+      name: item.props.tabLabel ?? item.props.title,
+      detail: item.props.tabDetail ?? "",
+      image: item.props.tabImage,
     })),
   ];
 
@@ -537,43 +566,82 @@ export function PeriodTripTabs({
     [selectTab, selectedId, tabs],
   );
 
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState<"none" | "start" | "end" | "both">("none");
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) {
+      return;
+    }
+    const sync = () => {
+      const can = el.scrollWidth > el.clientWidth + 1;
+      const atStart = el.scrollLeft <= 1;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      setOverflow(!can ? "none" : atStart ? "end" : atEnd ? "start" : "both");
+    };
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    for (const child of el.children) {
+      observer.observe(child);
+    }
+    const selected = el.querySelector<HTMLElement>('[aria-selected="true"]');
+    selected?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    return () => {
+      el.removeEventListener("scroll", sync);
+      observer.disconnect();
+    };
+  }, [tabs.length, selectedId]);
+
   if (activities.length === 0) {
     return null;
   }
 
   return (
-    <div
-      className="period-trip-tabs"
-      role="tablist"
-      aria-label="主線或備選活動"
-      onKeyDown={onTabListKeyDown}
-    >
-      {tabs.map((tab) => {
-        const selected = selectedId === tab.id;
-        const tabId = `${tablistId}-${tab.id}`;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={tabId}
-            className="period-trip-tab"
-            aria-selected={selected}
-            aria-controls={panelId}
-            tabIndex={selected ? 0 : -1}
-            data-selected={selected ? "true" : "false"}
-            data-trip-tab={tab.id}
-            onClick={() => selectTab(tab.id)}
-          >
-            {selected ? (
-              <span className="period-trip-tab-tick" aria-hidden="true">
-                ✓
+    <div className="period-trip-tabs-wrap" data-overflow={overflow}>
+      <div
+        ref={scrollerRef}
+        className="period-trip-tabs"
+        role="tablist"
+        aria-label="主線或備選活動"
+        onKeyDown={onTabListKeyDown}
+      >
+        {tabs.map((tab) => {
+          const selected = selectedId === tab.id;
+          const tabId = `${tablistId}-${tab.id}`;
+          const accessible = [selected ? "已選" : null, tab.name, tab.detail]
+            .filter(Boolean)
+            .join("，");
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={tabId}
+              className="period-trip-tab"
+              aria-label={accessible}
+              aria-selected={selected}
+              aria-controls={panelId}
+              tabIndex={selected ? 0 : -1}
+              data-selected={selected ? "true" : "false"}
+              data-trip-tab={tab.id}
+              onClick={() => selectTab(tab.id)}
+            >
+              <span className="period-trip-tab-top">
+                {selected ? (
+                  <span className="period-trip-tab-tick" aria-hidden="true">
+                    ✓
+                  </span>
+                ) : null}
+                <span className="period-trip-tab-name">{tab.name}</span>
               </span>
-            ) : null}
-            {tab.label}
-          </button>
-        );
-      })}
+              {tab.detail ? <span className="period-trip-tab-detail">{tab.detail}</span> : null}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -694,6 +762,8 @@ export function AlternativeActivity({
   id,
   title,
   tabLabel: _tabLabel,
+  tabDetail: _tabDetail,
+  tabImage: _tabImage,
   slot: slotProp,
   kind,
   link,
@@ -749,9 +819,6 @@ export function AlternativeActivity({
   };
 
   const selectedState = showChoice ? (selected ? "true" : "false") : "static";
-  const optionLabel =
-    optionIndex === 1 ? "選項1" : optionIndex === 2 ? "選項2" : optionIndex != null ? `選項${optionIndex}` : null;
-
   const cardClass =
     kind === "restaurant" ? "restaurant-option-card alt-option-card space-y-3" : "alt-option-card space-y-3";
 
@@ -760,7 +827,6 @@ export function AlternativeActivity({
       <article className={cardClass} data-kind={kind} data-selected={selectedState}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            {optionLabel ? <p className="alt-option-index">{optionLabel}</p> : null}
             <div className="item-title-row">
               <h4 id={titleId} className="alt-activity-title min-w-0">
                 {title}

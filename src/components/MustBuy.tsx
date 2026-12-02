@@ -3,6 +3,7 @@ import type { FoodPeriodLabel } from "../data/foodPeriods";
 import { useDay } from "../hooks/useDay";
 import { useFoodPeriods } from "../hooks/useFoodPeriods";
 import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
+import { MoneyText } from "./Money";
 import { ShareLinks, type ShareLink } from "./ShareLinks";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
 
@@ -54,19 +55,19 @@ export function RestaurantCardBody({
     >
       <div className="restaurant-card-copy content-photo-copy min-w-0">
         <div className="item-title-row">
-          <p className="font-serif text-xl font-bold text-fg">{name}</p>
+          <p className="must-buy-title">{name}</p>
           {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
         </div>
         {hours || price ? (
-          <p className="mt-1.5 text-base text-pretty text-fg">
+          <p className="must-buy-support mt-1.5 text-pretty">
             {hours}
             {hours && price ? " · " : null}
-            {price}
+            {price ? <MoneyText>{price}</MoneyText> : null}
           </p>
         ) : null}
         {children}
         {otherLink ? (
-          <p className="mt-1.5 text-base text-pretty">
+          <p className="must-buy-support mt-1.5 text-pretty">
             <TextLink href={otherLink.href}>{otherLink.label}</TextLink>
           </p>
         ) : null}
@@ -113,7 +114,7 @@ function FoodCard({
       <div className="food-banner-body content-photo-copy min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="item-title-row min-w-0 flex-1">
-            <p className="font-serif text-xl font-bold text-fg">{entry.item}</p>
+            <p className="must-buy-title">{entry.item}</p>
             {shopIsMap ? (
               <MapIconLink href={entry.shop.href} label={mapsButtonLabel(entry.shop.label)} />
             ) : null}
@@ -127,7 +128,7 @@ function FoodCard({
             選用
           </label>
         </div>
-        <p className="mt-1.5 text-base text-pretty text-fg">
+        <p className="must-buy-support mt-1.5 text-pretty">
           {shopIsMap ? (
             entry.shop.label
           ) : (
@@ -135,12 +136,12 @@ function FoodCard({
           )}
           {entry.walk ? ` · ${entry.walk}` : null}
         </p>
-        <p className="mt-1 text-base text-pretty text-fg">
+        <p className="must-buy-support mt-1 text-pretty">
           {entry.hours}
-          {entry.price ? ` · ${entry.price}` : null}
+          {entry.price ? <> · <MoneyText>{entry.price}</MoneyText></> : null}
         </p>
         {entry.when ? (
-          <p className="mt-1 text-base text-pretty text-fg">{entry.when}</p>
+          <p className="must-buy-support mt-1 text-pretty">{entry.when}</p>
         ) : null}
         {entry.share ? <ShareLinks links={entry.share} /> : null}
       </div>

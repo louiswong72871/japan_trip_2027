@@ -1,29 +1,47 @@
-import { DayTopAlerts } from "../components/ConfirmableStatus";
+import { ConfirmableStatus, DayTopAlerts } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
+import { DayMustPay } from "../components/DayMustPay";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
+import { supportPhotos } from "../data/supportPhotos";
 
 const day = days[6];
 
 export function HarryDay() {
   return (
     <DayPanel day={day}>
-      <DayTopAlerts ids={["harry", "sky"]} />
+      <DayMustPay dayId="harry" />
+      <DayTopAlerts ids={["harry"]} />
       <DaySchedule
         alternatives={
           <AlternativeSlots
+            mainTabLabels={{
+              早上: "哈利波特",
+              晚上: "SHIBUYA SKY",
+            }}
+            mainTabDetails={{
+              早上: "スタジオツアー東京（豊島園／練馬）",
+              晚上: "SHIBUYA SKY",
+            }}
+            mainTabImages={{
+              早上: supportPhotos.toshimaen,
+              晚上: supportPhotos.shibuyaSky,
+            }}
+            mainExtras={{
+              晚上: <ConfirmableStatus id="sky" />,
+            }}
             supplements={[
               {
                 label: "早上",
                 children: (
                   <>
-                    <AlternativeActivity kind="trip" id="harry-morning-standard-17" title="改 1/17 上午同一官方 Standard 場">
+                    <AlternativeActivity kind="trip" id="harry-morning-standard-17" tabLabel="1/17 Standard" tabDetail="スタジオツアー東京（豊島園／練馬）" tabImage={supportPhotos.toshimaen} title="改 1/17 上午同一官方 Standard 場">
                       <Timeline
                         items={[
                           {
@@ -58,19 +76,20 @@ export function HarryDay() {
                               <>
                                 <TimeList
                                   times={[
-                                    "依入場日浮動，先看官方日曆哪天較便宜還有位",
+                                    "依入場日浮動，先日曆哪天較便宜還有位",
                                     "參觀約 3–4 小時",
                                     "可提前 1 小時入館（第一輪為 30 分前）",
-                                    "票不可退，改期手續費官方 1,500 日圓",
-                                    "授權通路僅作比價：高於官價則買官方",
+                                    "票不可退，改期手續費 1,500 日圓",
+                                    <>
+                                      授權通路僅作比價：高於官價則買
+                                      <TextLink href={refs.studioTickets.href}>官方 Standard 票</TextLink>
+                                      ；可比
+                                      <TextLink href={refs.kkdayHP.href}>KKday 144383</TextLink>
+                                      、
+                                      <TextLink href={refs.klookHP.href}>Klook 84374</TextLink>
+                                    </>,
                                   ]}
                                 />
-                                {" "}
-                                <TextLink href={refs.studioTickets.href}>官方購票</TextLink>
-                                {" · "}
-                                <TextLink href={refs.kkdayHP.href}>KKday 144383</TextLink>
-                                {" · "}
-                                <TextLink href={refs.klookHP.href}>Klook 84374</TextLink>
                               </>
                             ),
                           },
@@ -84,7 +103,7 @@ export function HarryDay() {
                 label: "晚上",
                 children: (
                   <>
-                    <AlternativeActivity kind="trip" id="harry-evening-marunouchi" title="SKY 完售或關屋頂：改看丸の内燈飾">
+                    <AlternativeActivity kind="trip" id="harry-evening-marunouchi" tabLabel="丸の内燈飾" tabDetail="丸の内" tabImage={supportPhotos.marunouchi} title="SKY 完售或關屋頂：改看丸の内燈飾">
                     <Timeline
                       items={[
                         {
@@ -95,7 +114,7 @@ export function HarryDay() {
                           detail: (
                             <TimeList
                               times={[
-                                "丸の内仲通り官方 16:00–23:00，至 2027-02-14",
+                                "丸の内仲通り 16:00–23:00，至 2027-02-14",
                                 "若人已在渋谷，轉往東京駅；門到門時間出發前再對",
                                 "若已回大山，東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓；門到門另加步行（估算）",
                                 "KITTEガーデン週六 11:00–22:00，免費；惡劣天氣可能關閉",
@@ -159,16 +178,17 @@ export function HarryDay() {
                   <>
                     <TimeList
                       times={[
-                        "依入場日浮動，先看官方",
+                        "依入場日浮動，先日曆",
                         "參觀約 3–4 小時",
                         "可提前 1 小時入館（第一輪為 30 分前）",
-                        "票不可退，改期手續費官方 1,500 日圓",
-                        "已開放至 2027-03-31 入場；日曆可選不等於有位",
+                        "票不可退，改期手續費 1,500 日圓",
+                        <>
+                          <TextLink href={refs.studioTickets.href}>官方 Standard 票</TextLink>
+                          已開放至 2027-03-31 入場；日曆可選不等於有位
+                        </>,
                         "結束後轉往渋谷看 SKY",
                       ]}
                     />
-                    {" "}
-                    <TextLink href={refs.studioTickets.href}>官方購票</TextLink>
                   </>
                 ),
               },
@@ -194,23 +214,25 @@ export function HarryDay() {
                 items: [
                 {
                 title: "SHIBUYA SKY",
+                image: supportPhotos.shibuyaSky,
                 description: "15:00 後時段",
                 price: "WEB 大人 3,400 日圓",
                 detail: (
                   <>
                     <TimeList
                       times={[
-                        "須日時指定券",
+                        <>
+                          須
+                          <TextLink href={refs.skyTickets.href}>日時指定券</TextLink>
+                        </>,
                         "1/16 票於 2027-01-02 00:00（日本時間）開賣，前一日可免費取消",
                         "10:00–14:59 為 2,700 日圓；窗口各貴 300 日圓",
                         "WEB 完售則窗口也不能買該時段",
                         "強風或關屋頂",
                         "購買時再對官網",
-                        "看完後同棟 12F 松栄可吃壽司。17:00–23:00，フード LO 21:30；不定休，準施設。本行程不另訂位。2027年當日營業未公布，現行參考",
+                        "看完後同棟 12F 松栄可吃壽司。17:00–23:00，フード LO 21:30；不定休，準施設。本行程不另訂位",
                       ]}
                     />
-                    {" "}
-                    <TextLink href={refs.skyTickets.href}>官方購票</TextLink>
                   </>
                 ),
                 link: { href: refs.mapsStudioSky.href, label: "Google 地圖：影城至 SHIBUYA SKY" },
@@ -242,7 +264,7 @@ export function HarryDay() {
                 walk: "同棟 12F，SHIBUYA SKY 結束後",
                 hours: "17:00–23:00，フード LO 21:30；不定休，準施設。本行程不另訂位",
                 price: "售價出發前再對",
-                when: "15:00 後時段看完 SKY，晚餐 17:00 起。2027年當日營業未公布，現行參考。",
+                when: "15:00 後時段看完 SKY，晚餐 17:00 起。",
                 share: [{ href: refs.matsueScsq.href, label: refs.matsueScsq.title }],
               },
             ]}

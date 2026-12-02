@@ -10,12 +10,11 @@ export function ShareLinks({ links }: { links: ShareLink[] }) {
     return null;
   }
   return (
-    <p className="mt-2 text-base text-pretty">
-      {links.map((link, index) => (
-        <span key={link.href + link.label}>
-          {index > 0 ? " · " : null}
-          <TextLink href={link.href}>{link.label}</TextLink>
-        </span>
+    <p className="share-links mt-4 text-base text-pretty">
+      {links.map((link) => (
+        <TextLink key={link.href + link.label} href={link.href}>
+          {link.label}
+        </TextLink>
       ))}
     </p>
   );

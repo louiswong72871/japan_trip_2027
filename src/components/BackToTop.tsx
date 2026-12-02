@@ -20,7 +20,7 @@ export function BackToTop() {
   return (
     <button
       type="button"
-      className="nb-frame nb-press fixed right-4 bottom-4 z-40 inline-flex min-h-11 cursor-pointer items-center gap-2 bg-pink px-4 py-2 text-sm font-bold text-ink"
+      className="ui-btn fixed right-4 bottom-4 z-40 inline-flex min-h-11 cursor-pointer items-center gap-2 bg-yellow px-5 py-2 text-sm font-bold text-ink"
       onClick={() => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });

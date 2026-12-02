@@ -346,6 +346,19 @@ export function runFoxVisitModeChecks(): string[] {
   );
   expect(
     failures,
+    ginzanSelfAfternoonPanel.includes("當日必付") &&
+      ginzanSelfAfternoonPanel.includes("自行前往") &&
+      ginzanSelfAfternoonPanel.includes("高速巴士來回（仙台↔山形）") &&
+      ginzanSelfAfternoonPanel.includes("山交巴士來回（山形駅前↔大正ろまん館）") &&
+      ginzanSelfAfternoonPanel.includes("官方接駁入村（往返）") &&
+      !ginzanSelfAfternoonPanel.includes("KKday 183402 團費") &&
+      !ginzanSelfAfternoonPanel.includes("團費") &&
+      !ginzanSelfAfternoonPanel.includes("報團前往") &&
+      !ginzanSelfEveningPanel.includes("當日必付"),
+    "Ginzan self afternoon should show only the self must-pay list, not the tour fees, and evening must not repeat it",
+  );
+  expect(
+    failures,
     block(ginzanSelf, "下午").includes("玉こんにゃく") && block(ginzanSelf, "晚上").includes("利久 西口本店"),
     "Ginzan food cards should still render in 下午／晚上 after switching to self-go",
   );
@@ -359,6 +372,28 @@ export function runFoxVisitModeChecks(): string[] {
     ginzanSavedTourAfternoonPanel.includes("15:20 集合，15:30 開出") &&
       !ginzanSavedTourEveningPanel.includes("復路末班 19:30，車程約 10 分回大正ろまん館"),
     "Ginzan saved tour should keep only the tour itinerary",
+  );
+  expect(
+    failures,
+    ginzanSavedTourAfternoonPanel.includes("當日必付") &&
+      ginzanSavedTourAfternoonPanel.includes("報團前往（KKday 183402）") &&
+      ginzanSavedTourAfternoonPanel.includes("KKday 183402") &&
+      !ginzanSavedTourAfternoonPanel.includes("KKday 183402 團費") &&
+      !ginzanSavedTourAfternoonPanel.includes("團費") &&
+      ginzanSavedTourAfternoonPanel.includes("高速巴士來回（仙台↔山形）") &&
+      ginzanSavedTourAfternoonPanel.includes("銀山接駁巴士（團不含）") &&
+      !ginzanSavedTourAfternoonPanel.includes("山交") &&
+      !ginzanSavedTourAfternoonPanel.includes("官方接駁入村（往返）") &&
+      !ginzanSavedTourAfternoonPanel.includes("自行前往") &&
+      !ginzanSavedTourEveningPanel.includes("當日必付"),
+    "Ginzan tour afternoon should show only the tour must-pay list, not self-go fares, and evening must not repeat it",
+  );
+  expect(
+    failures,
+    ginzanDefaultAfternoonPanel.includes("報團前往（KKday 183402）") &&
+      !ginzanDefaultAfternoonPanel.includes("自行前往") &&
+      !ginzanDefaultEveningPanel.includes("當日必付"),
+    "Ginzan default tour must-pay should use the tour plan only, and evening must not repeat it",
   );
 
   return failures;
