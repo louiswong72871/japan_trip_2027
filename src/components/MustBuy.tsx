@@ -5,6 +5,7 @@ import { useFoodPeriods } from "../hooks/useFoodPeriods";
 import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
 import { MoneyText } from "./Money";
 import { ShareLinks, type ShareLink } from "./ShareLinks";
+import { markStations, markStationsIn } from "./Station";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
 
 function mapsButtonLabel(label: string) {
@@ -55,7 +56,7 @@ export function RestaurantCardBody({
     >
       <div className="restaurant-card-copy content-photo-copy min-w-0">
         <div className="item-title-row">
-          <p className="must-buy-title">{name}</p>
+          <p className="must-buy-title">{markStations(name)}</p>
           {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
         </div>
         {hours || price ? (
@@ -65,7 +66,7 @@ export function RestaurantCardBody({
             {price ? <MoneyText>{price}</MoneyText> : null}
           </p>
         ) : null}
-        {children}
+        {markStationsIn(children)}
         {otherLink ? (
           <p className="must-buy-support mt-1.5 text-pretty">
             <TextLink href={otherLink.href}>{otherLink.label}</TextLink>
@@ -78,14 +79,37 @@ export function RestaurantCardBody({
   );
 }
 
+export type FoodDedupeStop = {
+  title: string;
+  image?: { src: string };
+};
+
+export function foodMatchesStop(entry: MustBuyEntry, stop: FoodDedupeStop): boolean {
+  if (entry.image?.src && stop.image?.src === entry.image.src) {
+    return true;
+  }
+  if (stop.title.includes(entry.item)) {
+    return true;
+  }
+  const parts = entry.item
+    .split(/[／/、]/)
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 2);
+  return parts.some((part) => stop.title.includes(part));
+}
+
 export function foodsForPeriod(
   items: MustBuyEntry[] | undefined,
   period: FoodPeriodLabel,
+  dayStops: FoodDedupeStop[] = [],
 ): MustBuyEntry[] {
   if (!items) {
     return [];
   }
-  return items.filter((entry) => entry.periods.includes(period));
+  return items.filter(
+    (entry) =>
+      entry.periods.includes(period) && !dayStops.some((stop) => foodMatchesStop(entry, stop)),
+  );
 }
 
 function FoodCard({
@@ -114,7 +138,7 @@ function FoodCard({
       <div className="food-banner-body content-photo-copy min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="item-title-row min-w-0 flex-1">
-            <p className="must-buy-title">{entry.item}</p>
+            <p className="must-buy-title">{markStations(entry.item)}</p>
             {shopIsMap ? (
               <MapIconLink href={entry.shop.href} label={mapsButtonLabel(entry.shop.label)} />
             ) : null}
@@ -130,18 +154,18 @@ function FoodCard({
         </div>
         <p className="must-buy-support mt-1.5 text-pretty">
           {shopIsMap ? (
-            entry.shop.label
+            markStations(entry.shop.label)
           ) : (
-            <TextLink href={entry.shop.href}>{entry.shop.label}</TextLink>
+            <TextLink href={entry.shop.href}>{markStations(entry.shop.label)}</TextLink>
           )}
-          {entry.walk ? ` · ${entry.walk}` : null}
+          {entry.walk ? <> · {markStations(entry.walk)}</> : null}
         </p>
         <p className="must-buy-support mt-1 text-pretty">
           {entry.hours}
           {entry.price ? <> · <MoneyText>{entry.price}</MoneyText></> : null}
         </p>
         {entry.when ? (
-          <p className="must-buy-support mt-1 text-pretty">{entry.when}</p>
+          <p className="must-buy-support mt-1 text-pretty">{markStations(entry.when)}</p>
         ) : null}
         {entry.share ? <ShareLinks links={entry.share} /> : null}
       </div>
@@ -153,11 +177,13 @@ function FoodCard({
 export function PeriodFoods({
   period,
   items,
+  dayStops = [],
 }: {
   period: FoodPeriodLabel;
   items: MustBuyEntry[];
+  dayStops?: FoodDedupeStop[];
 }) {
-  const visible = foodsForPeriod(items, period);
+  const visible = foodsForPeriod(items, period, dayStops);
   if (visible.length === 0) {
     return null;
   }

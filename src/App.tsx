@@ -6,6 +6,7 @@ import { DayTabs } from "./components/DayTabs";
 import { IconClose, IconMenu } from "./components/icons";
 import { IntroWipe } from "./components/IntroWipe";
 import { PrepDialog } from "./components/PrepDialog";
+import { DayMenuMoneyButton, MoneyRecordDialog } from "./components/DayMustPay";
 import { TicketDialog } from "./components/TicketDialog";
 import { countPendingTicketReminders } from "./data/ticketReminders";
 import { DEFAULT_DAY, days, isDayId, type DayId } from "./data/pages";
@@ -14,6 +15,7 @@ import { ConfirmationsProvider, useConfirmations } from "./hooks/useConfirmation
 import { SelectedOptionsProvider } from "./hooks/useSelectedOptions";
 import { FoodPeriodsProvider } from "./hooks/useFoodPeriods";
 import { SelectedTimesProvider } from "./hooks/useSelectedTimes";
+import { MoneyRecordProvider, useMoneyRecord } from "./hooks/useMoneyRecord";
 import { TodosProvider } from "./hooks/useTodos";
 
 function readHash(): DayId {
@@ -25,6 +27,25 @@ function readHash(): DayId {
 }
 
 const DAY_NAV_DESKTOP = "(min-width: 64rem)";
+const DESKTOP_NAV_STORAGE_KEY = "sendai-2027-desktop-nav-open";
+
+function readDesktopNavOpen(): boolean {
+  if (typeof window === "undefined") {
+    return true;
+  }
+  try {
+    const raw = window.localStorage.getItem(DESKTOP_NAV_STORAGE_KEY);
+    if (raw === "false") {
+      return false;
+    }
+    if (raw === "true") {
+      return true;
+    }
+  } catch {
+    /* ignore quota / private mode */
+  }
+  return true;
+}
 
 function useDesktopDayNav() {
   const [isDesktop, setIsDesktop] = useState(
@@ -54,16 +75,19 @@ function scrollDayLayoutToTop() {
   });
 }
 
+
 function AppShell() {
   const [page, setPage] = useState<DayId>(readHash);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [prepOpen, setPrepOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [desktopNavOpen, setDesktopNavOpen] = useState(readDesktopNavOpen);
   const isDesktopNav = useDesktopDayNav();
   const menuRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const restoreMenuFocusRef = useRef(true);
   const { get } = useConfirmations();
+  const money = useMoneyRecord();
   const pendingTickets = countPendingTicketReminders((id) => get(id).status);
   const DayView = dayViews[page];
   const shouldScroll = useRef(false);
@@ -78,17 +102,31 @@ function AppShell() {
     setMenuOpen(true);
   }, []);
 
+  const toggleDesktopNav = useCallback(() => {
+    setDesktopNavOpen((open) => !open);
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DESKTOP_NAV_STORAGE_KEY, String(desktopNavOpen));
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }, [desktopNavOpen]);
+
   const openTickets = useCallback(() => {
     closeMenu(false);
     setPrepOpen(false);
+    money.close();
     setTicketsOpen(true);
-  }, [closeMenu]);
+  }, [closeMenu, money]);
 
   const openPrep = useCallback(() => {
     closeMenu(false);
     setTicketsOpen(false);
+    money.close();
     setPrepOpen(true);
-  }, [closeMenu]);
+  }, [closeMenu, money]);
 
   const openPage = useCallback((id: DayId) => {
     shouldScroll.current = true;
@@ -194,7 +232,8 @@ function AppShell() {
           onClick={(event) => {
             event.preventDefault();
             if (isDesktopNav) {
-              document.getElementById(`tab-${page}`)?.focus();
+              setDesktopNavOpen(true);
+              queueMicrotask(() => document.getElementById(`tab-${page}`)?.focus());
               return;
             }
             openMenu();
@@ -214,7 +253,7 @@ function AppShell() {
             ref={menuRef}
             id="day-menu"
             data-day-nav
-            data-open={overlayOpen ? "true" : undefined}
+            data-open={(isDesktopNav ? desktopNavOpen : overlayOpen) ? "true" : undefined}
             className="day-nav"
             role={overlayOpen ? "dialog" : undefined}
             aria-modal={overlayOpen ? true : undefined}
@@ -245,8 +284,15 @@ function AppShell() {
                 <DayTabs value={page} onChange={openPage} />
               </div>
               <div className="day-menu-actions">
+                <DayMenuMoneyButton
+                  onOpen={() => {
+                    closeMenu(false);
+                    setTicketsOpen(false);
+                    setPrepOpen(false);
+                  }}
+                />
                 <Button
-                  variant="accent"
+                  variant="ghost"
                   aria-pressed={ticketsOpen}
                   aria-haspopup="dialog"
                   onClick={openTickets}
@@ -276,13 +322,29 @@ function AppShell() {
                 ref={menuToggleRef}
                 type="button"
                 className="day-menu-toggle"
-                aria-label="選擇日期"
-                aria-haspopup="dialog"
-                aria-expanded={overlayOpen}
-                aria-controls={overlayOpen ? "day-menu" : undefined}
-                onClick={() => (menuOpen ? closeMenu(true) : openMenu())}
+                aria-label={
+                  isDesktopNav
+                    ? desktopNavOpen
+                      ? "關閉側欄"
+                      : "開啟側欄"
+                    : "選擇日期"
+                }
+                aria-haspopup={isDesktopNav ? undefined : "dialog"}
+                aria-expanded={isDesktopNav ? desktopNavOpen : overlayOpen}
+                aria-controls="day-menu"
+                onClick={() => {
+                  if (isDesktopNav) {
+                    toggleDesktopNav();
+                    return;
+                  }
+                  menuOpen ? closeMenu(true) : openMenu();
+                }}
               >
-                <IconMenu width={22} height={22} />
+                {isDesktopNav && desktopNavOpen ? (
+                  <IconClose width={22} height={22} />
+                ) : (
+                  <IconMenu width={22} height={22} />
+                )}
               </button>
             </div>
             <main>
@@ -297,6 +359,7 @@ function AppShell() {
             </main>
           </section>
         </div>
+        <MoneyRecordDialog onJumpDay={openPage} />
         <TicketDialog
           open={ticketsOpen}
           onClose={() => setTicketsOpen(false)}
@@ -316,7 +379,9 @@ export default function App() {
         <SelectedTimesProvider>
           <FoodPeriodsProvider>
             <TodosProvider>
-              <AppShell />
+              <MoneyRecordProvider>
+                <AppShell />
+              </MoneyRecordProvider>
             </TodosProvider>
           </FoodPeriodsProvider>
         </SelectedTimesProvider>

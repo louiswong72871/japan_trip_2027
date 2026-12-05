@@ -2,11 +2,12 @@ import { ConfirmableStatus, DayTopAlerts } from "../components/ConfirmableStatus
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { DayMustPay } from "../components/DayMustPay";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TimeNotice } from "../components/TimeNotice";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
+import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
 import { sightPhotos } from "../data/sightPhotos";
@@ -17,7 +18,6 @@ const day = days[5];
 export function TokyoDay() {
   return (
     <DayPanel day={day}>
-      <DayMustPay dayId="tokyo" />
       <DayTopAlerts ids={["tokyo-airbnb", "hayabusa"]} />
       <DaySchedule
         alternatives={
@@ -52,14 +52,20 @@ export function TokyoDay() {
                             description: "八重洲南口改札外、グランスタ地下北口改札內",
                             price: "S 500 日圓、M 1,000 日圓、L 2,000 日圓（三邊合計）",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "以上兩處每日 9:30–20:00；營業時間外不能取回",
-                                  "若乘 07:21 或 06:35 はやぶさ，到站早於 9:30，或須等候開窗",
-                                  "可寄至最長 30 日，按件按日計",
-                                  "寄好後下午由東京駅出發往 teamLab Planets，再回大山入住",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "9:30–20:00", role: "營業", note: "以上兩處每日；營業時間外不能取回" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "若乘 07:21 或 06:35 はやぶさ，到站早於 9:30，或須等候開窗",
+                                    "可寄至最長 30 日，按件按日計",
+                                    "寄好後下午由東京駅出發往 teamLab Planets，再回大山入住",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsTokyoTeamlab.href, label: "Google 地圖：東京駅至 teamLab Planets" },
                           },
@@ -94,13 +100,19 @@ export function TokyoDay() {
                             description: "平日 11:00–23:00",
                             price: "免費",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "6 樓屋頂，JR 東京駅步行約 1 分",
-                                  "1/15（五）開至 23:00；惡劣天氣可能關閉",
-                                  "之後步行接丸の内仲通り（16:00 後點燈）",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "23:00", role: "開至", note: "1/15（五）；惡劣天氣可能關閉" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "6 樓屋頂，JR 東京駅步行約 1 分",
+                                    "之後步行接丸の内仲通り（16:00 後點燈）",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsKitteGarden.href, label: "Google 地圖：KITTEガーデン" },
                           },
@@ -151,18 +163,24 @@ export function TokyoDay() {
                           title: "由丸の内或東京駅改往日本橋さくら通り",
                           description: "16:30–23:30",
                           detail: (
-                            <TimeList
-                              times={[
-                                <>
-                                  <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
-                                  點至 2027-02-14
-                                </>,
-                                "由丸の内南口或東京駅八重洲側步行前往；步行分鐘出發前再對",
-                                "收費以官方為準，出發前再對",
-                                "KITTEガーデン 1/15（五）開至 23:00，可先或後再上看",
-                                "看完後由東京駅丸ノ內線至池袋，轉東武東上線回大山；車上約 29–30 分，IC 370 日圓",
-                              ]}
-                            />
+                            <>
+                              <TimeNotice
+                                items={[
+                                  { time: "23:00", role: "開至", note: "KITTEガーデン 1/15（五）；可先或後再上看" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  <>
+                                    <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
+                                    點至 2027-02-14
+                                  </>,
+                                  "由丸の内南口或東京駅八重洲側步行前往；步行分鐘出發前再對",
+                                  "收費以官方為準，出發前再對",
+                                  "看完後由東京駅丸ノ內線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）；車上約 29–30 分，IC 370 日圓。南口步行約 3 分。現行末班一例：東京駅 00:13 丸ノ內線池袋行，池袋轉 00:35 東武普通，00:40 到大山（駅探 2026-12-04）。2027 時刻出發前再對",
+                                ]}
+                              />
+                            </>
                           ),
                           link: { href: refs.mapsIllumilia.href, label: "Google 地圖：TOKYO ILLUMILIA" },
                         },
@@ -199,7 +217,7 @@ export function TokyoDay() {
                 {
                 title: "はやぶさ102號",
                 description: "07:21–08:56",
-                price: "指定席大人 11,430 日圓",
+                mustPay: mustPayItem("tokyo", "main", "はやぶさ指定席（大人）"),
                 detail: (
                   <>
                     <TimeList
@@ -233,7 +251,7 @@ export function TokyoDay() {
                 {
                 title: "赴大山駅入住",
                 description: "車上約 29–30 分；約 10:00–11:00 到（估算）",
-                price: "IC 370 日圓",
+                mustPay: mustPayItem("tokyo", "main", "東京駅至大山（IC）"),
                 detail: (
                   <TimeList
                     times={[
@@ -313,14 +331,20 @@ export function TokyoDay() {
                 description: "下午場結束後",
                 price: "約 340 日圓",
                 detail: (
-                  <TimeList
-                    times={[
-                      "點燈 16:00 後抵達即可",
-                      "先到豐洲駅（7 番出口步行約 10 分），或新豐洲駅（步行約 1 分）",
-                      "駅探 2026-11-21 表：有樂町線至有樂町，轉山手線至東京駅，車上約 19 分，乘換 1 次，約 340 日圓",
-                      "連場館步行與出閘，門到門另加時間（估算）",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "16:00 後", role: "建議到達", note: "點燈後抵達即可" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "先到豐洲駅（7 番出口步行約 10 分），或新豐洲駅（步行約 1 分）",
+                        "駅探 2026-11-21 表：有樂町線至有樂町，轉山手線至東京駅，車上約 19 分，乘換 1 次，約 340 日圓",
+                        "連場館步行與出閘，門到門另加時間（估算）",
+                      ]}
+                    />
+                  </>
                 ),
                 link: {
                   href: refs.mapsTeamlabMarunouchi.href,
@@ -347,6 +371,11 @@ export function TokyoDay() {
                 price: "免費",
                 detail: (
                   <>
+                    <TimeNotice
+                      items={[
+                        { time: "16:30–23:30", role: "開至", note: "TOKYO ILLUMILIA（日本橋さくら通り）點至 2027-02-14；若還有時間可看八重洲側" },
+                      ]}
+                    />
                     <TimeList
                       times={[
                         "官方約 1.2 公里，香檳金街路樹由大手町仲通り至有樂町東京交通会館",
@@ -355,7 +384,6 @@ export function TokyoDay() {
                         <>
                           若還有時間，八重洲側{" "}
                           <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
-                          （日本橋さくら通り）點至 2027-02-14，16:30–23:30
                         </>,
                       ]}
                     />
@@ -369,27 +397,35 @@ export function TokyoDay() {
                 description: "11:00–23:00",
                 price: "免費",
                 detail: (
-                  <TimeList
-                    times={[
-                      "6 樓屋頂，JR 東京駅步行約 1 分",
-                      "1/15（五）開至 23:00；惡劣天氣可能關閉",
-                      "燈飾時段可入 JR 東京駅改札內 グランスタ東京 B1 まい泉買ヒレかつサンド。月～土 8:00–22:00，日・祝 8:00–21:00；1/15 金曜現行至 22:00。入改札可用交通 IC。售價出發前再對",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "23:00", role: "開至", note: "1/15（五）；惡劣天氣可能關閉" },
+                        { time: "8:00–22:00", role: "營業", note: "まい泉（グランスタ東京 B1 ヒレかつサンド）月～土；日・祝 8:00–21:00。1/15 金曜現行至 22:00" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "6 樓屋頂，JR 東京駅步行約 1 分",
+                        "燈飾時段可入 JR 東京駅改札內 グランスタ東京 B1 まい泉買ヒレかつサンド。入改札可用交通 IC。售價出發前再對",
+                      ]}
+                    />
+                  </>
                 ),
                 image: sightPhotos.kitteGarden,
                 link: { href: refs.mapsKitteGarden.href, label: "Google 地圖：KITTEガーデン" },
               },
                 {
                 title: "返回大山駅",
-                description: "車上約 29–30 分",
+                description: "車上約 29–30 分；現行末班一例 00:13 開、00:40 到",
                 price: "IC 370 日圓",
                 detail: (
                   <TimeList
                     times={[
-                      "東京駅丸ノ內線至池袋，轉東武東上線至大山",
+                      "東京駅丸ノ內線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
                       "車上約 29–30 分，轉乘 1 次（駅探 2026-11-07 表）",
-                      "出發前再對末班車，冬天預留緩衝",
+                      "南口步行約 3 分",
+                      "現行末班一例：東京駅 00:13 丸ノ內線池袋行，池袋 00:30 到、00:35 東武普通成増行，00:40 到大山（駅探 2026-12-04；IC 370 日圓）。2027 時刻出發前再對",
                     ]}
                   />
                 ),
@@ -434,6 +470,7 @@ export function TokyoDay() {
           refs.hostCheckinGuide,
           refs.mapsTokyoOyama,
           refs.mapsOyamaSouth,
+          refs.ekitanTokyoOyamaLast,
           refs.teamlabTickets,
           refs.teamlabAccess,
           refs.mapsOyamaTeamlab,

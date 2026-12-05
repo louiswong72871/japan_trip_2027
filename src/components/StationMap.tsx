@@ -1,3 +1,4 @@
+import { markStations } from "./Station";
 import { TextLink } from "./TextLink";
 
 export function StationMap({
@@ -26,9 +27,9 @@ export function StationMap({
       </div>
       {caption || (href && linkLabel) ? (
         <figcaption className="mt-2.5 text-sm text-muted-fg">
-          {caption}
+          {typeof caption === "string" ? markStations(caption) : caption}
           {caption && href && linkLabel ? " · " : null}
-          {href && linkLabel ? <TextLink href={href}>{linkLabel}</TextLink> : null}
+          {href && linkLabel ? <TextLink href={href}>{markStations(linkLabel)}</TextLink> : null}
         </figcaption>
       ) : null}
     </figure>

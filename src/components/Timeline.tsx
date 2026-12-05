@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect } from "react";
-import type { ReactNode } from "react";
+import { Children, Fragment, isValidElement, useId, useLayoutEffect } from "react";
+import type { ReactElement, ReactNode } from "react";
 import {
   PeriodAddonSections,
   PeriodTripTabs,
@@ -10,9 +10,14 @@ import {
 } from "./Alternatives";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
+import { TimeNotice } from "./TimeNotice";
+import type { MustPayItem } from "../data/dayMustPay";
+import { MustPayFee } from "./DayMustPay";
 import { MoneyText } from "./Money";
+import { markStations, markStationsIn } from "./Station";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
 import { useDay } from "../hooks/useDay";
+import { resolveMorningRoute } from "../data/morningRoutes";
 
 export type { TimelinePhoto };
 
@@ -24,6 +29,7 @@ export type TimelineEntry = {
   title: string;
   description: string;
   price?: string;
+  mustPay?: MustPayItem;
   detail?: ReactNode;
   link?: { href: string; label: string };
   image?: TimelinePhoto;
@@ -31,6 +37,38 @@ export type TimelineEntry = {
 
 function entryKey(item: TimelineEntry, scope: string) {
   return item.id ?? `${scope}:${item.title}:${item.description}`;
+}
+
+function isTimeNoticeElement(node: ReactNode): node is ReactElement {
+  return isValidElement(node) && node.type === TimeNotice;
+}
+
+function splitTimeNotices(detail: ReactNode): { notices: ReactNode[]; rest: ReactNode } {
+  const notices: ReactNode[] = [];
+
+  function peel(node: ReactNode): ReactNode {
+    if (node == null || typeof node === "boolean") {
+      return node;
+    }
+    if (isTimeNoticeElement(node)) {
+      notices.push(node);
+      return null;
+    }
+    if (Array.isArray(node) || (isValidElement(node) && node.type === Fragment)) {
+      const children = Array.isArray(node) ? node : Children.toArray((node as ReactElement<{ children?: ReactNode }>).props.children);
+      const kept = children.map(peel).filter((child) => child != null && child !== false);
+      if (kept.length === 0) {
+        return null;
+      }
+      if (kept.length === 1) {
+        return kept[0];
+      }
+      return kept;
+    }
+    return node;
+  }
+
+  return { notices, rest: peel(detail) };
 }
 
 export function Timeline({
@@ -135,34 +173,102 @@ function TimelineItem({
           <div className="timeline-step-heading">
             <div className="item-title-row">
               <h3 id={titleId} className="timeline-step-title">
-                {item.title}
+                {markStations(item.title)}
               </h3>
               {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
             </div>
           </div>
         </div>
         <div className="timeline-step-body">
-        <div className={item.image ? "content-photo-row" : undefined}>
-          <div className={item.image ? "content-photo-copy" : undefined}>
-            {item.price ? (
-              <p className="text-base font-bold">
-                <MoneyText>{item.price}</MoneyText>
-              </p>
-            ) : null}
-            {item.detail ? (
-              <div className={`${item.price ? "mt-2.5" : ""} text-base text-pretty text-fg`}>{item.detail}</div>
-            ) : null}
-            {otherLink ? (
-              <p className="mt-4">
-                <TextLink href={otherLink.href}>{otherLink.label}</TextLink>
-              </p>
-            ) : null}
-          </div>
-          {item.image ? <ContentPhoto image={item.image} /> : null}
-        </div>
+        <TimelineStepBody
+          item={item}
+          otherLink={otherLink}
+        />
       </div>
       </div>
     </li>
+  );
+}
+
+function FeeLine({ item }: { item: TimelineEntry }) {
+  if (item.mustPay) {
+    return <MustPayFee item={item.mustPay} />;
+  }
+  if (item.price) {
+    return (
+      <p className="text-base font-bold">
+        {markStationsIn(<MoneyText>{item.price}</MoneyText>)}
+      </p>
+    );
+  }
+  return null;
+}
+
+function StepLink({ link }: { link: { href: string; label: string } | null }) {
+  if (!link) {
+    return null;
+  }
+  return (
+    <p className="mt-4">
+      <TextLink href={link.href}>{link.label}</TextLink>
+    </p>
+  );
+}
+
+function TimelineStepBody({
+  item,
+  otherLink,
+}: {
+  item: TimelineEntry;
+  otherLink: { href: string; label: string } | null;
+}) {
+  const { notices, rest } = item.detail
+    ? splitTimeNotices(item.detail)
+    : { notices: [] as ReactNode[], rest: null };
+  const hasPhoto = Boolean(item.image);
+  const hasNotices = notices.length > 0;
+  const hasFee = Boolean(item.mustPay || item.price);
+  const restBlock = (afterFee: boolean) =>
+    rest ? (
+      <div className={`${afterFee && hasFee ? "mt-2.5" : ""} text-base text-pretty text-fg`}>
+        {markStationsIn(rest)}
+      </div>
+    ) : null;
+
+  if (hasPhoto && hasNotices) {
+    return (
+      <>
+        <FeeLine item={item} />
+        <div className={`step-photo-notices${hasFee ? " step-photo-notices--after-fee" : ""}`}>
+          {item.image ? <ContentPhoto image={item.image} /> : null}
+          <div className="step-photo-notices-cards">{notices}</div>
+        </div>
+        {restBlock(false)}
+        <StepLink link={otherLink} />
+      </>
+    );
+  }
+
+  if (hasPhoto && item.image) {
+    return (
+      <div className="content-photo-row timeline-photo-row">
+        <ContentPhoto image={item.image} />
+        <div className="content-photo-copy">
+          <FeeLine item={item} />
+          {restBlock(true)}
+          <StepLink link={otherLink} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <FeeLine item={item} />
+      {hasNotices ? <div className={hasFee ? "mt-2.5" : undefined}>{notices}</div> : null}
+      {restBlock(!hasNotices)}
+      <StepLink link={otherLink} />
+    </>
   );
 }
 
@@ -187,11 +293,13 @@ export function TimelinePeriods({
   const continueFromByLabel = new Map(
     periods.map((period) => [period.label, period.continueMainFrom]),
   );
+  const dayStops = PERIOD_ORDER.flatMap((label) => itemsByLabel.get(label) ?? []);
   const visible = PERIOD_ORDER.filter((label) =>
     periodHasContent({
       itemCount: itemsByLabel.get(label)?.length ?? 0,
       addon,
       label,
+      dayStops,
     }),
   );
 
@@ -207,7 +315,6 @@ export function TimelinePeriods({
           label,
           savedId: options.selectedId(day.id, label),
         });
-        const tripTakesTimeline = trip.selectedActivity != null;
         const continueMainFrom = continueFromByLabel.get(label);
         const priorTrip = continueMainFrom
           ? periodTripTabState({
@@ -219,10 +326,14 @@ export function TimelinePeriods({
         const hideContinuedMain = Boolean(
           priorTrip && priorTrip.activities.length > 0 && priorTrip.selectedActivity != null,
         );
+        const morningRoute = resolveMorningRoute(day.id, label, options.selectedId(day.id, label));
         return (
           <section key={label} className="period-block" data-period={label}>
             <div className="period-heading-row">
               <h3 className="period-heading">{label}</h3>
+              {morningRoute ? (
+                <p className="period-heading-route">{markStations(morningRoute.label)}</p>
+              ) : null}
             </div>
             {trip.activities.length > 0 ? (
               <PeriodTripTabs
@@ -233,13 +344,20 @@ export function TimelinePeriods({
                 mainImage={addon?.mainTabImages?.[label]}
               />
             ) : null}
-            {!visitTakesTimeline && !tripTakesTimeline && !hideContinuedMain && (items.length > 0 || addon?.mainExtras?.[label]) ? (
-              <div className="period-trip-panel">
-                {addon?.mainExtras?.[label]}
-                {items.length > 0 ? <Timeline items={items} idScope={`${day.id}:${label}`} /> : null}
-              </div>
-            ) : null}
-            {hideContinuedMain ? null : <PeriodAddonSections label={label} />}
+            {hideContinuedMain ? null : (
+              <PeriodAddonSections
+                label={label}
+                dayStops={dayStops}
+                mainPanel={
+                  !visitTakesTimeline && (items.length > 0 || addon?.mainExtras?.[label]) ? (
+                    <>
+                      {addon?.mainExtras?.[label]}
+                      {items.length > 0 ? <Timeline items={items} idScope={`${day.id}:${label}`} /> : null}
+                    </>
+                  ) : null
+                }
+              />
+            )}
           </section>
         );
       })}

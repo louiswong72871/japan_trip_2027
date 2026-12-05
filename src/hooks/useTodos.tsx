@@ -11,6 +11,7 @@ import type { DayId } from "../data/pages";
 import {
   TODO_STORAGE_KEY,
   type TodoItem,
+  isUserCreatedTodo,
   readTodos,
 } from "../data/todos";
 
@@ -18,6 +19,7 @@ type TodosContextValue = {
   todos: TodoItem[];
   addTodo: (day: DayId, text: string) => void;
   toggleTodo: (id: string) => void;
+  removeTodo: (id: string) => void;
   todosForDay: (day: DayId) => TodoItem[];
 };
 
@@ -53,20 +55,21 @@ export function TodosProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const removeTodo = useCallback((id: string) => {
+    if (!isUserCreatedTodo(id)) {
+      return;
+    }
+    setTodos((current) => current.filter((item) => item.id !== id));
+  }, []);
+
   const todosForDay = useCallback(
-    (day: DayId) => {
-      const items = todos.filter((item) => item.days.includes(day));
-      return [
-        ...items.filter((item) => !item.done),
-        ...items.filter((item) => item.done),
-      ];
-    },
+    (day: DayId) => todos.filter((item) => item.days.includes(day)),
     [todos],
   );
 
   const value = useMemo(
-    () => ({ todos, addTodo, toggleTodo, todosForDay }),
-    [todos, addTodo, toggleTodo, todosForDay],
+    () => ({ todos, addTodo, toggleTodo, removeTodo, todosForDay }),
+    [todos, addTodo, toggleTodo, removeTodo, todosForDay],
   );
 
   return <TodosContext.Provider value={value}>{children}</TodosContext.Provider>;

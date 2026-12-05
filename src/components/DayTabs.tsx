@@ -163,7 +163,7 @@ export function DayTabs({
         role="presentation"
         aria-hidden="true"
       />
-      <div className="flex flex-col items-start gap-1">
+      <div className="day-tab-city-row">
         <CityLabel>東京</CityLabel>
         <TextLink
           href={refs.hostCheckinGuide.href}

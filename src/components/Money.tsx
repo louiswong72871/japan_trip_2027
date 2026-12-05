@@ -64,32 +64,37 @@ export function MoneyAmount({
   yen,
   approx,
   range,
+  showHkd = true,
 }: {
   yen?: number;
   approx?: boolean;
   range?: { min: number; max: number };
+  showHkd?: boolean;
 }) {
   if (range) {
     const yenSpoken = `${formatNumber(range.min)}–${formatNumber(range.max)} 日圓`;
     const hkdMin = formatNumber(yenToHkd(range.min));
     const hkdMax = formatNumber(yenToHkd(range.max));
+    const showApprox = approx !== false;
     return (
       <span className="money">
-        {approx ? "約 " : null}
+        {showApprox ? "~" : null}
         <AmountFigures
           values={[formatNumber(range.min), formatNumber(range.max)]}
           symbol="¥"
-          spoken={yenSpoken}
+          spoken={showApprox ? `約 ${yenSpoken}` : yenSpoken}
         />
-        <span className="money-hkd">
-          （約{" "}
-          <AmountFigures
-            values={[hkdMin, hkdMax]}
-            symbol="HK$"
-            spoken={`約 ${hkdMin}–${hkdMax} 港元`}
-          />
-          ）
-        </span>
+        {showHkd ? (
+          <span className="money-hkd">
+            （約{" "}
+            <AmountFigures
+              values={[hkdMin, hkdMax]}
+              symbol="HK$"
+              spoken={`約 ${hkdMin}–${hkdMax} 港元`}
+            />
+            ）
+          </span>
+        ) : null}
       </span>
     );
   }
@@ -98,11 +103,13 @@ export function MoneyAmount({
   }
   return (
     <span className="money">
-      {approx ? "約 " : null}
+      {approx ? "~" : null}
       <YenAmount yen={yen} />
-      <span className="money-hkd">
-        （約 <HkdAmount yen={yen} />）
-      </span>
+      {showHkd ? (
+        <span className="money-hkd">
+          （約 <HkdAmount yen={yen} />）
+        </span>
+      ) : null}
     </span>
   );
 }

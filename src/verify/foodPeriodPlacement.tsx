@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ArriveDay } from "../days/ArriveDay";
 import { DepartDay } from "../days/DepartDay";
+import { DontoDay } from "../days/DontoDay";
 import { FoxDay } from "../days/FoxDay";
 import { GinzanDay } from "../days/GinzanDay";
 import { HarryDay } from "../days/HarryDay";
@@ -13,7 +14,9 @@ import { ConfirmationsProvider } from "../hooks/useConfirmations";
 import { FoodPeriodsProvider } from "../hooks/useFoodPeriods";
 import { SelectedOptionsProvider } from "../hooks/useSelectedOptions";
 import { SelectedTimesProvider } from "../hooks/useSelectedTimes";
+import { MoneyRecordProvider } from "../hooks/useMoneyRecord";
 import { TodosProvider } from "../hooks/useTodos";
+import { includesText } from "./visibleText";
 
 function providers(children: ReactNode) {
   return (
@@ -21,7 +24,7 @@ function providers(children: ReactNode) {
       <SelectedOptionsProvider>
         <SelectedTimesProvider>
           <FoodPeriodsProvider>
-            <TodosProvider>{children}</TodosProvider>
+            <TodosProvider><MoneyRecordProvider>{children}</MoneyRecordProvider></TodosProvider>
           </FoodPeriodsProvider>
         </SelectedTimesProvider>
       </SelectedOptionsProvider>
@@ -145,13 +148,16 @@ export function runFoodPeriodPlacementChecks(): string[] {
   );
   expect(
     failures,
-    arriveAfternoon.includes("ずんだシェイク") && arriveAfternoon.includes("喜久福") && arriveAfternoon.includes("萩の月"),
-    "Arrive 下午 should contain ずんだ／喜久福／萩の月 food cards",
-  );
-  expect(
-    failures,
-    !arriveAfternoon.includes("ひょうたん揚げ"),
-    "Arrive ひょうたん揚げ should not appear in 下午",
+    arriveAfternoon.includes("抵仙台機場") &&
+      includesText(arriveAfternoon, "アクセス線往仙台站") &&
+      arriveAfternoon.includes("西口步行至酒店入住") &&
+      !arriveAfternoon.includes("period-foods") &&
+      !arriveAfternoon.includes("food-banner-list") &&
+      !arriveAfternoon.includes("ずんだシェイク") &&
+      !arriveAfternoon.includes("喜久福") &&
+      !arriveAfternoon.includes("萩の月") &&
+      !arriveAfternoon.includes("ひょうたん揚げ"),
+    "Arrive 下午 keeps the arrival itinerary and must not repeat evening foods as 可吃／可買 cards",
   );
   expect(
     failures,
@@ -159,7 +165,12 @@ export function runFoodPeriodPlacementChecks(): string[] {
       arriveEvening.includes("喜久福") &&
       arriveEvening.includes("萩の月") &&
       arriveEvening.includes("ひょうたん揚げ"),
-    "Arrive 晚上 should contain afternoon snacks plus ひょうたん揚げ",
+    "Arrive 晚上 should keep ずんだ／喜久福／萩の月／ひょうたん揚げ in the evening timeline",
+  );
+  expect(
+    failures,
+    !arriveEvening.includes("period-foods") && !arriveEvening.includes("food-banner-list"),
+    "Arrive 晚上 must not also render those timeline foods as 可吃／可買 cards",
   );
   expect(
     failures,
@@ -312,13 +323,26 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const juhyoTransportCard = "1/13 樹冰交通";
   expect(
     failures,
-    beforeFirstPeriod(juhyo).includes("不保證看到完整樹冰") &&
-      beforeFirstPeriod(juhyo).includes("出發前要查") &&
+    beforeFirstPeriod(juhyo).includes("出發前要查") &&
+      !beforeFirstPeriod(juhyo).includes("不保證看到完整樹冰") &&
       !hasConfirmCardTitle(beforeFirstPeriod(juhyo), juhyoTransportCard) &&
       hasConfirmCardTitle(juhyoMorning, juhyoTransportCard) &&
       beforeFirstPeriod(juhyo).includes("樹冰定於 1/13 日間自行，交通尚未安排") &&
       !juhyo.includes("交通／條件提醒"),
-    "Juhyo transport confirm sits inside the selected 樹冰 morning panel; Callout and 出發前要查 stay day-level; 樹冰 紀錄 todo remains when 樹冰 is selected",
+    "Juhyo transport confirm sits inside the selected 樹冰 morning panel; 出發前要查 stays day-level without the 不保證 Callout; 樹冰 紀錄 todo remains when 樹冰 is selected",
+  );
+
+  const donto = renderDay(<DontoDay />);
+  const dayPages = [arrive, ginzan, fox, tokyo, harry, depart, kawagoe, juhyo, donto];
+  expect(
+    failures,
+    dayPages.every(
+      (html) =>
+        html.includes(">紀錄</h3>") &&
+        !html.includes("新增這天的待辦") &&
+        !html.includes('aria-label="新增這天的待辦"'),
+    ),
+    "every day 紀錄 block keeps its heading and planned items, without an add-todo field",
   );
 
   const tickets = listTicketReminders(new Date("2026-11-27T13:52:00+08:00"));
@@ -401,8 +425,8 @@ export function runFoodPeriodPlacementChecks(): string[] {
     );
     expect(
       failures,
-      card.includes("參考圖") && card.includes(photo.note),
-      `Ginzan card for ${photo.item} must label the photo as a 參考圖 (${photo.note})`,
+      !card.includes("參考圖") && !card.includes("photo-caption") && !card.includes(photo.note),
+      `Ginzan card for ${photo.item} must not show a 參考圖 caption (${photo.note})`,
     );
   }
 

@@ -2,11 +2,12 @@ import { ConfirmableStatus, DayTopAlerts } from "../components/ConfirmableStatus
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { DayMustPay } from "../components/DayMustPay";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TimeNotice } from "../components/TimeNotice";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
+import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
 import { supportPhotos } from "../data/supportPhotos";
@@ -16,7 +17,6 @@ const day = days[6];
 export function HarryDay() {
   return (
     <DayPanel day={day}>
-      <DayMustPay dayId="harry" />
       <DayTopAlerts ids={["harry"]} />
       <DaySchedule
         alternatives={
@@ -48,7 +48,7 @@ export function HarryDay() {
                             kind: "transport",
                             title: "由大山住宿出發",
                             description: "約 08:00–08:15（估算）",
-                            price: "IC 370 日圓",
+                            mustPay: mustPayItem("harry", "main", "大山至豊島園（IC）"),
                             detail: (
                               <TimeList
                                 times={[
@@ -71,14 +71,18 @@ export function HarryDay() {
                           {
                             title: "入場參觀",
                             description: "09:00–11:00 入場帶",
-                            price: "官方 Standard 大人 6,600–7,300 日圓",
+                            mustPay: mustPayItem("harry", "main", "哈利波特影城 Standard（大人）"),
                             detail: (
                               <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "提前 1 小時", role: "入館", note: "第一輪為 30 分前" },
+                                  ]}
+                                />
                                 <TimeList
                                   times={[
                                     "依入場日浮動，先日曆哪天較便宜還有位",
                                     "參觀約 3–4 小時",
-                                    "可提前 1 小時入館（第一輪為 30 分前）",
                                     "票不可退，改期手續費 1,500 日圓",
                                     <>
                                       授權通路僅作比價：高於官價則買
@@ -112,15 +116,21 @@ export function HarryDay() {
                           description: "16:00–23:00",
                           price: "免費",
                           detail: (
-                            <TimeList
-                              times={[
-                                "丸の内仲通り 16:00–23:00，至 2027-02-14",
-                                "若人已在渋谷，轉往東京駅；門到門時間出發前再對",
-                                "若已回大山，東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓；門到門另加步行（估算）",
-                                "KITTEガーデン週六 11:00–22:00，免費；惡劣天氣可能關閉",
-                                "看完後由東京駅回大山；末班出發前再對",
-                              ]}
-                            />
+                            <>
+                              <TimeNotice
+                                items={[
+                                  { time: "11:00–22:00", role: "開至", note: "KITTEガーデン週六；免費。惡劣天氣可能關閉" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  "丸の内仲通り點至 2027-02-14",
+                                  "若人已在渋谷，轉往東京駅；門到門時間出發前再對",
+                                  "若已回大山，東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓；門到門另加步行（估算）",
+                                  "看完後由東京駅丸ノ內線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）；車上約 29–30 分，IC 370 日圓。南口步行約 3 分。現行末班一例：東京駅 00:13 丸ノ內線池袋行，池袋轉 00:35 東武普通，00:40 到大山（駅探 2026-12-04）。2027 時刻出發前再對",
+                                ]}
+                              />
+                            </>
                           ),
                           link: { href: refs.mapsShibuyaMarunouchi.href, label: "Google 地圖：SHIBUYA SKY 至丸の内" },
                         },
@@ -149,7 +159,7 @@ export function HarryDay() {
                 {
                 title: "由大山住宿出發",
                 description: "約 08:00–08:15（估算）",
-                price: "IC 370 日圓",
+                mustPay: mustPayItem("harry", "main", "大山至豊島園（IC）"),
                 detail: (
                   <TimeList
                     times={[
@@ -173,14 +183,18 @@ export function HarryDay() {
                 {
                 title: "入場參觀",
                 description: "09:00–11:00 入場帶",
-                price: "官方 Standard 大人 6,600–7,300 日圓",
+                mustPay: mustPayItem("harry", "main", "哈利波特影城 Standard（大人）"),
                 detail: (
                   <>
+                    <TimeNotice
+                      items={[
+                        { time: "提前 1 小時", role: "入館", note: "第一輪為 30 分前" },
+                      ]}
+                    />
                     <TimeList
                       times={[
                         "依入場日浮動，先日曆",
                         "參觀約 3–4 小時",
-                        "可提前 1 小時入館（第一輪為 30 分前）",
                         "票不可退，改期手續費 1,500 日圓",
                         <>
                           <TextLink href={refs.studioTickets.href}>官方 Standard 票</TextLink>
@@ -219,23 +233,43 @@ export function HarryDay() {
                 price: "WEB 大人 3,400 日圓",
                 detail: (
                   <>
+                    <TimeNotice
+                      items={[
+                        { time: "2027-01-02 00:00（日本時間）", role: "開賣", note: "1/16 票；前一日可免費取消" },
+                        { time: "17:00–23:00", role: "營業", note: "同棟 12F 松栄壽司；不定休，準施設。本行程不另訂位" },
+                        { time: "21:30", role: "LO", note: "フード LO" },
+                      ]}
+                    />
                     <TimeList
                       times={[
                         <>
                           須
                           <TextLink href={refs.skyTickets.href}>日時指定券</TextLink>
                         </>,
-                        "1/16 票於 2027-01-02 00:00（日本時間）開賣，前一日可免費取消",
                         "10:00–14:59 為 2,700 日圓；窗口各貴 300 日圓",
                         "WEB 完售則窗口也不能買該時段",
                         "強風或關屋頂",
                         "購買時再對官網",
-                        "看完後同棟 12F 松栄可吃壽司。17:00–23:00，フード LO 21:30；不定休，準施設。本行程不另訂位",
                       ]}
                     />
                   </>
                 ),
                 link: { href: refs.mapsStudioSky.href, label: "Google 地圖：影城至 SHIBUYA SKY" },
+              },
+                {
+                kind: "transport",
+                title: "回大山",
+                description: "SKY 或晚餐後；現行池袋普通末班 00:35",
+                detail: (
+                  <TimeList
+                    times={[
+                      "渋谷駅乘東京メトロ副都心線或JR山手線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
+                      "南口步行約 3 分",
+                      "現行末班一例：渋谷 00:08 副都心線池袋行，池袋 00:24 到、00:35 東武普通，00:40 到大山（Yahoo!乗換案内，2027-01-16 終電指定，查閲 2026-12-05）。2027 時刻出發前再對",
+                    ]}
+                  />
+                ),
+                link: { href: refs.mapsShibuyaOyama.href, label: "Google 地圖：渋谷駅至大山駅" },
               },
                 ],
               }
@@ -283,6 +317,9 @@ export function HarryDay() {
           refs.mapsIkebukuroStudio,
           refs.skyTickets,
           refs.mapsStudioSky,
+          refs.mapsShibuyaOyama,
+          refs.yahooShibuyaOyamaLast,
+          refs.ekitanTokyoOyamaLast,
           refs.mapsShibuyaMarunouchi,
           refs.mapsOyamaMarunouchi,
           refs.mapsNakadori,

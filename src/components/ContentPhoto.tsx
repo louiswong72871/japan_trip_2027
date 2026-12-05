@@ -28,11 +28,6 @@ export function ContentPhoto({ image }: { image: TimelinePhoto }) {
           />
         </picture>
       </div>
-      {image.caption ? (
-        <figcaption>
-          <p className="photo-caption">{image.caption}</p>
-        </figcaption>
-      ) : null}
     </figure>
   );
 }

@@ -14,6 +14,7 @@ import { ConfirmationsProvider } from "../hooks/useConfirmations";
 import { FoodPeriodsProvider } from "../hooks/useFoodPeriods";
 import { SelectedOptionsProvider } from "../hooks/useSelectedOptions";
 import { SelectedTimesProvider } from "../hooks/useSelectedTimes";
+import { MoneyRecordProvider } from "../hooks/useMoneyRecord";
 import { TodosProvider } from "../hooks/useTodos";
 
 function providers(children: ReactNode) {
@@ -22,7 +23,7 @@ function providers(children: ReactNode) {
       <SelectedOptionsProvider>
         <SelectedTimesProvider>
           <FoodPeriodsProvider>
-            <TodosProvider>{children}</TodosProvider>
+            <TodosProvider><MoneyRecordProvider>{children}</MoneyRecordProvider></TodosProvider>
           </FoodPeriodsProvider>
         </SelectedTimesProvider>
       </SelectedOptionsProvider>

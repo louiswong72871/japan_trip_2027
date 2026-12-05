@@ -1,5 +1,6 @@
 import type { DayId } from "./pages";
 import type { AlternativeSlotLabel } from "./selectedOptions";
+import { isMorningRouteTodo, morningRoutes, resolveMorningRoute } from "./morningRoutes";
 
 /** Same sentinel PeriodTripTabs uses when the main option is selected or a stale id is saved. */
 export const MAIN_TRIP_TAB = "__main__";
@@ -105,6 +106,13 @@ export function isTodoVisibleOnDay(
   dayId: DayId,
   selectedId: (day: DayId, slot: AlternativeSlotLabel) => string | null,
 ): boolean {
+  if (isMorningRouteTodo(item.id)) {
+    const def = morningRoutes.find((entry) => entry.todoId === item.id);
+    if (!def || def.dayId !== dayId) {
+      return false;
+    }
+    return resolveMorningRoute(dayId, def.slot, selectedId(dayId, def.slot))?.todoId === item.id;
+  }
   const rule = TODO_DAY_VISIBILITY[item.id];
   if (!rule) {
     return true;

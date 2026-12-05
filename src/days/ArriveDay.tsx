@@ -1,13 +1,14 @@
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy, RestaurantCardBody } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { DayMustPay } from "../components/DayMustPay";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { StationMap } from "../components/StationMap";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TimeNotice } from "../components/TimeNotice";
 import { TimelinePeriods } from "../components/Timeline";
+import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
 import { refs } from "../data/refs";
@@ -17,7 +18,6 @@ const day = days[0];
 export function ArriveDay() {
   return (
     <DayPanel day={day}>
-      <DayMustPay dayId="arrive" />
       <DaySchedule
         alternatives={
           <AlternativeSlots
@@ -40,7 +40,7 @@ export function ArriveDay() {
                         <TimeList
                           times={[
                             "JR仙台駅徒歩 1 分；由酒店走西口約 5–8 分（估算，含 5F）",
-                            "11:00–23:00，LO 22:30；1 月 1 日定休",
+                            "1 月 1 日定休",
                             "1/10 週日不可預約，可能須排隊",
                             "厚切鹽燒定食。售價出發前再對",
                           ]}
@@ -62,7 +62,7 @@ export function ArriveDay() {
                         <TimeList
                           times={[
                             "JR仙台駅西口徒歩 5 分",
-                            "11:00–22:00，LO 21:30；元旦定休，不定休日有",
+                            "元旦定休，不定休日有",
                             "電話預約 022-265-2080",
                             "可選しお、たれ、みそ；價格已含稅",
                           ]}
@@ -97,6 +97,7 @@ export function ArriveDay() {
                   {
                     title: "龍運 A41 往機場 T2",
                     description: "建議約 05:40–05:55（香港時間）在沙田市中心上車",
+                    mustPay: mustPayItem("arrive", "main", "龍運 A41 往機場 T2"),
                     detail: (
                       <>
                         <TimeList
@@ -162,7 +163,7 @@ export function ArriveDay() {
                   {
                     title: "アクセス線往仙台站",
                     description: "視出關時間；車程約 25 分",
-                    price: "大人 680 日圓（IC 672 日圓）",
+                    mustPay: mustPayItem("arrive", "main", "仙台空港アクセス線（IC）"),
                     detail: (
                       <>
                         <TimeList
@@ -192,10 +193,14 @@ export function ArriveDay() {
                     description: "到站後約 5–10 分（估算）",
                     detail: (
                       <>
+                        <TimeNotice
+                          items={[
+                            { time: "14:00 起", role: "入住" },
+                          ]}
+                        />
                         <TimeList
                           times={[
                             "出仙台站西口，徒歩約 3 分，前台在 5F",
-                            "14:00 起可入住",
                           ]}
                         />
                         <StationMap
@@ -219,10 +224,15 @@ export function ArriveDay() {
                     description: "3F 喫茶 10:00–18:00，2F エクスプレス 9:00–19:30",
                     detail: (
                       <>
+                        <TimeNotice
+                          items={[
+                            { time: "9:00–21:00", role: "營業", note: "仙台駅 3F ずんだ小径店物販" },
+                            { time: "10:00–18:00", role: "喫茶", note: "3F（LO）" },
+                          ]}
+                        />
                         <TimeList
                           times={[
-                            "仙台駅 3F ずんだ小径店，物販 9:00–21:00，喫茶 10:00–18:00（LO）",
-                            "或 2F ずんだシェイクエクスプレス店 9:00–19:30 外帶",
+                            "或 2F ずんだシェイクエクスプレス店外帶",
                             "由酒店入站上樓，約 5–10 分（估算，含 5F）",
                             "售價出發前再對",
                           ]}
@@ -244,11 +254,15 @@ export function ArriveDay() {
                     description: "須 18:30 前；再轉去味太助",
                     detail: (
                       <>
+                        <TimeNotice
+                          items={[
+                            { time: "10:00–18:30", role: "營業", note: "ひょうたん揚げ，賣完即止；1本 400 日圓，出發前再對" },
+                            { time: "10:00–16:00", role: "受付", note: "手焼き體驗：1枚 400 日圓（含稅），約 10 分；抵達日若過 16:00 則趕不上" },
+                          ]}
+                        />
                         <TimeList
                           times={[
                             "クリスロード商店街。由酒店步行約 5–8 分（估算；せんだい旅日和：あおば通駅徒歩約 5 分）",
-                            "ひょうたん揚げ：10:00–18:30，賣完即止；1本 400 日圓，出發前再對",
-                            "手焼き體驗：1枚 400 日圓（含稅），約 10 分，受付 10:00–16:00；抵達日若過 16:00 則趕不上",
                             "本店元日休；1/10 週日有開",
                             "駅 2F ひょうたん揚げ店已於 2021 年結束，不要去駅內店買現炸",
                           ]}
@@ -270,11 +284,16 @@ export function ArriveDay() {
                     description: "傍晚；11:30–21:00，LO 20:30",
                     detail: (
                       <>
+                        <TimeNotice
+                          items={[
+                            { time: "17:30–18:00", role: "建議出發", note: "若由酒店出發，須趕 LO 20:30" },
+                          ]}
+                        />
                         <TimeList
                           times={[
                             "仙台駅徒歩約 25 分；地鐵勾当台公園駅徒歩約 3 分",
                             "1/10 週日有開；星期二定休，不能改去 1/12",
-                            "吃完笹かま後續行至味太助；若由酒店出發約 17:30–18:00，須趕 LO 20:30",
+                            "吃完笹かま後續行至味太助",
                             "走西口至仙台駅，乘南北線至勾当台公園駅，再步行約 3 分；門到門約 15–20 分（估算）",
                             "定食為厚切牛舌、麥飯、テールスープ",
                             "售價出發前再對。出發前致電 022-225-4641 確認四人可否入座；週日可能須排隊",
@@ -297,10 +316,14 @@ export function ArriveDay() {
                     price: "萩の月通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
                     detail: (
                       <>
+                        <TimeNotice
+                          items={[
+                            { time: "8:00–21:00", role: "營業", note: "喜久水庵 仙台駅2F北側；店頭價出發前再對" },
+                            { time: "8:00–21:00", role: "營業", note: "菓匠三全 おみやげ処せんだい1號店 2F" },
+                          ]}
+                        />
                         <TimeList
                           times={[
-                            "喜久水庵 仙台駅2F北側 8:00–21:00；店頭價出發前再對",
-                            "菓匠三全 おみやげ処せんだい1號店 2F 8:00–21:00",
                             "酒店西口徒歩約 3 分入站",
                             "包裝笹かま可在駅 2F おみやげ処補（阿部 2號、8號店）",
                           ]}

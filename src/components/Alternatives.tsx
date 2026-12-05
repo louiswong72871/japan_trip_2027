@@ -18,8 +18,10 @@ import { useDay } from "../hooks/useDay";
 import type { TimelinePhoto } from "./ContentPhoto";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import type { AlternativeSlotLabel as SlotLabel } from "../data/selectedOptions";
-import { MustBuy, PeriodFoods, type MustBuyEntry } from "./MustBuy";
+import { MustBuy, PeriodFoods, foodsForPeriod, type FoodDedupeStop, type MustBuyEntry } from "./MustBuy";
+import { TabPanelMotion } from "./TabPanelMotion";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
+import { markStations, markStationsIn } from "./Station";
 
 export type AlternativeSlotLabel = SlotLabel;
 
@@ -124,11 +126,21 @@ export function usePeriodAddon() {
 export function visitModeForPeriod(
   groups: VisitModeGroup[],
   label: AlternativeSlotLabel,
-): { attractionId: string; defaultMode: VisitMode; period: VisitModePeriodContent } | null {
+): {
+  attractionId: string;
+  defaultMode: VisitMode;
+  period: VisitModePeriodContent;
+  isFirstPeriod: boolean;
+} | null {
   for (const group of groups) {
     const period = group.periods.find((item) => item.label === label);
     if (period) {
-      return { attractionId: group.attractionId, defaultMode: group.defaultMode, period };
+      return {
+        attractionId: group.attractionId,
+        defaultMode: group.defaultMode,
+        period,
+        isFirstPeriod: group.periods[0]?.label === label,
+      };
     }
   }
   return null;
@@ -145,6 +157,7 @@ export function periodHasContent(args: {
   itemCount: number;
   addon: PeriodAddonValue | null;
   label: AlternativeSlotLabel;
+  dayStops?: FoodDedupeStop[];
 }): boolean {
   if (args.itemCount > 0) {
     return true;
@@ -157,7 +170,7 @@ export function periodHasContent(args: {
     visitModeForPeriod(addon.visitModes, args.label) != null ||
     blocksForPeriod(addon.reminders, args.label).length > 0 ||
     blocksForPeriod(addon.supplements, args.label).length > 0 ||
-    addon.foods.some((item) => item.periods.includes(args.label)) ||
+    foodsForPeriod(addon.foods, args.label, args.dayStops ?? []).length > 0 ||
     addon.mainExtras[args.label] != null
   );
 }
@@ -384,6 +397,7 @@ export function VisitModePair({
   remarks,
   self,
   tour,
+  showTabs = true,
 }: {
   attractionId: string;
   defaultMode: VisitMode;
@@ -391,6 +405,7 @@ export function VisitModePair({
   remarks?: ReactNode;
   self: VisitModeBranch;
   tour: VisitModeBranch;
+  showTabs?: boolean;
 }) {
   const day = useDay();
   const options = useSelectedOptions();
@@ -442,6 +457,31 @@ export function VisitModePair({
     [resolved.mode, selectMode],
   );
 
+  const panel = (
+    <AlternativeSlotContext.Provider value={period}>
+      <TabPanelMotion
+        activeKey={resolved.mode}
+        className="visit-mode-panel"
+        role={showTabs ? "tabpanel" : undefined}
+        id={showTabs ? panelId : undefined}
+        aria-labelledby={showTabs ? `${tablistId}-${resolved.mode}` : undefined}
+        data-visit-mode={resolved.mode}
+        data-visit-id={selectedBranch.id}
+      >
+        {selectedBranch.children}
+      </TabPanelMotion>
+    </AlternativeSlotContext.Provider>
+  );
+
+  if (!showTabs) {
+    return (
+      <section className="visit-mode-pair" aria-label={resolved.mode === "self" ? "自行前往" : "報團前往"}>
+        {remarks ? <div className="mb-5 space-y-3">{remarks}</div> : null}
+        {panel}
+      </section>
+    );
+  }
+
   return (
     <section className="visit-mode-pair" aria-label="自行前往或報團前往">
       {remarks ? <div className="mb-5 space-y-3">{remarks}</div> : null}
@@ -478,18 +518,7 @@ export function VisitModePair({
           );
         })}
       </div>
-      <AlternativeSlotContext.Provider value={period}>
-        <div
-          className="visit-mode-panel"
-          role="tabpanel"
-          id={panelId}
-          aria-labelledby={`${tablistId}-${resolved.mode}`}
-          data-visit-mode={resolved.mode}
-          data-visit-id={selectedBranch.id}
-        >
-          {selectedBranch.children}
-        </div>
-      </AlternativeSlotContext.Provider>
+      {panel}
     </section>
   );
 }
@@ -635,9 +664,9 @@ export function PeriodTripTabs({
                     ✓
                   </span>
                 ) : null}
-                <span className="period-trip-tab-name">{tab.name}</span>
+                <span className="period-trip-tab-name">{markStations(tab.name)}</span>
               </span>
-              {tab.detail ? <span className="period-trip-tab-detail">{tab.detail}</span> : null}
+              {tab.detail ? <span className="period-trip-tab-detail">{markStations(tab.detail)}</span> : null}
             </button>
           );
         })}
@@ -663,7 +692,7 @@ export function PeriodReminders({
         <AlternativeChoiceContext.Provider value={false}>
           <div className="space-y-5">
             {blocks.map((block, index) => (
-              <div key={`${label}-reminder-${index}`}>{block.children}</div>
+              <div key={`${label}-reminder-${index}`}>{markStationsIn(block.children)}</div>
             ))}
           </div>
         </AlternativeChoiceContext.Provider>
@@ -706,7 +735,7 @@ export function PeriodSupplements({
         <AlternativeChoiceContext.Provider value={hasActivity}>
           <div className="space-y-5">
             {blocks.map((block, index) => (
-              <SlotOptions key={`${label}-supplement-${index}`}>{block.children}</SlotOptions>
+              <SlotOptions key={`${label}-supplement-${index}`}>{markStationsIn(block.children)}</SlotOptions>
             ))}
           </div>
         </AlternativeChoiceContext.Provider>
@@ -715,7 +744,15 @@ export function PeriodSupplements({
   );
 }
 
-export function PeriodAddonSections({ label }: { label: AlternativeSlotLabel }) {
+export function PeriodAddonSections({
+  label,
+  dayStops = [],
+  mainPanel = null,
+}: {
+  label: AlternativeSlotLabel;
+  dayStops?: FoodDedupeStop[];
+  mainPanel?: ReactNode;
+}) {
   const day = useDay();
   const options = useSelectedOptions();
   const addon = usePeriodAddon();
@@ -726,18 +763,21 @@ export function PeriodAddonSections({ label }: { label: AlternativeSlotLabel }) 
     savedId: options.selectedId(day.id, label),
   });
   const tripTakes = trip.selectedActivity != null;
+  const tripOrMain = tripTakes || (!visit && mainPanel != null);
+  const panelKey = tripTakes ? (trip.selectedId ?? "trip") : "__main__";
   return (
     <>
-      {tripTakes ? (
+      {tripOrMain ? (
         <AlternativeSlotContext.Provider value={label}>
           <AlternativeChoiceContext.Provider value={false}>
-            <div
-              className="period-trip-panel trip-options-stack"
-              role="tabpanel"
-              data-trip-tab={trip.selectedId ?? undefined}
+            <TabPanelMotion
+              activeKey={panelKey}
+              className={tripTakes ? "period-trip-panel trip-options-stack" : "period-trip-panel"}
+              role={trip.activities.length > 0 ? "tabpanel" : undefined}
+              data-trip-tab={tripTakes ? trip.selectedId ?? undefined : trip.activities.length > 0 ? MAIN_TRIP_TAB : undefined}
             >
-              {trip.selectedActivity}
-            </div>
+              {tripTakes ? trip.selectedActivity : mainPanel}
+            </TabPanelMotion>
           </AlternativeChoiceContext.Provider>
         </AlternativeSlotContext.Provider>
       ) : null}
@@ -749,10 +789,11 @@ export function PeriodAddonSections({ label }: { label: AlternativeSlotLabel }) 
           remarks={visit.period.remarks}
           self={visit.period.self}
           tour={visit.period.tour}
+          showTabs={visit.isFirstPeriod}
         />
       ) : null}
       <PeriodReminders label={label} />
-      <PeriodFoods period={label} items={addon?.foods ?? []} />
+      <PeriodFoods period={label} items={addon?.foods ?? []} dayStops={dayStops} />
       <PeriodSupplements label={label} excludeTripActivities={trip.activities.length > 0} />
     </>
   );
@@ -829,12 +870,12 @@ export function AlternativeActivity({
           <div className="min-w-0 flex-1">
             <div className="item-title-row">
               <h4 id={titleId} className="alt-activity-title min-w-0">
-                {title}
+                {markStations(title)}
               </h4>
               {link && isGoogleMapsUrl(link.href) ? (
                 <MapIconLink href={link.href} label={link.label} />
               ) : link ? (
-                <TextLink href={link.href}>{link.label}</TextLink>
+                <TextLink href={link.href}>{markStations(link.label)}</TextLink>
               ) : null}
             </div>
           </div>
@@ -855,7 +896,7 @@ export function AlternativeActivity({
             </label>
           ) : null}
         </div>
-        {children}
+        {markStationsIn(children)}
       </article>
     </AlternativeSelectContext.Provider>
   );

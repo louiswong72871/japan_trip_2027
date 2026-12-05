@@ -217,9 +217,13 @@ try {
   const foxMod = await vite.ssrLoadModule("/src/verify/foxVisitModes.tsx");
   const foodMod = await vite.ssrLoadModule("/src/verify/foodPeriodPlacement.tsx");
   const sourceMod = await vite.ssrLoadModule("/src/verify/sourceDialog.tsx");
+  const moneyMod = await vite.ssrLoadModule("/src/verify/moneyRecords.tsx");
+  const stationMod = await vite.ssrLoadModule("/src/verify/stationMarks.tsx");
   const foxFailures = foxMod.runFoxVisitModeChecks();
   const foodFailures = foodMod.runFoodPeriodPlacementChecks();
   const sourceFailures = sourceMod.runSourceDialogChecks();
+  const moneyFailures = moneyMod.runMoneyRecordChecks();
+  const stationFailures = stationMod.runStationMarkChecks();
   let failed = false;
   if (foxFailures.length > 0) {
     failed = true;
@@ -230,7 +234,7 @@ try {
   } else {
     console.log("fox visit mode render checks passed");
     console.log("- Fox uses a public-transport main timeline, with the 東北本線＋市民巴士 schedule and KKday 23981 in 補充, not 自行前往／報團前往 tabs");
-    console.log("- Ginzan still renders 自行前往／報團前往 tabs, with no extra visit-mode checkbox");
+    console.log("- Ginzan still renders 自行前往／報團前往 tabs in 下午, with no evening tab row and no extra visit-mode checkbox");
     console.log("- Ginzan defaults to the tour; saved dayId:visit:attractionId wins");
     console.log("- only the selected Ginzan itinerary is shown, consistently across that attraction's periods");
     console.log("- depart-time checkboxes stay inline; Ginzan food stays in 下午／晚上, not at the page top");
@@ -247,7 +251,7 @@ try {
     console.log("- food cards stay inside 早上／下午／晚上, not at the page top");
     console.log("- Ginzan restaurants are not at the page top and are no longer labelled 早上; afternoon snacks and evening Sendai dinner are used instead");
     console.log("- restaurant and food cards are full width, with a checkbox to select that slot");
-    console.log("- Ginzan 1/11 food cards render local PNG photos labelled as 參考圖, with no remote hotlinks");
+    console.log("- Ginzan 1/11 food cards render local PNG photos with no 參考圖 captions and no remote hotlinks");
   }
   if (sourceFailures.length > 0) {
     failed = true;
@@ -259,6 +263,33 @@ try {
     console.log("source dialog checks passed");
     console.log("- each day keeps a compact 參考來源 control that opens a dialog");
     console.log("- source titles and URLs stay inside the dialog, not in the main timeline body");
+  }
+  if (moneyFailures.length > 0) {
+    failed = true;
+    console.error("money record checks failed:");
+    for (const failure of moneyFailures) {
+      console.error(`- ${failure}`);
+    }
+  } else {
+    console.log("money record checks passed");
+    console.log("- sidebar 費用紀錄 is a control that opens the trip dialog, without a visible trip total");
+    console.log("- opening 當日必付 shows only that day's rows and sum; the sidebar 費用紀錄 dialog still lists the whole trip and its totals");
+    console.log("- money-record surfaces show yen only, without 約 HK$");
+    console.log("- the day page shows a full-width sum control; itemized rows and add/remove live in the day dialog");
+    console.log("- built-in must-pay rows cannot be removed, and user records persist separately from selected-options storage");
+    console.log("- hotel and flights 紀錄 items stay removed, including leftovers in sendai-2027-todos");
+    console.log("- day 紀錄 blocks no longer have an add-todo field; money-record add fields stay in the day dialog");
+  }
+  if (stationFailures.length > 0) {
+    failed = true;
+    console.error("station mark checks failed:");
+    for (const failure of stationFailures) {
+      console.error(`- ${failure}`);
+    }
+  } else {
+    console.log("station mark checks passed");
+    console.log("- bus and rail station names are marked with a bold station color");
+    console.log("- shop and hotel names that only contain 駅 or 駅前 stay unmarked");
   }
 
   const photoAssets = [

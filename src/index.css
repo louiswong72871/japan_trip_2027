@@ -36,6 +36,7 @@
   --brand: #095540;
   --blue: #1d4e89;
   --money: #1d4e89;
+  --station: #0a5f68;
   --warning-bg: #ffc800;
   --warning-fg: #1a1a1a;
   --warning-border: #1a1a1a;
@@ -128,6 +129,7 @@
   --color-brand: var(--brand);
   --color-blue: var(--blue);
   --color-money: var(--money);
+  --color-station: var(--station);
   --color-warning-bg: var(--warning-bg);
   --color-warning-fg: var(--warning-fg);
   --color-warning-border: var(--warning-border);
@@ -421,6 +423,56 @@ dialog.nb-modal:not([open]) {
   box-shadow: var(--shadow);
 }
 
+.day-hero {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.day-hero-frame,
+.day-hero .photo-frame {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.day-hero-title {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  max-width: min(92%, 28rem);
+  margin: 0;
+  padding: 0 1.15rem 1.15rem 1.25rem;
+  color: #fff;
+  text-align: right;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 2px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+@media (min-width: 40rem) {
+  .day-hero-title {
+    padding: 0 1.6rem 1.45rem 1.75rem;
+  }
+}
+
+.day-hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  text-align: right;
+}
+
+.day-hero .day-name {
+  display: block;
+  color: #fff;
+  font-family: var(--font-jp), var(--font-sans);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-wrap: pretty;
+}
+
 a.photo-credit,
 .photo-credit {
   display: none;
@@ -487,7 +539,10 @@ input[type="checkbox"]:checked::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .day-tab-slider {
+  .day-tab-slider,
+  .period-trip-panel,
+  .visit-mode-panel,
+  .tab-panel-motion-inner {
     transition: none;
   }
 
@@ -533,6 +588,28 @@ input[type="checkbox"]:checked::after {
   font-family: var(--font-jp), var(--font-sans);
 }
 
+.day-name-badge:hover,
+.day-name-badge:active,
+[data-day-heading] .day-name-badge:hover,
+[data-day-heading] .day-name-badge:active {
+  background: var(--yellow);
+  color: inherit;
+  filter: none;
+  box-shadow: none;
+  transform: none;
+  text-decoration: none;
+}
+
+[data-day-heading] .day-date:hover,
+.day-tab-name:hover {
+  background: transparent;
+  color: inherit;
+  filter: none;
+  box-shadow: none;
+  transform: none;
+  text-decoration: none;
+}
+
 .text-link {
   cursor: pointer;
   font-weight: 700;
@@ -544,6 +621,57 @@ input[type="checkbox"]:checked::after {
 
 .text-link:hover {
   color: #755c00;
+}
+
+/* Bus / metro / rail station names: bold + teal, distinct from body, money navy, link gold, and tab yellow. */
+.station-name {
+  font-weight: 700;
+  color: var(--station);
+}
+
+/* Keep a map / text link clickable (existing underline) while the place still reads as a station. */
+.text-link .station-name,
+.map-text-link .station-name,
+.map-place-name .station-name {
+  color: var(--station);
+  font-weight: 700;
+}
+
+/* Compact board / pass-through / alight row inside a timeline step. */
+.stop-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.2rem;
+  row-gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-support);
+  font-weight: var(--weight-support);
+  line-height: 1.55;
+}
+
+.stop-sequence + * {
+  margin-top: 0.65rem;
+}
+
+.stop-sequence-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  white-space: nowrap;
+}
+
+.stop-sequence-role,
+.stop-sequence-arrow {
+  font-size: var(--text-meta);
+  font-weight: var(--weight-meta);
+  color: var(--muted-fg);
+}
+
+.stop-sequence-arrow {
+  margin-inline-end: 0.08rem;
 }
 
 .confirm-card-title .text-link,
@@ -1039,6 +1167,27 @@ input[type="checkbox"]:checked::after {
   color: #1a1a1a;
 }
 
+.period-heading-route {
+  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: right;
+  font-family: var(--font-jp), var(--font-sans);
+  font-size: var(--text-support);
+  font-weight: var(--weight-support);
+  line-height: 1.35;
+  color: var(--fg);
+  word-break: keep-all;
+  line-break: strict;
+}
+
+.period-heading-route:hover,
+.period-heading-route:active {
+  color: var(--fg);
+  text-decoration: none;
+  filter: none;
+}
+
 .period-alt-toggle {
   flex-shrink: 0;
   display: inline-flex;
@@ -1188,9 +1337,35 @@ input[type="checkbox"]:checked::after {
   font-weight: 600;
 }
 
+.day-must-pay-cash {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted-fg) 14%, transparent);
+  color: var(--muted-fg);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-meta);
+  line-height: 1.35;
+  vertical-align: 0.05em;
+  white-space: nowrap;
+}
+
 .day-must-pay-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
   text-align: right;
   margin-left: auto;
+}
+
+.day-must-pay-amount-block {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.15rem 0.2rem;
 }
 
 .day-must-pay-total {
@@ -1216,6 +1391,20 @@ input[type="checkbox"]:checked::after {
 
 .ticket-reminder-btn {
   position: relative;
+  min-height: 0;
+  padding: 0;
+  justify-content: flex-start;
+  background: transparent;
+  box-shadow: none;
+}
+
+aside[data-day-nav] .ticket-reminder-btn.ui-btn,
+aside[data-day-nav] .ticket-reminder-btn.ui-btn:hover:not(:disabled),
+aside[data-day-nav] .ticket-reminder-btn.ui-btn:active:not(:disabled) {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .ticket-reminder-count {
@@ -1366,6 +1555,14 @@ input[type="checkbox"]:checked::after {
 .day-must-pay + .day-guide,
 .confirm-card + .day-guide {
   margin-top: 1.5rem;
+}
+
+/* Gap below a confirm card (including the 確認／否決 row) before the
+   timeline that follows. Slightly more than the 1.5rem card-to-card
+   gap so the actions are not flush against the first node. Only
+   space underneath; do not push a lone card away from the heading. */
+.confirm-card + .timeline-list {
+  margin-top: 1.75rem;
 }
 
 .confirm-card {
@@ -1686,6 +1883,103 @@ input[type="checkbox"]:checked::after {
   }
 }
 
+/* Timeline step photos: mobile-first, meaningfully larger than the compact
+   thumbs used in food / restaurant cards. Photo first on a phone; at
+   wider widths, photo on the left and TimeNotice cards to its right. */
+.timeline-step .timeline-photo-row,
+.timeline-step .step-photo-notices {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.timeline-step .timeline-photo-row .content-photo,
+.timeline-step .step-photo-notices .content-photo {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+}
+
+.timeline-step .timeline-photo-row .content-photo-frame,
+.timeline-step .step-photo-notices .content-photo-frame {
+  border-radius: 16px;
+}
+
+.step-photo-notices--after-fee {
+  margin-top: 0.7rem;
+}
+
+.step-photo-notices-cards {
+  min-width: 0;
+  width: 100%;
+}
+
+.step-photo-notices .time-notice-list--multi {
+  grid-template-columns: 1fr;
+}
+
+.step-photo-notices + .text-base,
+.step-photo-notices + p {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .timeline-step .timeline-photo-row,
+  .timeline-step .step-photo-notices {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.9rem 1.05rem;
+  }
+
+  .timeline-step .timeline-photo-row .content-photo {
+    flex: 0 0 16.5rem;
+    width: 16.5rem;
+    max-width: 46%;
+  }
+
+  .timeline-step .step-photo-notices .content-photo {
+    flex: 1 1 16.5rem;
+    width: auto;
+    max-width: 22rem;
+  }
+
+  .step-photo-notices-cards {
+    flex: 1 1 12rem;
+    width: auto;
+    max-width: 20rem;
+  }
+
+  .timeline-step .timeline-photo-row .content-photo-copy {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .timeline-step .timeline-photo-row .content-photo {
+    flex-basis: 21rem;
+    width: 21rem;
+    max-width: 44%;
+  }
+
+  .timeline-step .step-photo-notices .content-photo {
+    flex-basis: 24rem;
+    max-width: 28rem;
+  }
+
+  .step-photo-notices-cards {
+    max-width: 22rem;
+  }
+
+  .timeline-step .timeline-photo-row .content-photo-frame,
+  .timeline-step .step-photo-notices .content-photo-frame {
+    border-radius: var(--radius-xl);
+  }
+}
+
 .food-banner-periods {
   margin-top: 0.85rem;
   padding: 0;
@@ -1851,14 +2145,13 @@ input[type="checkbox"]:checked::after {
 
 .period-trip-tab {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 0%;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 0.3rem;
-  width: max-content;
-  min-width: 8.25rem;
-  max-width: 16.5rem;
+  width: auto;
+  min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0.75rem 1rem 0.8rem;
@@ -1896,10 +2189,11 @@ input[type="checkbox"]:checked::after {
 }
 
 .period-trip-tab-top {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
   min-width: 0;
+  width: 100%;
   max-width: 100%;
 }
 
@@ -2053,6 +2347,11 @@ input[type="checkbox"]:checked::after {
   padding-left: 0.15rem;
 }
 
+.day-guide-steps .day-guide-list {
+  margin-top: 0.3rem;
+  gap: 0.4rem;
+}
+
 .day-guide-step-title {
   margin: 0 0 0.25rem;
   font-family: var(--font-sans);
@@ -2125,6 +2424,96 @@ input[type="checkbox"]:checked::after {
   margin-block: -0.55rem;
   margin-inline: -0.2rem 0;
 }
+
+/* Compact clock / period notices inside a timeline step. Not a second
+   timeline and not a yellow warning Callout. */
+.time-notice-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.time-notice-lead {
+  margin: 0;
+  font-size: var(--text-support);
+  font-weight: var(--weight-support);
+  line-height: 1.5;
+  color: var(--fg);
+  text-wrap: pretty;
+}
+
+.time-notice-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .time-notice-list--multi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.time-notice {
+  min-width: 0;
+  margin: 0;
+  padding: 0.55rem 0.7rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: none;
+  color: var(--fg);
+}
+
+.time-notice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.55rem;
+  row-gap: 0.15rem;
+  min-width: 0;
+}
+
+.time-notice-time {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-title-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  line-break: strict;
+  color: var(--fg);
+}
+
+.time-notice-role {
+  margin: 0;
+  font-size: var(--text-meta);
+  font-weight: var(--weight-meta);
+  line-height: 1.4;
+  color: var(--muted-fg);
+}
+
+.time-notice-note {
+  margin: 0.28rem 0 0;
+  font-size: var(--text-support);
+  font-weight: var(--weight-support);
+  line-height: 1.45;
+  color: var(--muted-fg);
+  text-wrap: pretty;
+}
+
+.time-notice-block + .text-base,
+.time-notice-block + p,
+.text-base + .time-notice-block {
+  margin-top: 0.75rem;
+}
+
 
 .alt-activity-title,
 .food-banner-body .font-serif,
@@ -2224,13 +2613,16 @@ aside[data-day-nav] .ui-btn {
 }
 
 @media (min-width: 64rem) {
-  .day-menu-bar,
   .day-menu-backdrop {
     display: none !important;
   }
 
-  .day-nav,
-  .day-nav:not([data-open="true"]) {
+  .day-menu-bar {
+    min-height: 3.1rem;
+    padding-top: 0.55rem;
+  }
+
+  .day-nav[data-open="true"] {
     position: sticky;
     top: 0;
     left: auto;
@@ -2244,6 +2636,10 @@ aside[data-day-nav] .ui-btn {
     overflow: hidden;
     background: #fff;
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.06);
+  }
+
+  .day-nav:not([data-open="true"]) {
+    display: none;
   }
 
   .day-nav .day-menu-header {
@@ -2272,6 +2668,10 @@ aside[data-day-nav] .ui-btn {
   .day-nav .day-tab-city {
     margin: 0.95rem 0 0.5rem;
     padding: 0 0.85rem;
+  }
+
+  .day-nav .day-tab-city-row {
+    margin: 0.95rem 0 0.5rem;
   }
 
   .day-nav .day-menu-actions {
@@ -2322,9 +2722,25 @@ aside[data-day-nav] .ui-btn {
 }
 
 .day-menu-close:focus-visible,
-.day-menu-toggle:focus-visible {
+.day-menu-toggle:focus-visible,
+.todo-remove:focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 2px;
+}
+
+.todo-remove {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1a1a;
+  cursor: pointer;
 }
 
 .day-menu-days {
@@ -2344,10 +2760,6 @@ aside[data-day-nav] .ui-btn {
   gap: 0.7rem;
   padding: 0.5rem 0.8rem;
   border-radius: 12px;
-}
-
-.day-tab:hover:not([aria-selected="true"]) {
-  background: color-mix(in srgb, var(--yellow) 28%, transparent);
 }
 
 .day-tab-label {
@@ -2370,12 +2782,31 @@ aside[data-day-nav] .ui-btn {
   margin-top: 0.2rem;
 }
 
+.day-tab-city-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0.85rem 0 0.45rem;
+}
+
+.day-tab-city-row .day-tab-city {
+  margin: 0;
+}
+
 .day-tab-guide {
   display: inline-flex;
   margin: 0.35rem 0 0.55rem;
   padding: 0.25rem 0.8rem;
   font-size: var(--text-meta);
   line-height: 1.4;
+}
+
+.day-tab-city-row .day-tab-guide {
+  margin: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .day-menu-actions {
@@ -2398,8 +2829,7 @@ aside[data-day-nav] .ui-btn {
 .day-must-pay-title,
 .confirm-card-title,
 .must-buy-title,
-.nb-modal-header h2,
-[data-day-heading] .day-name-badge {
+.nb-modal-header h2 {
   font-size: var(--text-title);
   font-weight: var(--weight-title);
   line-height: 1.35;
@@ -2438,6 +2868,7 @@ aside[data-day-nav] .ui-btn {
 
 .callout > div,
 .time-list > li,
+.stop-sequence,
 .day-top-alerts-note,
 .day-must-pay-purpose,
 .day-must-pay-list li,
@@ -2453,6 +2884,7 @@ aside[data-day-nav] .ui-btn {
 .food-banner-periods label,
 .table-scroller td,
 .day-tab-name,
+.period-heading-route,
 .ticket-reminder-note,
 .nb-modal-body {
   font-size: var(--text-support);
@@ -2467,12 +2899,15 @@ aside[data-day-nav] .ui-btn {
 }
 
 .timeline-step-time-text,
+.stop-sequence-role,
+.stop-sequence-arrow,
 .period-trip-tab-detail,
 .period-trip-tab-index,
 .day-must-pay-lede,
 .day-must-pay-fx,
 .day-must-pay-note,
 .day-must-pay-tba,
+.day-must-pay-cash,
 .confirm-card-badge,
 .ticket-reminder-status,
 .ticket-day-jump,
@@ -2494,6 +2929,8 @@ aside[data-day-nav] .ui-btn {
 }
 
 .period-trip-tab-detail,
+.stop-sequence-role,
+.stop-sequence-arrow,
 .day-must-pay-lede,
 .day-must-pay-fx,
 .day-must-pay-note,
@@ -2521,9 +2958,14 @@ aside[data-day-nav] .ui-btn {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  overflow: hidden;
   background: var(--card);
   border-radius: 16px;
   padding: 0.7rem 0.7rem 0.95rem;
+}
+
+.tab-panel-motion-inner {
+  min-width: 0;
 }
 
 @media (min-width: 40rem) {
@@ -2540,15 +2982,24 @@ aside[data-day-nav] .ui-btn {
 
 [data-day-heading] .day-date {
   font-family: var(--font-display), var(--font-sans), sans-serif;
-  font-size: 1.7rem;
+  font-size: 1.85rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+[data-day-heading] .day-name {
+  font-size: 2.35rem;
 }
 
 @media (min-width: 40rem) {
   [data-day-heading] .day-date {
-    font-size: 2.35rem;
+    font-size: 2.5rem;
+  }
+
+  [data-day-heading] .day-name {
+    font-size: 3.35rem;
   }
 }
 
@@ -2567,4 +3018,172 @@ aside[data-day-nav] .ui-btn {
 
 .confirm-card-link {
   margin: 0.2rem 0 0;
+}
+
+.timeline-must-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+}
+
+.timeline-must-pay .day-must-pay-value .money,
+.timeline-must-pay .day-must-pay-value .money-amount {
+  font-size: var(--text-title-sm);
+}
+
+.day-must-pay-trigger,
+.day-menu-money-btn,
+.money-record-row,
+.money-record-day-head {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.day-must-pay-trigger,
+.day-menu-money-btn {
+  cursor: pointer;
+}
+
+.day-must-pay-trigger {
+  box-sizing: border-box;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.day-menu-money-btn {
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.day-must-pay-trigger-label,
+.day-menu-money-label,
+.money-record-day-name {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.day-must-pay-trigger:focus-visible,
+.day-menu-money-btn:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+aside[data-day-nav] .day-menu-money-btn,
+aside[data-day-nav] .day-menu-money-btn:hover:not(:disabled),
+aside[data-day-nav] .day-menu-money-btn:active:not(:disabled) {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  justify-content: flex-start;
+}
+
+.money-record-row {
+  cursor: default;
+  margin: 0 0 0.85rem;
+}
+
+.money-record-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.money-record-day {
+  border-top: 1px solid color-mix(in srgb, #000 16%, transparent);
+  padding: 0.55rem 0 0.15rem;
+}
+
+.money-record-day-head {
+  padding: 0.2rem 0;
+  cursor: default;
+}
+
+.money-record-day-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.money-record-day-plan {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-fg);
+}
+
+.money-record-day-body {
+  margin: 0.45rem 0 0.35rem;
+}
+
+.day-money {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.day-money-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.money-record-day-body .day-money-add {
+  margin-top: 0.75rem;
+}
+
+.day-money-purpose-input {
+  min-width: 8rem;
+}
+
+.day-money-yen-input {
+  width: 8.5rem;
+  flex: 0 0 8.5rem;
+}
+
+.day-must-pay-list .todo-remove {
+  align-self: center;
+}
+
+.money-record-empty {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted-fg);
+}
+
+.money-record-jump {
+  margin-top: 0.65rem;
+}
+
+.callout-list {
+  margin: 0;
+  padding: 0 0 0 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.callout-list > li {
+  padding-left: 0.1rem;
+  text-wrap: pretty;
 }

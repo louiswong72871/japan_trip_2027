@@ -4,8 +4,7 @@ export const foodPhotos = {
   zundaMochi: {
     src: "/food/zunda-mochi.jpg",
     srcSet: "/food/zunda-mochi.webp",
-    alt: "ずんだ餅參考圖，不是ずんだシェイク，也不是該店商品",
-    caption: "參考圖：ずんだ餅，不是ずんだシェイク，也不是該店商品。",
+    alt: "ずんだ餅",
     credit: "Σ64",
     license: "CC BY 4.0",
     href: "https://commons.wikimedia.org/wiki/File:Zunda-mochi.jpg",
@@ -13,8 +12,7 @@ export const foodPhotos = {
   sasaKamaboko: {
     src: "/food/sasa-kamaboko.jpg",
     srcSet: "/food/sasa-kamaboko.webp",
-    alt: "笹かまぼこ參考圖，不是阿部蒲鉾店的商品",
-    caption: "參考圖：笹かまぼこ，不是阿部蒲鉾店的商品。",
+    alt: "笹かまぼこ",
     credit: "Ocdp",
     license: "CC0",
     href: "https://commons.wikimedia.org/wiki/Category:Sasa-Kamaboko",
@@ -22,7 +20,7 @@ export const foodPhotos = {
   sendaiGyutan: {
     src: "/food/sendai-gyutan.jpg",
     srcSet: "/food/sendai-gyutan.webp",
-    alt: "仙台牛舌參考圖",
+    alt: "仙台牛舌",
     credit: "Sakurai Midori",
     license: "CC BY-SA 3.0",
     href: "https://commons.wikimedia.org/wiki/File:Sendai_gyutan.JPG",
@@ -30,7 +28,7 @@ export const foodPhotos = {
   seriNabe: {
     src: "/food/seri-nabe.jpg",
     srcSet: "/food/seri-nabe.webp",
-    alt: "仙台芹鍋參考圖",
+    alt: "仙台芹鍋",
     credit: "Hanabishi",
     license: "CC0",
     href: "https://commons.wikimedia.org/w/index.php?search=Sendai+seri+nabe+Hanabishi",
@@ -38,8 +36,7 @@ export const foodPhotos = {
   tamaKonnyaku: {
     src: "/food/tama-konnyaku.png",
     srcSet: "/food/tama-konnyaku.webp",
-    alt: "玉こんにゃく參考圖，不是丹野こんにゃく店頭的商品",
-    caption: "參考圖：玉こんにゃく，不是丹野こんにゃく店頭的商品。",
+    alt: "玉こんにゃく",
     credit: "J8takagi",
     license: "Public domain",
     href: "https://commons.wikimedia.org/wiki/File:Tamakonnyaku.jpg",
@@ -47,8 +44,7 @@ export const foodPhotos = {
   oroshiSoba: {
     src: "/food/oroshi-soba.png",
     srcSet: "/food/oroshi-soba.webp",
-    alt: "おろしそば參考圖，不是伊豆の華的餐，也不是揚げ茄子おろしそば／蕎麦ソフト",
-    caption: "參考圖：おろしそば，不是伊豆の華的餐，也不是揚げ茄子おろしそば／蕎麦ソフト。",
+    alt: "おろしそば",
     credit: "RuinDig/Yuki Uchida",
     license: "CC BY 4.0",
     href: "https://commons.wikimedia.org/wiki/File:%E3%81%8A%E3%82%8D%E3%81%97%E3%81%9D%E3%81%B0---2024-07-07.jpg",
@@ -56,8 +52,7 @@ export const foodPhotos = {
   kurumiMochi: {
     src: "/food/kurumi-mochi.png",
     srcSet: "/food/kurumi-mochi.webp",
-    alt: "くるみ餅參考圖，不是江戸屋的菓子",
-    caption: "參考圖：くるみ餅，不是江戸屋的菓子。",
+    alt: "くるみ餅",
     credit: "Tomomarusan",
     license: "CC BY 2.5",
     href: "https://commons.wikimedia.org/wiki/File:Kurumi_mochi.jpg",
@@ -65,8 +60,7 @@ export const foodPhotos = {
   yakiGaki: {
     src: "/food/yaki-gaki.png",
     srcSet: "/food/yaki-gaki.webp",
-    alt: "焼き牡蠣參考圖，不是かき松島こうは的餐",
-    caption: "參考圖：焼き牡蠣，不是かき松島こうは的餐。",
+    alt: "焼き牡蠣",
     credit: "そらみみ",
     license: "CC BY-SA 4.0",
     href: "https://commons.wikimedia.org/wiki/File:Grilled_oysters_20171001.jpg",
@@ -74,8 +68,7 @@ export const foodPhotos = {
   daifuku: {
     src: "/food/daifuku.png",
     srcSet: "/food/daifuku.webp",
-    alt: "大福參考圖，不是喜久福或萩の月，也不是該店商品",
-    caption: "參考圖：大福，不是喜久福或萩の月，也不是該店商品。",
+    alt: "大福",
     credit: "Ocdp",
     license: "CC0",
     href: "https://commons.wikimedia.org/wiki/File:Daifuku_001.jpg",
@@ -83,8 +76,7 @@ export const foodPhotos = {
   rikyuGyutan: {
     src: "/food/sendai-gyutan.png",
     srcSet: "/food/sendai-gyutan.webp",
-    alt: "仙台牛舌參考圖，不是利久的餐",
-    caption: "參考圖：仙台牛舌，不是利久的餐。",
+    alt: "仙台牛舌",
     credit: "Sakurai Midori",
     license: "CC BY-SA 3.0",
     href: "https://commons.wikimedia.org/wiki/File:Sendai_gyutan.JPG",

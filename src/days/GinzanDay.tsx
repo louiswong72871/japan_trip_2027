@@ -2,11 +2,13 @@ import { ConfirmableStatus } from "../components/ConfirmableStatus";
 import { AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { DayMustPay } from "../components/DayMustPay";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TimeNotice } from "../components/TimeNotice";
+import { StopSequence } from "../components/StopSequence";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
+import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
 import { refs } from "../data/refs";
@@ -15,6 +17,19 @@ import { useSelectedTimes } from "../hooks/useSelectedTimes";
 
 const TOUR_MEETING_LIST_ID = "ginzan:tour:meeting-point";
 const TOUR_MEETING_DEFAULT = "spal";
+
+const SANKO_STOPS_OUT = [
+  { role: "上車", name: "山形駅前" },
+  { role: "途經", name: "山形駅西口" },
+  { role: "落車", name: "大正ろまん館" },
+] as const;
+
+const SANKO_STOPS_BACK = [
+  { role: "上車", name: "大正ろまん館" },
+  { role: "途經", name: "山形駅西口" },
+  { role: "落車", name: "山形駅前" },
+] as const;
+
 
 function TourMeetingDetail() {
   const selectedTimes = useSelectedTimes();
@@ -27,13 +42,13 @@ function TourMeetingDetail() {
     <>
       出站後往東口，約 1–2 分到{" "}
       <TextLink href={refs.mapsYamagataTaxi.href}>予約計程車乘車處</TextLink>
-      {" "}集合。不是從仙台酒店走路可到。
+      {" "}集合。
     </>
   ) : (
     <>
       出站後往東口，走落 1 樓迴轉處南邊，約 1–2 分到{" "}
       <TextLink href={refs.mapsSpalYamagata.href}>S-PAL</TextLink>
-      {" "}前面集合。不是從仙台酒店走路可到。
+      {" "}前面集合。
     </>
   );
 
@@ -119,7 +134,6 @@ export function GinzanDay() {
                       id: "ginzan-afternoon-highway-bus",
                       children: (
                         <>
-                          <DayMustPay dayId="ginzan" planId="self" />
                           <ConfirmableStatus id="bus-1-11" />
                           <Timeline
                         items={[
@@ -143,7 +157,7 @@ export function GinzanDay() {
                             kind: "transport",
                             title: "高速巴士往山形駅前",
                             description: "土日祝表",
-                            price: "片道 1,100 日圓",
+                            mustPay: mustPayItem("ginzan", "self", "高速巴士來回（仙台↔山形）"),
                             detail: (
                               <TimeList
                                 selectable
@@ -167,14 +181,16 @@ export function GinzanDay() {
                             kind: "transport",
                             title: "山形駅前轉山交巴士往大正ろまん館",
                             description: "班次出發前再對",
+                            mustPay: mustPayItem("ginzan", "self", "山交巴士來回（山形駅前↔大正ろまん館）"),
                             detail: (
-                              <TimeList
-                                times={[
-                                  "不是由仙台酒店走路可到",
-                                  "停車序：山形駅前、山形駅西口、大正ろまん館",
-                                  "發車分鐘出發前再對山交時刻表",
-                                ]}
-                              />
+                              <>
+                                <StopSequence stops={SANKO_STOPS_OUT} />
+                                <TimeList
+                                  times={[
+                                    "發車分鐘出發前再對山交時刻表",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
                           },
@@ -182,19 +198,26 @@ export function GinzanDay() {
                             kind: "transport",
                             title: "大正ろまん館轉官方接駁入村",
                             description: "每 20 分一班",
-                            price: "14:00–18:00 往返 1,500 日圓（提前預訂 1,200）",
+                            mustPay: mustPayItem("ginzan", "self", "官方接駁入村（往返）"),
                             detail: (
-                              <TimeList
-                                times={[
-                                  "館發：每時 00、20、40",
-                                  "村發：每時 10、30、50",
-                                  "往路末班 18:00，復路末班 19:30，車程約 10 分",
-                                  "2026-12-19 起實施時間帶票價；建議前一日 17:00 前預約",
-                                  "無預約也可乘，但可能久候",
-                                  "積雪時或只到銀山莊前，再步行約 10 分",
-                                  "優先乘「往路開出 90 分後」的復路班",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "18:00", role: "末班", note: "往路末班；車程約 10 分" },
+                                    { time: "19:30", role: "末班", note: "復路末班；車程約 10 分" },
+                                    { time: "前一日 17:00 前", role: "預約", note: "2026-12-19 起實施時間帶票價" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "館發：每時 00、20、40",
+                                    "村發：每時 10、30、50",
+                                    "無預約也可乘，但可能久候",
+                                    "積雪時或只到銀山莊前，再步行約 10 分",
+                                    "優先乘「往路開出 90 分後」的復路班",
+                                  ]}
+                                />
+                              </>
                             ),
                           },
                         ]}
@@ -206,7 +229,6 @@ export function GinzanDay() {
                       id: "ginzan-tour-kkday-183402",
                       children: (
                         <>
-                          <DayMustPay dayId="ginzan" planId="tour" />
                           <ConfirmableStatus id="kkday-183402" />
                           <ConfirmableStatus id="bus-1-11" />
                           <Timeline
@@ -228,7 +250,7 @@ export function GinzanDay() {
                 {
                 title: "高速巴士往山形",
                 description: "13:10–14:17",
-                price: "片道 1,100 日圓",
+                mustPay: mustPayItem("ginzan", "tour", "高速巴士來回（仙台↔山形）"),
                 detail: (
                   <TimeList
                     times={[
@@ -250,6 +272,7 @@ export function GinzanDay() {
                 {
                 title: "大正浪漫館轉接駁",
                 description: "16:50",
+                mustPay: mustPayItem("ginzan", "tour", "銀山接駁巴士（團不含）"),
                 detail: "若當日須轉乘。接駁費團不含。",
                 link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
               },
@@ -258,11 +281,16 @@ export function GinzanDay() {
                 description: "約 16:50–18:20",
                 detail: (
                   <>
+                    <TimeNotice
+                      items={[
+                        { time: "11:00–18:00", role: "營業", note: "伊豆の華；LO 17:30。水曜定休，1/11 月曜現行有開，不定期休。團約 16:50 到，趕 LO 偏緊" },
+                        { time: "14:30–18:00", role: "營業", note: "伊豆の華茶刻甘味。酒刻要預約，本行程不另訂" },
+                        { time: "至 18:30", role: "營業", note: "江戸屋冬期；年中無休。入口附近可買胡桃餅菓子或山形漬物" },
+                      ]}
+                    />
                     <TimeList
                       times={[
                         "停留約 90 分，不適合作正餐",
-                        "可到伊豆の華點揚げ茄子おろしそば或蕎麦ソフト。11:00–18:00，LO 17:30；茶刻甘味 14:30–18:00。水曜定休，1/11 月曜現行有開，不定期休。酒刻要預約，本行程不另訂。團約 16:50 到，趕 LO 偏緊",
-                        "入口附近江戸屋可買胡桃餅菓子或山形漬物。冬期至 18:30，年中無休",
                       ]}
                     />
                   </>
@@ -303,32 +331,43 @@ export function GinzanDay() {
                           kind: "transport",
                           title: "大正ろまん館轉山交巴士回山形駅前",
                           description: "班次出發前再對",
-                          detail: "不虛構發車分鐘。到站後轉 1 番乘高速巴士。",
+                          detail: (
+                            <>
+                              <StopSequence stops={SANKO_STOPS_BACK} />
+                              <p className="m-0">不虛構發車分鐘。到站後轉 1 番乘高速巴士。</p>
+                            </>
+                          ),
                           link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
                         },
                         {
                           kind: "transport",
                           title: "高速巴士回仙台，走西口回酒店",
                           description: "土日祝表",
-                          price: "片道 1,100 日圓",
                           detail: (
-                            <TimeList
-                              selectable
-                              listId="ginzan:alt-night:highway-to-sendai"
-                              intro={
-                                <>
-                                  山形駅前 1 番開，到仙台駅前；對
-                                  <TextLink href={refs.busSy.href}>高速巴士時刻</TextLink>
-                                </>
-                              }
-                              times={[
-                                { id: "20:33", label: "20:33 開、21:41 到仙台駅前" },
-                                { id: "21:03", label: "21:03 開、22:11 到" },
-                                { id: "21:33", label: "21:33 開、22:41 到（末班）" },
-                                "走西口回酒店，徒歩約 3 分，另加 5F",
-                                "若要在仙台吃晚餐，到站後可先走西口至利久 西口本店（料理 LO 22:00）。20:33 到 21:41 較寬裕；21:33 末班約 22:41 到則已過 LO",
-                              ]}
-                            />
+                            <>
+                              <TimeNotice
+                                items={[
+                                  { time: "22:00", role: "LO", note: "利久 西口本店料理 LO。20:33 到 21:41 較寬裕；21:33 末班約 22:41 到則已過 LO" },
+                                ]}
+                              />
+                              <TimeList
+                                selectable
+                                listId="ginzan:alt-night:highway-to-sendai"
+                                intro={
+                                  <>
+                                    山形駅前 1 番開，到仙台駅前；對
+                                    <TextLink href={refs.busSy.href}>高速巴士時刻</TextLink>
+                                  </>
+                                }
+                                times={[
+                                  { id: "20:33", label: "20:33 開、21:41 到仙台駅前" },
+                                  { id: "21:03", label: "21:03 開、22:11 到" },
+                                  { id: "21:33", label: "21:33 開、22:41 到（末班）" },
+                                  "走西口回酒店，徒歩約 3 分，另加 5F",
+                                  "若要在仙台吃晚餐，到站後可先走西口至利久 西口本店",
+                                ]}
+                              />
+                            </>
                           ),
                           link: { href: refs.mapsWalk.href, label: "Google 地圖：西口步行至酒店" },
                         },
@@ -350,16 +389,23 @@ export function GinzanDay() {
                 {
                 title: "高速巴士回仙台（較穩）",
                 description: "20:33–21:41",
-                price: "片道 1,100 日圓",
                 detail: (
-                  <TimeList
-                    times={[
-                      "山形站前 1 番上車",
-                      "不要趕 20:13",
-                      "走西口回酒店，約 21:55 到",
-                      "若要在仙台吃晚餐，到站後先走西口至牛たん炭焼 利久 西口本店（西口徒歩約 4 分）。晚餐 17:00–22:30，料理 LO 22:00；無休。1/11 是祝日，晚餐時段與平日相同。時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "17:00–22:30", role: "營業", note: "牛たん炭焼 利久 西口本店晚餐；無休。1/11 是祝日，晚餐時段與平日相同" },
+                        { time: "22:00", role: "LO", note: "料理 LO。時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "山形站前 1 番上車",
+                        "不要趕 20:13",
+                        "走西口回酒店，徒歩約 3 分，另加 5F，約 21:55 到",
+                        "若要在仙台吃晚餐，到站後先走西口至牛たん炭焼 利久 西口本店（西口徒歩約 4 分）",
+                      ]}
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
               },

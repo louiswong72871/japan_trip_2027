@@ -3,6 +3,7 @@ import { dayPhotos } from "../data/dayPhotos";
 import { type DayPage } from "../data/pages";
 import { gsap, useGSAP } from "../motion/gsap";
 import { DayProvider } from "../hooks/useDay";
+import { DayMoneySection } from "./DayMustPay";
 import { DayTodos } from "./DayTodos";
 
 function chapterMeta(day: DayPage) {
@@ -100,8 +101,8 @@ export function DayPanel({
       id={`panel-${day.id}`}
       aria-labelledby={`tab-${day.id}`}
     >
-      <header className="page-column pt-5 sm:pt-8">
-        <figure className="photo-frame riso-photo relative">
+      <header className="day-hero">
+        <figure className="photo-frame day-hero-frame riso-photo relative">
           <picture>
             <source srcSet={photo.srcSet} type="image/webp" />
             <img
@@ -121,39 +122,26 @@ export function DayPanel({
             />
           </picture>
           <div
-            className="pointer-events-none absolute inset-0 bg-black/25"
+            className="pointer-events-none absolute inset-0 bg-black/20"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-3/4 bg-gradient-to-b from-black/80 via-black/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent"
             aria-hidden="true"
           />
-          <div className="absolute inset-x-0 top-0 z-10">
-            <h2
-              data-day-heading
-              className="px-5 pt-6 text-white sm:px-7 sm:pt-8"
-              style={{
-                textShadow: "0 1px 2px rgba(0,0,0,0.8), 0 2px 16px rgba(0,0,0,0.45)",
-              }}
-            >
-              <span className="sr-only">{day.heading}</span>
-              <span aria-hidden="true" className="block">
-                <span className="flex flex-wrap items-end gap-x-4 gap-y-2.5">
-                  <span className="day-date font-display tracking-wide text-white">
-                    {meta.latinDate}
-                  </span>
-                  <span className="day-name-badge mb-0.5 inline-flex min-h-9 items-center px-4 py-1.5 text-ink">
-                    {meta.name}
-                  </span>
-                </span>
-              </span>
-            </h2>
-          </div>
+          <h2 data-day-heading className="day-hero-title">
+            <span className="sr-only">{day.heading}</span>
+            <span aria-hidden="true" className="day-hero-meta">
+              <span className="day-date">{meta.latinDate}</span>
+              <span className="day-name">{meta.name}</span>
+            </span>
+          </h2>
         </figure>
       </header>
       <div className="page-column pt-7 sm:pt-10">
         <div className="day-stack">
           <DayTodos dayId={day.id} />
+          <DayMoneySection />
           {children}
         </div>
       </div>

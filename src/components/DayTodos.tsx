@@ -1,29 +1,17 @@
-import { useState, type KeyboardEvent } from "react";
 import type { DayId } from "../data/pages";
 import { isTodoVisibleOnDay } from "../data/todoVisibility";
+import { isUserCreatedTodo } from "../data/todos";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import { useTodos } from "../hooks/useTodos";
-import { Button } from "./Button";
+import { IconClose } from "./icons";
+import { markStations } from "./Station";
 
 export function DayTodos({ dayId }: { dayId: DayId }) {
-  const { todosForDay, addTodo, toggleTodo } = useTodos();
+  const { todosForDay, toggleTodo, removeTodo } = useTodos();
   const options = useSelectedOptions();
   const items = todosForDay(dayId).filter((item) =>
     isTodoVisibleOnDay(item, dayId, options.selectedId),
   );
-  const [draft, setDraft] = useState("");
-
-  const submit = () => {
-    addTodo(dayId, draft);
-    setDraft("");
-  };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      submit();
-    }
-  };
 
   return (
     <section aria-labelledby={`todos-${dayId}`}>
@@ -33,8 +21,8 @@ export function DayTodos({ dayId }: { dayId: DayId }) {
       {items.length > 0 ? (
         <ul className="nb-card mt-3">
           {items.map((item) => (
-            <li key={item.id} className="border-b border-border/40 px-5 py-3 last:border-b-0">
-              <label className="flex cursor-pointer items-start gap-3">
+            <li key={item.id} className="flex items-start gap-3 border-b border-border/40 px-5 py-3 last:border-b-0">
+              <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={item.done}
@@ -46,27 +34,23 @@ export function DayTodos({ dayId }: { dayId: DayId }) {
                     item.done ? "text-muted-fg line-through" : "text-fg"
                   }`}
                 >
-                  {item.text}
+                  {markStations(item.text)}
                 </span>
               </label>
+              {isUserCreatedTodo(item.id) ? (
+                <button
+                  type="button"
+                  className="todo-remove"
+                  aria-label={`刪除「${item.text}」`}
+                  onClick={() => removeTodo(item.id)}
+                >
+                  <IconClose width={16} height={16} />
+                </button>
+              ) : null}
             </li>
           ))}
         </ul>
       ) : null}
-      <div className="mt-4 flex gap-2">
-        <input
-          type="text"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder="新增這天的待辦"
-          aria-label="新增這天的待辦"
-          className="nb-input min-w-0 flex-1 text-base"
-        />
-        <Button variant="primary" onClick={submit}>
-          新增
-        </Button>
-      </div>
     </section>
   );
 }

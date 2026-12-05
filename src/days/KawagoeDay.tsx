@@ -3,12 +3,13 @@ import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../component
 import { DataTable } from "../components/DataTable";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { DayMustPay } from "../components/DayMustPay";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TimeNotice } from "../components/TimeNotice";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
+import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
 import { supportPhotos } from "../data/supportPhotos";
@@ -18,7 +19,6 @@ const day = days[7];
 export function KawagoeDay() {
   return (
     <DayPanel day={day}>
-      <DayMustPay dayId="tokyo17" />
       <DaySchedule
         alternatives={
           <AlternativeSlots
@@ -49,7 +49,7 @@ export function KawagoeDay() {
                             kind: "transport",
                             title: "仍由大山住宿出發至川越駅",
                             description: "約 09:00–09:15（估算）",
-                            price: "IC 大人 429 日圓，來回約 858 日圓",
+                            mustPay: mustPayItem("tokyo17", "main", "東武東上線來回（大山↔川越）（IC）"),
                             detail: (
                               <TimeList
                                 times={[
@@ -66,16 +66,22 @@ export function KawagoeDay() {
                             description: "上午至午後",
                             price: "時の鐘免費",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "由川越駅步行前往；步行分鐘出發前再對地圖",
-                                  "時の鐘每日 6:00、12:00、15:00、18:00 鳴鐘",
-                                  "一帶午餐，不必預先訂位",
-                                  "可再走菓子屋横丁；各店定休不同",
-                                  "可選川越まつり会館（10–3 月 9:30–17:30，入館至 17:00，一般 300 日圓；1/17 不是休館日）",
-                                  "或本丸御殿（9:00–17:00，入館至 16:30，一般 100 日圓；週日開館）",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "6:00、12:00、15:00、18:00", role: "鳴鐘", note: "時の鐘每日" },
+                                    { time: "9:30–17:30", role: "營業", note: "川越まつり会館 10–3 月；入館至 17:00，一般 300 日圓；1/17 不是休館日" },
+                                    { time: "9:00–17:00", role: "營業", note: "本丸御殿；入館至 16:30，一般 100 日圓；週日開館" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "由川越駅步行前往；步行分鐘出發前再對地圖",
+                                    "一帶午餐，不必預先訂位",
+                                    "可再走菓子屋横丁；各店定休不同",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsKawagoeToki.href, label: "Google 地圖：川越駅步行至時の鐘" },
                           },
@@ -108,14 +114,20 @@ export function KawagoeDay() {
                             description: "約 09:45–15:30",
                             price: "入園 大人（高校生以上）450 日圓",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "12–2 月 9:30–16:00；1/17（日）不是既定休園日",
-                                  "滯留南口一帶較穩。園路或結冰，穿防滑鞋，走主要園路，不要走未整備山路",
-                                  "15:40 或最遲 16:10 前回到南口巴士站",
-                                  "為何改走：同線再北、比川越靜；比江之島少跨半個東京。冬日 16:00 閉園，不必留到晚上",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "9:30–16:00", role: "開園", note: "12–2 月；1/17（日）不是既定休園日" },
+                                    { time: "15:40 或 16:10 前", role: "建議到達", note: "回到南口巴士站；最遲 16:10" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "滯留南口一帶較穩。園路或結冰，穿防滑鞋，走主要園路，不要走未整備山路",
+                                    "為何改走：同線再北、比川越靜；比江之島少跨半個東京。冬日 16:00 閉園，不必留到晚上",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsShinrinSouth.href, label: "Google 地圖：森林公園駅至南口" },
                           },
@@ -128,7 +140,7 @@ export function KawagoeDay() {
                               <TimeList
                                 times={[
                                   "12–3 月土日祝南口發：15:10、15:40、末班 16:10（公園 16:00 閉園）",
-                                  "現行一例：16:29 森林公園發、17:31 到大山，乘換 1 次",
+                                  "現行一例：16:29 森林公園發、17:31 到大山，乘換 1 次；到大山後南口步行約 3 分",
                                   "錯過南口末班：改西口或滑川中學校的国際十王交通回駅，或的士。不要在園內等到閉園才找車",
                                   "早上到站才發現休園或巴士停開：同線折返川越，改走主線",
                                 ]}
@@ -165,13 +177,19 @@ export function KawagoeDay() {
                             description: "上午至午後",
                             price: "園結び共通券一般 400 日圓；分買則旧古河 150、六義園 300 日圓",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "兩園 9:00–17:00，入園至 16:30；年末年始休，1/17 有開",
-                                  "兩園之間步行約 15–25 分（估算，經駒込一帶）",
-                                  "週日免費庭園導覽 11:00、14:00（約 1 小時；天候或中止）",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "9:00–17:00", role: "開園", note: "兩園；入園至 16:30。年末年始休，1/17 有開" },
+                                    { time: "11:00、14:00", role: "導覽", note: "週日免費庭園導覽，約 1 小時；天候或中止" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "兩園之間步行約 15–25 分（估算，經駒込一帶）",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsFurukawaRikugien.href, label: "Google 地圖：旧古河庭園步行至六義園" },
                           },
@@ -180,14 +198,21 @@ export function KawagoeDay() {
                             description: "午後至傍晚",
                             price: "谷中街道免費；根津神社參拜免費",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "根津神社 1 月唐門 6:00–17:00，授与所 9:30–16:30",
-                                  "商店各店定休不同",
-                                  "經日暮里或駒込、池袋回大山；池袋普通至大山約 5 分，IC 157 日圓。現行池袋普通可至 00:35 發、00:40 到大山",
-                                  "庭園擠或關：只走谷中、根津、飛鳥山（無料）。或早上折返，改走川越主線",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "6:00–17:00", role: "開至", note: "根津神社 1 月唐門" },
+                                    { time: "9:30–16:30", role: "營業", note: "授与所" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "商店各店定休不同",
+                                    "經日暮里或駒込、池袋回大山；池袋普通至大山約 5 分，IC 157 日圓。南口步行約 3 分。現行池袋普通可至 00:35 發、00:40 到大山（駅探 2026-12-04）。2027 時刻出發前再對",
+                                    "庭園擠或關：只走谷中、根津、飛鳥山（無料）。或早上折返，改走川越主線",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsRikugienNezu.href, label: "Google 地圖：六義園步行至根津神社" },
                           },
@@ -211,13 +236,19 @@ export function KawagoeDay() {
                             description: "日沒後至約 21:00；也可先到館區",
                             price: "免費",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "期間 2026-11-28 至 2027-02-28，日沒後至約 21:00，免費；荒天或中止",
-                                  "川越駅徒歩約 15 分，本川越駅徒歩約 3 分",
-                                  "可在附近吃晚飯後回大山",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "日沒後至約 21:00", role: "開至", note: "期間 2026-11-28 至 2027-02-28；免費。荒天或中止" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "川越駅徒歩約 15 分，本川越駅徒歩約 3 分",
+                                    "可在附近吃晚飯後回大山",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsKawagoeKurari.href, label: "Google 地圖：川越駅步行至小江戸蔵里" },
                           },
@@ -250,6 +281,21 @@ export function KawagoeDay() {
                               </>
                             ),
                           },
+                          {
+                            kind: "transport",
+                            title: "回大山",
+                            description: "參觀後；現行池袋普通末班 00:35",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "步行回豊洲駅，乘有樂町線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
+                                  "與去程同一路線逆向；南口步行約 3 分",
+                                  "現行池袋普通可至 00:35 發、00:40 到大山（駅探 2026-12-04）。2027 時刻出發前再對",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsOyamaTeamlab.href, label: "Google 地圖：大山駅至 teamLab Planets" },
+                          },
                         ]}
                       />
                     </AlternativeActivity>
@@ -270,16 +316,22 @@ export function KawagoeDay() {
                             description: "16:00–23:00",
                             price: "免費",
                             detail: (
-                              <TimeList
-                                times={[
-                                  "2026-11-12 至 2027-02-14，16:00–23:00",
-                                  "KITTEガーデン週日 11:00–22:00，免費；惡劣天氣可能關閉",
-                                  "若人已回大山，由大山駅出發：東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓",
-                                  "若由川越直接去東京駅，屬跨區折返；已回大山就不要再繞川越→東京駅",
-                                  "由川越駅至東京駅的車上時間出發前再對",
-                                  "看完後回大山；末班出發前再對",
-                                ]}
-                              />
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "11:00–22:00", role: "開至", note: "KITTEガーデン週日；免費。惡劣天氣可能關閉" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "2026-11-12 至 2027-02-14",
+                                    "若人已回大山，由大山駅出發：東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓",
+                                    "若由川越直接去東京駅，屬跨區折返；已回大山就不要再繞川越→東京駅",
+                                    "由川越駅至東京駅的車上時間出發前再對",
+                                    "看完後由東京駅丸ノ內線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）；車上約 29–30 分，IC 370 日圓。南口步行約 3 分。現行末班一例：東京駅 00:13 丸ノ內線池袋行，池袋轉 00:35 東武普通，00:40 到大山（駅探 2026-12-04）。2027 時刻出發前再對",
+                                  ]}
+                                />
+                              </>
                             ),
                             link: { href: refs.mapsOyamaMarunouchi.href, label: "Google 地圖：大山駅至東京駅" },
                           },
@@ -304,23 +356,44 @@ export function KawagoeDay() {
                             price: "WEB 大人 3,400 日圓",
                             detail: (
                               <>
-                                <TimeList
-                                  times={[
-                                    <>
-                                      須
-                                      <TextLink href={refs.skyTickets.href}>日時指定券</TextLink>
-                                      。1/17 票於 2027-01-03 00:00（日本時間）開賣
-                                    </>,
-                                    "10:00–14:59 為 2,700 日圓；窗口各貴 300 日圓",
-                                    "WEB 完售則窗口也不能買該時段。強風或關屋頂",
-                                    "購買時再對官網",
-                                    "若已回大山，由大山駅出發；門到門時間出發前再對",
-                                    "若由川越再赴渋谷，屬跨區折返，出發前再對路線與末班",
-                                  ]}
-                                />
+                                <>
+                                  <TimeNotice
+                                    items={[
+                                      { time: "2027-01-03 00:00（日本時間）", role: "開賣", note: "1/17 票" },
+                                    ]}
+                                  />
+                                  <TimeList
+                                    times={[
+                                      <>
+                                        須
+                                        <TextLink href={refs.skyTickets.href}>日時指定券</TextLink>
+                                      </>,
+                                      "10:00–14:59 為 2,700 日圓；窗口各貴 300 日圓",
+                                      "WEB 完售則窗口也不能買該時段。強風或關屋頂",
+                                      "購買時再對官網",
+                                      "若已回大山，由大山駅出發；門到門時間出發前再對",
+                                      "若由川越再赴渋谷，屬跨區折返，出發前再對路線與末班",
+                                    ]}
+                                  />
+                                </>
                               </>
                             ),
                             link: { href: refs.mapsOyamaSky.href, label: "Google 地圖：大山駅至 SHIBUYA SKY" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "回大山",
+                            description: "SKY 後；現行池袋普通末班 00:35",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "渋谷駅乘東京メトロ副都心線或JR山手線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
+                                  "南口步行約 3 分",
+                                  "現行末班一例：渋谷 00:08 副都心線池袋行，池袋 00:24 到、00:35 東武普通，00:40 到大山（Yahoo!乗換案内，2027-01-16 終電指定，查閲 2026-12-05）。2027 時刻出發前再對",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsShibuyaOyama.href, label: "Google 地圖：渋谷駅至大山駅" },
                           },
                         ]}
                       />
@@ -340,7 +413,7 @@ export function KawagoeDay() {
                 {
                 title: "由大山住宿出發",
                 description: "約 09:00–09:15（估算）",
-                price: "IC 大人 429 日圓，來回約 858 日圓",
+                mustPay: mustPayItem("tokyo17", "main", "東武東上線來回（大山↔川越）（IC）"),
                 detail: (
                   <TimeList
                     intro="南口步行約 3 分入大山駅。急行、快速、川越特急、準急都不停大山，先乘普通"
@@ -357,15 +430,22 @@ export function KawagoeDay() {
                 title: "喜多院（先去）",
                 image: supportPhotos.kitain,
                 description: "上午",
-                price: "大人 400 日圓",
+                mustPay: mustPayItem("tokyo17", "main", "喜多院（大人）"),
                 detail: (
-                  <TimeList
-                    times={[
-                      "冬日日祝 9:00–16:20，受付至 15:50",
-                      "看客殿（家光誕生の間）、書院與五百羅漢",
-                      "川越駅徒歩約 20 分，或乘小江戸巡回バス（現行大人 220 日圓；3 次以上可考慮 1 日券 600 日圓，時刻為 2025-04-01 表，出發前再對）",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "9:00–16:20", role: "營業", note: "冬日日祝" },
+                        { time: "15:50", role: "受付", note: "受付至 15:50" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "看客殿（家光誕生の間）、書院與五百羅漢",
+                        "川越駅徒歩約 20 分，或乘小江戸巡回バス（現行大人 220 日圓；3 次以上可考慮 1 日券 600 日圓，時刻為 2025-04-01 表，出發前再對）",
+                      ]}
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsKawagoeKitain.href, label: "Google 地圖：川越駅步行至喜多院" },
               },
@@ -373,15 +453,21 @@ export function KawagoeDay() {
                 title: "仙波東照宮",
                 description: "喜多院之後、往北走一番街之前；短停 15–30 分",
                 detail: (
-                  <TimeList
-                    times={[
-                      "喜多院南側，歩約 3–5 分",
-                      "10:00–16:00 門內公開",
-                      "停 15–30 分，再往北到一番街",
-                      "特別公開或要收費，出發前再對",
-                      "御朱印在境內カフェ ANDON，300 日圓",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "10:00–16:00", role: "公開", note: "門內公開" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "喜多院南側，歩約 3–5 分",
+                        "停 15–30 分，再往北到一番街",
+                        "特別公開或要收費，出發前再對",
+                        "御朱印在境內カフェ ANDON，300 日圓",
+                      ]}
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsKitainSenba.href, label: "喜多院至仙波東照宮" },
               },
@@ -396,15 +482,19 @@ export function KawagoeDay() {
                 description: "正午前後至午後",
                 detail: (
                   <>
+                    <TimeNotice
+                      items={[
+                        { time: "6:00、12:00、15:00、18:00", role: "鳴鐘", note: "時の鐘每日；免費" },
+                        { time: "10:00–18:00", role: "營業", note: "菓匠右門 時の鐘店買いも恋；年末年始以外無休" },
+                        { time: "9:30–17:30", role: "營業", note: "川越まつり会館 10–3 月；入館至 17:00，一般 300 日圓；1/17 不是休館日" },
+                        { time: "9:00–17:00", role: "營業", note: "本丸御殿；入館至 16:30，一般 100 日圓；週日開館" },
+                      ]}
+                    />
                     <TimeList
                       times={[
                         "由仙波東照宮向北走到一番街",
-                        "時の鐘免費，每日 6:00、12:00、15:00、18:00 鳴鐘",
-                        "時の鐘旁菓匠右門 時の鐘店買いも恋，10:00–18:00，年末年始以外無休",
                         "一帶午餐，不必預先訂位",
                         "再走菓子屋横丁；各店定休不同",
-                        "可選川越まつり会館（10–3 月 9:30–17:30，入館至 17:00，一般 300 日圓；1/17 不是休館日）",
-                        "或本丸御殿（9:00–17:00，入館至 16:30，一般 100 日圓；週日開館）",
                       ]}
                     />
                     <ShareLinks links={[{ href: refs.imokoiReview.href, label: refs.imokoiReview.title }]} />
@@ -440,20 +530,25 @@ export function KawagoeDay() {
                 description: "日沒後至約 21:00",
                 price: "免費",
                 detail: (
-                  <TimeList
-                    times={[
-                      "期間 2026-11-28 至 2027-02-28，日沒後至約 21:00，免費；荒天或中止",
-                      "川越駅徒歩約 15 分，本川越駅徒歩約 3 分",
-                      "可在附近吃晚飯後回大山",
-                    ]}
-                  />
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "日沒後至約 21:00", role: "開至", note: "期間 2026-11-28 至 2027-02-28；免費。荒天或中止" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "川越駅徒歩約 15 分，本川越駅徒歩約 3 分",
+                        "可在附近吃晚飯後回大山",
+                      ]}
+                    />
+                  </>
                 ),
                 link: { href: refs.mapsKawagoeKurari.href, label: "Google 地圖：川越駅步行至小江戸蔵里" },
               },
                 {
                 title: "東武東上線回大山",
                 description: "點燈結束後",
-                price: "IC 429 日圓",
                 detail: (
                   <TimeList
                     selectable
@@ -464,7 +559,7 @@ export function KawagoeDay() {
                       { id: "20:30", label: "20:30 急行轉成増，21:08 到（38 分）" },
                       { id: "23:44", label: "末班 23:44 普通直達，0:24 到大山" },
                     ]}
-                    note="IC 429 日圓"
+                    note="來回車資已計入出發。到大山後南口步行約 3 分。"
                   />
                 ),
                 link: { href: refs.mapsOyamaKawagoe.href, label: "Google 地圖：大山駅至川越駅" },
@@ -565,6 +660,9 @@ export function KawagoeDay() {
           refs.mapsOyamaTeamlab,
           refs.mapsOyamaMarunouchi,
           refs.mapsOyamaSky,
+          refs.mapsShibuyaOyama,
+          refs.yahooShibuyaOyamaLast,
+          refs.ekitanTokyoOyamaLast,
           refs.mapsKawagoeTokyo,
           refs.mapsNakadori,
           refs.mapsKitteGarden,

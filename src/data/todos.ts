@@ -9,9 +9,15 @@ export type TodoItem = {
 
 export const TODO_STORAGE_KEY = "sendai-2027-todos";
 
+export const REMOVED_TODO_IDS = ["hotel", "flights"] as const;
+
+const REMOVED_TODO_ID_SET = new Set<string>(REMOVED_TODO_IDS);
+
+export function isRemovedTodo(id: string): boolean {
+  return REMOVED_TODO_ID_SET.has(id);
+}
+
 export const TODO_DAYS_BY_ID: Record<string, DayId[]> = {
-  hotel: ["arrive"],
-  flights: ["arrive", "depart"],
   kkday: ["ginzan"],
   bus11: ["ginzan"],
   fox: ["fox"],
@@ -29,20 +35,39 @@ export const TODO_DAYS_BY_ID: Record<string, DayId[]> = {
   sumo: ["tokyo17"],
   ghibli: ["tokyo17"],
   return: ["depart"],
+  "route-arrive": ["arrive"],
+  "route-ginzan": ["ginzan"],
+  "route-fox": ["fox"],
+  "route-juhyo": ["juhyo"],
+  "route-donto": ["donto"],
+  "route-tokyo": ["tokyo"],
+  "route-harry": ["harry"],
+  "route-tokyo17": ["tokyo17"],
+  "route-tokyo17-shinrin": ["tokyo17"],
+  "route-tokyo17-yanaka": ["tokyo17"],
+  "route-depart": ["depart"],
+  "route-depart-outlet": ["depart"],
 };
 
+export function isUserCreatedTodo(id: string): boolean {
+  return !(id in TODO_DAYS_BY_ID) && !isRemovedTodo(id);
+}
+
 export const initialTodos: TodoItem[] = [
-  { id: "hotel", text: "仙台酒店 1/10-15 已核實", done: true, days: TODO_DAYS_BY_ID.hotel },
-  { id: "flights", text: "去程與回程航班已核實", done: true, days: TODO_DAYS_BY_ID.flights },
+  { id: "route-arrive", text: "龍運 A41 往機場 T2", done: false, days: TODO_DAYS_BY_ID["route-arrive"] },
   { id: "kkday", text: "下訂 1/11 KKday 183402", done: false, days: TODO_DAYS_BY_ID.kkday },
   { id: "bus11", text: "出發前再對 1/11 高速巴士時刻", done: false, days: TODO_DAYS_BY_ID.bus11 },
+  { id: "route-ginzan", text: "高速巴士往山形", done: false, days: TODO_DAYS_BY_ID["route-ginzan"] },
   { id: "fox", text: "1/12 狐狸村主線已按現行表寫入，出發前再對 2027年1月時刻", done: false, days: TODO_DAYS_BY_ID.fox },
+  { id: "route-fox", text: "新幹線往白石蔵王駅", done: false, days: TODO_DAYS_BY_ID["route-fox"] },
   { id: "juhyo", text: "樹冰定於 1/13 日間自行，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.juhyo },
+  { id: "route-juhyo", text: "Z90 往蔵王温泉", done: false, days: TODO_DAYS_BY_ID["route-juhyo"] },
   { id: "gyutan", text: "1/10 晚 味太助本店：出發前致電 022-225-4641 確認四人入座", done: false, days: TODO_DAYS_BY_ID.gyutan },
   { id: "seri", text: "1/12 晚 せり草庵：預約四人芹鍋（022-217-1660）", done: false, days: TODO_DAYS_BY_ID.seri },
   { id: "zenjiro13", text: "1/13 晚 たんや善治郎駅前本店：平日 15:00–19:00 致電預約（022-723-1877）", done: false, days: TODO_DAYS_BY_ID.zenjiro13 },
   { id: "oyster", text: "1/14 上午松島吃蠔：出發前致電確認こうは當日有開", done: false, days: TODO_DAYS_BY_ID.oyster },
   { id: "donto", text: "1/14 松焚祭時刻與臨時交通再對", done: false, days: TODO_DAYS_BY_ID.donto },
+  { id: "route-donto", text: "仙石線至松島海岸", done: false, days: TODO_DAYS_BY_ID["route-donto"] },
   {
     id: "tokyo",
     text: "東京住宿已記入（大山駅南口 Airbnb）；電郵尚未找到訂房確認，出發前再對入住時段",
@@ -55,7 +80,9 @@ export const initialTodos: TodoItem[] = [
     done: false,
     days: TODO_DAYS_BY_ID.shinkansen,
   },
+  { id: "route-tokyo", text: "仙台駅至東京駅", done: false, days: TODO_DAYS_BY_ID["route-tokyo"] },
   { id: "harry", text: "下訂 1/16 或 1/17 上午官方 Standard 哈利波特票", done: false, days: TODO_DAYS_BY_ID.harry },
+  { id: "route-harry", text: "大山至豊島園", done: false, days: TODO_DAYS_BY_ID["route-harry"] },
   {
     id: "teamlab",
     text: "預購 1/15 下午 teamLab Planets 官網日時票（改期則改 1/17）",
@@ -86,6 +113,11 @@ export const initialTodos: TodoItem[] = [
     done: false,
     days: TODO_DAYS_BY_ID["return"],
   },
+  { id: "route-tokyo17", text: "大山至川越", done: false, days: TODO_DAYS_BY_ID["route-tokyo17"] },
+  { id: "route-tokyo17-shinrin", text: "由大山住宿出發至森林公園駅", done: false, days: TODO_DAYS_BY_ID["route-tokyo17-shinrin"] },
+  { id: "route-tokyo17-yanaka", text: "由大山住宿出發至旧古河庭園", done: false, days: TODO_DAYS_BY_ID["route-tokyo17-yanaka"] },
+  { id: "route-depart", text: "大山至浅草", done: false, days: TODO_DAYS_BY_ID["route-depart"] },
+  { id: "route-depart-outlet", text: "由大山住宿出發，前往バスターミナル東京八重洲", done: false, days: TODO_DAYS_BY_ID["route-depart-outlet"] },
 ];
 
 function isDayIdList(value: unknown): value is DayId[] {
@@ -143,7 +175,8 @@ export function readTodos(): TodoItem[] {
         if (
           typeof item.id === "string" &&
           typeof item.text === "string" &&
-          typeof item.done === "boolean"
+          typeof item.done === "boolean" &&
+          !isRemovedTodo(item.id)
         ) {
           items.push(
             withDays({

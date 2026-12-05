@@ -48,7 +48,17 @@ export const supportPhotos = {
     },
   ),
   tokiNoKane: fromExisting(dayPhotos.tokyo17, "川越時の鐘與蔵造りの町並み"),
-  toshimaen: fromExisting(dayPhotos.harry, "豊島園駅"),
+  toshimaen: fromExisting(
+    {
+      src: "/days/toshimaen-station.jpg",
+      srcSet: "/days/toshimaen-station.webp",
+      alt: "都電・都營地下鐵豊島園駅（往哈利波特影城）",
+      credit: "Kaze315",
+      license: "CC BY-SA 4.0",
+      href: "https://commons.wikimedia.org/wiki/File:Toei_Toshimaen-STA_Gate_outside.jpg",
+    },
+    "豊島園駅",
+  ),
   tokyoStation: {
     src: "/days/tokyo-station-marunouchi-south.jpg",
     srcSet: "/days/tokyo-station-marunouchi-south.webp",

@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { useSelectedTimes } from "../hooks/useSelectedTimes";
 import { moneyLabel } from "./Money";
+import { markStationsIn } from "./Station";
+
+function labeled(node: ReactNode): ReactNode {
+  return markStationsIn(moneyLabel(node));
+}
 
 export type TimeListItem = {
   id: string;
@@ -43,7 +48,7 @@ export function TimeList({
 
   const list = (
     <div className="text-base">
-      {intro ? <div className="text-pretty text-fg">{moneyLabel(intro)}</div> : null}
+      {intro ? <div className="text-pretty text-fg">{labeled(intro)}</div> : null}
       <ul className={`time-list m-0 list-none p-0 ${intro ? "mt-2" : ""}`}>
         {times.map((item, index) => {
           const entry = isTimeListItem(item)
@@ -67,7 +72,7 @@ export function TimeList({
                     />
                   </span>
                   <span className="min-w-0 pt-1.5 font-medium tabular-nums tracking-tight">
-                    {moneyLabel(entry.label)}
+                    {labeled(entry.label)}
                   </span>
                 </label>
               </li>
@@ -80,13 +85,13 @@ export function TimeList({
               className="time-list-item relative ps-4 text-pretty text-fg"
             >
               <span className="font-medium tabular-nums tracking-tight">
-                {moneyLabel(entry.label)}
+                {labeled(entry.label)}
               </span>
             </li>
           );
         })}
       </ul>
-      {note ? <p className="mt-1.5 text-pretty text-muted-fg">{moneyLabel(note)}</p> : null}
+      {note ? <p className="mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p> : null}
     </div>
   );
 

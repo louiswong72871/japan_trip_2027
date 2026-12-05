@@ -318,6 +318,12 @@ export const refs = {
     date: "2026-11-14",
     href: "https://www.oosaki-hachiman.or.jp/traffic/",
   },
+  sendaiBusRyuoji: {
+    title: "龍宝寺入口 市巴士時刻表（2026-04-01 改正）",
+    site: "仙台市交通局",
+    date: "2026-12-04",
+    href: "https://www.navi.kotsu.city.sendai.jp/dia/bustime/bus/result.cgi?FreeSelectCode=111&FreeSelectSeq=*",
+  },
   accessLine: {
     title: "みやぎ蔵王山麓アクセス線（2026-11-01～2027-03-28 土日祝）",
     site: "タケヤ交通",
@@ -1902,6 +1908,30 @@ export const refs = {
     site: "Google 地圖",
     date: "2026-11-30",
     href: "https://www.google.com/maps/dir/?api=1&origin=%E6%9D%B1%E6%AD%A6%E6%9D%B1%E4%B8%8A%E7%B7%9A%E5%A4%A7%E5%B1%B1%E9%A7%85&destination=%E6%AD%A6%E8%94%B5%E5%B5%90%E5%B1%B1%E9%A7%85&travelmode=transit",
+  },
+  jrMatsushimaKaiganUpWd: {
+    title: "松島海岸駅 仙石線 仙台・あおば通方面 平日時刻表（2612）",
+    site: "JR東日本",
+    date: "2026-12-05",
+    href: "https://timetables.jreast.co.jp/2612/timetable/tt1440/1440020.html",
+  },
+  ekitanTokyoOyamaLast: {
+    title: "駅探：東京駅至大山駅 終電（2026-12-04）",
+    site: "駅探",
+    date: "2026-12-05",
+    href: "https://ekitan.com/transit/last/sf-2590/st-1734",
+  },
+  yahooShibuyaOyamaLast: {
+    title: "Yahoo!乗換案内：渋谷駅至大山終電（2027-01-16）",
+    site: "Yahoo!乗換案内",
+    date: "2026-12-05",
+    href: "https://transit.yahoo.co.jp/search/result?from=%E6%B8%8B%E8%B0%B7%E9%A7%85&to=%E5%A4%A7%E5%B1%B1%EF%BC%88%E6%9D%B1%E4%BA%AC%EF%BC%89&y=2027&m=01&d=16&hh=25&m1=0&m2=0&type=4&ticket=ic",
+  },
+  mapsShibuyaOyama: {
+    title: "Google 地圖：渋谷駅至大山駅",
+    site: "Google 地圖",
+    date: "2026-12-05",
+    href: "https://www.google.com/maps/dir/?api=1&origin=%E6%B8%8B%E8%B0%B7%E9%A7%85&destination=%E6%9D%B1%E6%AD%A6%E6%9D%B1%E4%B8%8A%E7%B7%9A%E5%A4%A7%E5%B1%B1%E9%A7%85&travelmode=transit",
   },
 } as const satisfies Record<string, RefLink>;
 
