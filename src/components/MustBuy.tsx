@@ -6,28 +6,47 @@ import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
 import { MoneyText } from "./Money";
 import { ShareLinks, type ShareLink } from "./ShareLinks";
 import { markStations, markStationsIn } from "./Station";
-import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
-
-function mapsButtonLabel(label: string) {
-  return /^Google\s*地圖/.test(label.trim()) ? label : `Google 地圖：${label}`;
-}
+import { isGoogleMapsUrl, TextLink } from "./TextLink";
 
 export type FoodItemKind = "restaurant" | "goods";
+
+export type OrderCueLabel = "要點" | "要買";
 
 export type MustBuyEntry = {
   id: string;
   kind: FoodItemKind;
   item: string;
   shop: { href: string; label: string };
+  /** Public street / station address shown under the item; linked to Google Maps place. */
+  address?: string;
   hours: string;
   price?: string;
   when?: string;
   walk?: string;
   share?: ShareLink[];
   image?: TimelinePhoto;
+  /** Cue for the named item to ask for; restaurant defaults to 要點. Omit for non-food goods. */
+  order?: OrderCueLabel;
   /** Periods where this item can reasonably be eaten or bought. Declared explicitly. */
   periods: FoodPeriodLabel[];
 };
+
+function FoodAddressLink({
+  address,
+  href,
+}: {
+  address: string;
+  href: string;
+}) {
+  if (isGoogleMapsUrl(href)) {
+    return (
+      <p className="food-address mt-1 text-pretty">
+        <TextLink href={href}>{address}</TextLink>
+      </p>
+    );
+  }
+  return <p className="food-address mt-1 text-pretty">{address}</p>;
+}
 
 export function RestaurantCardBody({
   name,
@@ -35,19 +54,27 @@ export function RestaurantCardBody({
   price,
   image,
   link,
+  address,
+  mapsHref,
   share,
+  order,
   children,
 }: {
   name: string;
   hours?: string;
   price?: string;
   image?: TimelinePhoto;
+  /** Non-map shop / official link, or legacy maps link when no address yet. */
   link?: { href: string; label: string };
+  address?: string;
+  /** Google Maps place pin for the address text. */
+  mapsHref?: string;
   share?: ShareLink[];
+  order?: ReactNode;
   children?: ReactNode;
 }) {
-  const mapLink = link && isGoogleMapsUrl(link.href) ? link : null;
-  const otherLink = link && !mapLink ? link : null;
+  const placeHref = mapsHref ?? (link && isGoogleMapsUrl(link.href) ? link.href : undefined);
+  const otherLink = link && !isGoogleMapsUrl(link.href) ? link : null;
 
   return (
     <div
@@ -57,8 +84,17 @@ export function RestaurantCardBody({
       <div className="restaurant-card-copy content-photo-copy min-w-0">
         <div className="item-title-row">
           <p className="must-buy-title">{markStations(name)}</p>
-          {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
         </div>
+        {address && placeHref ? (
+          <FoodAddressLink address={address} href={placeHref} />
+        ) : address ? (
+          <p className="food-address mt-1 text-pretty">{address}</p>
+        ) : null}
+        {order ? (
+          <div className="restaurant-order mt-1.5">
+            <OrderCue label="要點" name={order} />
+          </div>
+        ) : null}
         {hours || price ? (
           <p className="must-buy-support mt-1.5 text-pretty">
             {hours}
@@ -73,6 +109,85 @@ export function RestaurantCardBody({
           </p>
         ) : null}
         {share ? <ShareLinks links={share} /> : null}
+      </div>
+      {image ? <ContentPhoto image={image} /> : null}
+    </div>
+  );
+}
+
+
+export function OrderCue({
+  label,
+  name,
+}: {
+  label?: OrderCueLabel;
+  name: ReactNode;
+}) {
+  const title = <p className="must-buy-title order-cue-name">{markStationsIn(name)}</p>;
+  if (!label) {
+    return title;
+  }
+  return (
+    <div className="order-cue">
+      <p className="order-cue-label">{label}</p>
+      {title}
+    </div>
+  );
+}
+
+/** Compact signature-dish card for timeline meals: name + optional photo, no checkbox. */
+export function SignatureFood({
+  name,
+  image,
+  href,
+  linkLabel: _linkLabel,
+  address,
+  mapsHref,
+  price,
+  action,
+}: {
+  name: ReactNode;
+  image?: TimelinePhoto;
+  /** @deprecated Prefer mapsHref + address; kept as place-maps fallback. */
+  href?: string;
+  /** @deprecated Map-icon labels are no longer shown beside the name. */
+  linkLabel?: string;
+  /** Public street / station address under the name. */
+  address?: string;
+  /** Google Maps place pin for the address text. */
+  mapsHref?: string;
+  /** Optional reference price for the named dish. */
+  price?: string;
+  /** Short cue for the item to ask for; omit when the card is only a shop name. */
+  action?: OrderCueLabel;
+}) {
+  void _linkLabel;
+  const placeHref = mapsHref ?? (href && isGoogleMapsUrl(href) ? href : undefined);
+
+  return (
+    <div
+      className={
+        image
+          ? "signature-food food-banner content-photo-row"
+          : "signature-food food-banner"
+      }
+      data-has-photo={image ? "true" : "false"}
+      data-order-cue={action ?? undefined}
+    >
+      <div className="food-banner-body content-photo-copy min-w-0">
+        <div className="item-title-row">
+          <OrderCue label={action} name={name} />
+        </div>
+        {address && placeHref ? (
+          <FoodAddressLink address={address} href={placeHref} />
+        ) : address ? (
+          <p className="food-address mt-1 text-pretty">{address}</p>
+        ) : null}
+        {price ? (
+          <p className="must-buy-support mt-1.5 text-pretty">
+            <MoneyText>{price}</MoneyText>
+          </p>
+        ) : null}
       </div>
       {image ? <ContentPhoto image={image} /> : null}
     </div>
@@ -123,6 +238,7 @@ function FoodCard({
   const foodPeriods = useFoodPeriods();
   const selected = foodPeriods.isSelected(entry.id, day.id, period);
   const shopIsMap = isGoogleMapsUrl(entry.shop.href);
+  const addressHref = shopIsMap ? entry.shop.href : undefined;
 
   return (
     <article
@@ -134,14 +250,12 @@ function FoodCard({
       data-kind={entry.kind}
       data-has-photo={entry.image ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
+      data-order-cue={entry.order ?? (entry.kind === "restaurant" ? "要點" : undefined)}
     >
       <div className="food-banner-body content-photo-copy min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="item-title-row min-w-0 flex-1">
-            <p className="must-buy-title">{markStations(entry.item)}</p>
-            {shopIsMap ? (
-              <MapIconLink href={entry.shop.href} label={mapsButtonLabel(entry.shop.label)} />
-            ) : null}
+            <OrderCue label={entry.order ?? (entry.kind === "restaurant" ? "要點" : undefined)} name={entry.item} />
           </div>
           <label className="option-select-hit flex shrink-0 cursor-pointer items-center gap-2 text-sm font-bold">
             <input
@@ -152,6 +266,11 @@ function FoodCard({
             選用
           </label>
         </div>
+        {entry.address && addressHref ? (
+          <FoodAddressLink address={entry.address} href={addressHref} />
+        ) : entry.address ? (
+          <p className="food-address mt-1 text-pretty">{entry.address}</p>
+        ) : null}
         <p className="must-buy-support mt-1.5 text-pretty">
           {shopIsMap ? (
             markStations(entry.shop.label)

@@ -1,6 +1,5 @@
-import { ConfirmableStatus } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
-import { MustBuy } from "../components/MustBuy";
+import { MustBuy, SignatureFood } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
@@ -12,6 +11,7 @@ import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { refs } from "../data/refs";
 import { foodPhotos } from "../data/foodPhotos";
+import { foodPlaces } from "../data/foodPlaces";
 import { supportPhotos } from "../data/supportPhotos";
 
 const day = days[4];
@@ -25,11 +25,103 @@ export function DontoDay() {
             mainTabLabels={{ 下午: "松島伴手禮" }}
             mainTabDetails={{ 下午: "阿部蒲鉾店、ずんだ茶寮、仙台駅" }}
             mainTabImages={{ 下午: supportPhotos.matsushimaKaigan }}
-            mainExtras={{
-              早上: <ConfirmableStatus id="koha-open" />,
-              晚上: <ConfirmableStatus id="donto-traffic" />,
-            }}
             supplements={[
+              {
+                label: "早上",
+                children: (
+                  <AlternativeActivity
+                    kind="trip"
+                    id="donto-morning-asaichi"
+                    tabLabel="朝市短停"
+                    tabDetail="西口・約 8:00 後"
+                    title="出發前短停仙台朝市，再去松島蠔"
+                  >
+                    <Timeline
+                      items={[
+                        {
+                          kind: "transport",
+                          title: "酒店出發，步行至仙台朝市",
+                          description: "約 8:00 後到",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "酒店西口徒歩約 5 分至仙台朝市（估算，含 5F）",
+                                "朝市約 8:00 開；1/14（木）有開",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsHotelAsaichi.href, label: "Google 地圖：酒店步行至仙台朝市" },
+                        },
+                        {
+                          title: "仙台朝市短停",
+                          description: "逛約 30–45 分；免費入場",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "約 8:00–18:00（店各異）",
+                                "想買／想食再現場決定",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsAsaichi.href, label: "Google 地圖：仙台朝市" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "回あおば通駅，乘仙石線至松島海岸",
+                          description: "11:30 前到；最遲あおば通 10:48 開",
+                          mustPay: mustPayItem("donto", "main", "仙石線來回（仙台↔松島海岸）"),
+                          detail: (
+                            <>
+                              <TimeNotice
+                                items={[
+                                  { time: "10:48", role: "最遲上車", note: "あおば通開、11:29 到松島海岸；下一班到松島海岸 11:49 到，趕不上 11:30" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  "朝市步行回あおば通駅（估算約 5 分）",
+                                  "あおば通乘仙石線普通、松島海岸・石巻方面",
+                                  "現行平日あおば通開、松島海岸到：08:14→08:55、08:58→09:39、09:28→10:10、09:56→10:37、10:08→10:49、10:28→11:08、10:48→11:29",
+                                  "只乘往松島海岸、高城町或石巻的班次；往東塩釜、多賀城的班次不到松島海岸",
+                                  "2027 時刻出發前再對（JR東日本 2612 表）",
+                                ]}
+                              />
+                            </>
+                          ),
+                          link: { href: refs.jrAobaSensekiDownWd.href, label: "あおば通駅 仙石線 松島海岸・石巻方面 平日時刻表" },
+                        },
+                        {
+                          title: "かき松島こうは吃生蠔／烤蠔",
+                          description: "約 11:30 起；要在賣完／閉店前",
+                          detail: (
+                            <>
+                              <SignatureFood
+                                name="生蠔／烤蠔" action="要點"
+                                image={foodPhotos.yakiGaki}
+                                address={foodPlaces.koha.address}
+                                mapsHref={foodPlaces.koha.mapsHref}
+                              />
+                              <TimeNotice
+                                items={[
+                                  { time: "16:00 前", role: "要吃完", note: "晝約至此時；不定休，賣完可早關" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  "站前徒步即到",
+                                  "出發前致電確認當日有開（022-353-3588 二號店）",
+                                ]}
+                              />
+                            </>
+                          ),
+                          link: { href: refs.mapsKoha.href, label: "Google 地圖：かき松島こうは" },
+                        },
+                      ]}
+                      idScope="donto:早上:朝市短停"
+                    />
+                  </AlternativeActivity>
+                ),
+              },
               {
                 label: "下午",
                 children: (
@@ -44,6 +136,7 @@ export function DontoDay() {
                             <TimeList
                               times={[
                                 "已在松島海岸駅前。こうは須出發前致電確認（022-353-3588 二號店）；不定休，賣完可早關",
+                                "冬天寺院／景點多約 15:30 關",
                               ]}
                             />
                           ),
@@ -109,7 +202,7 @@ export function DontoDay() {
                                 "現行平日午後約 20 分一班；車上約 37–38 分到仙台駅，再約 2–3 分到あおば通",
                                 "要趕 16:20–16:40 酒店出發：14:32 開、15:09 到仙台、15:12 到あおば通；14:53 開、15:31 到仙台。15:10 開、15:48 到仙台則休息偏緊",
                                 "在あおば通出口 1 出，步行約 1 分回酒店；回酒店後再出發趕松焚祭傍晚場次",
-                                "現行平日末班 22:41 開、23:19 到仙台、23:21 到あおば通；此午後回程不必用末班。2027 時刻出發前再對（現行參考：JR東日本 2612 表）",
+                                "現行平日末班 22:41 開、23:19 到仙台、23:21 到あおば通；此午後回程不必用末班。2027 時刻出發前再對（JR東日本 2612 表）",
                               ]}
                             />
                           ),
@@ -150,13 +243,19 @@ export function DontoDay() {
                 link: { href: refs.mapsHotelAoba.href, label: "Google 地圖：酒店步行至あおば通駅" },
               },
                 {
-                title: "かき松島こうは吃蠔",
-                description: "約 11:30 起",
+                title: "かき松島こうは吃生蠔／烤蠔",
+                description: "約 11:30 起；要在賣完／閉店前",
                 detail: (
                   <>
+                    <SignatureFood
+                      name="生蠔／烤蠔" action="要點"
+                      image={foodPhotos.yakiGaki}
+                      address={foodPlaces.koha.address}
+                      mapsHref={foodPlaces.koha.mapsHref}
+                    />
                     <TimeNotice
                       items={[
-                        { time: "11:30–16:00", role: "營業", note: "晝約此時段；不定休，賣完可早關" },
+                        { time: "16:00 前", role: "要吃完", note: "晝約至此時；不定休，賣完可早關" },
                       ]}
                     />
                     <TimeList
@@ -164,12 +263,12 @@ export function DontoDay() {
                         "站前徒步即到",
                         "出發前致電確認當日有開（022-353-3588 二號店）",
                         "可點生蠔、烤蠔",
+                        "吃蠔可能用掉大半個早上，留時間給伴手禮／回程",
                         "吃完後可順路看一下海岸",
                       ]}
                     />
                   </>
                 ),
-                image: foodPhotos.yakiGaki,
                 link: { href: refs.mapsKoha.href, label: "Google 地圖：かき松島こうは" },
               },
                 ],
@@ -178,15 +277,21 @@ export function DontoDay() {
                 label: "下午",
                 items: [
                 {
-                title: "阿部蒲鉾店 松島寺町店",
-                description: "吃蠔後，順路",
-                price: "手焼き 1枚 400 日圓（稅込）",
+                title: "阿部蒲鉾店買手焼き笹かま／現成笹かま",
+                description: "吃蠔後，順路；要在閉店約 30 分前",
+                price: "手焼き ¥400",
                 detail: (
                   <>
+                    <SignatureFood
+                      name="手焼き笹かま／現成笹かま" action="要點"
+                      image={foodPhotos.sasaKamaboko}
+                      address={foodPlaces.abeMatsushima.address}
+                      mapsHref={foodPlaces.abeMatsushima.mapsHref}
+                      price="手焼き ¥400"
+                    />
                     <TimeNotice
                       items={[
-                        { time: "9:00–18:00", role: "營業", note: "松島觀光協會營業時間" },
-                        { time: "閉店約 30 分前", role: "手焼き", note: "約 10 分，予約不要" },
+                        { time: "閉店約 30 分前", role: "手焼き受付", note: "約 10 分，予約不要" },
                       ]}
                     />
                     <TimeList
@@ -198,29 +303,33 @@ export function DontoDay() {
                     <ShareLinks links={[{ href: refs.abeMatsushimaReview.href, label: refs.abeMatsushimaReview.title }]} />
                   </>
                 ),
-                image: foodPhotos.sasaKamaboko,
                 link: { href: refs.mapsAbeMatsushima.href, label: "Google 地圖：阿部蒲鉾店 松島寺町店" },
               },
                 {
-                title: "ずんだ茶寮 松島海岸駅店",
-                description: "回程上車前",
+                title: "ずんだ茶寮喝ずんだシェイク（松島海岸駅）",
+                description: "回程上車前；要在 16:30 前（喫茶 LO）",
                 detail: (
                   <>
+                    <SignatureFood
+                      name="ずんだシェイク" action="要點"
+                      image={foodPhotos.zundaMochi}
+                      address={foodPlaces.zundaMatsushima.address}
+                      mapsHref={foodPlaces.zundaMatsushima.mapsHref}
+                      price="S ¥420／T ¥530"
+                    />
                     <TimeNotice
                       items={[
-                        { time: "10:00–17:00", role: "營業" },
-                        { time: "16:30", role: "LO", note: "喫茶 LO" },
+                        { time: "16:30 前", role: "要點完", note: "喫茶 LO；店約開至 17:00" },
                       ]}
                     />
                     <TimeList
                       times={[
                         "在松島海岸駅 2F",
-                        "價格出發前再對",
+                        "售價出發前再對",
                       ]}
                     />
                   </>
                 ),
-                image: foodPhotos.zundaMochi,
                 link: { href: refs.mapsZundaMatsushima.href, label: "Google 地圖：ずんだ茶寮 松島海岸駅店" },
               },
                 {
@@ -235,7 +344,7 @@ export function DontoDay() {
                       "要趕 16:20–16:40 酒店出發：14:32 開、15:09 到仙台；14:53 開、15:31 到。15:10 開、15:48 到則只夠買伴手禮，休息偏緊",
                       "先買盒裝伴手禮在仙台駅下車，再走西口徒歩約 3 分回酒店；或坐到あおば通、出口 1 徒歩約 1 分",
                       "回酒店後再出發趕松焚祭傍晚場次",
-                      "現行平日末班 22:41 開、23:19 到仙台、23:21 到あおば通；此午後回程不必用末班。2027 時刻出發前再對（現行參考：JR東日本 2612 表）",
+                      "現行平日末班 22:41 開、23:19 到仙台、23:21 到あおば通；此午後回程不必用末班。2027 時刻出發前再對（JR東日本 2612 表）",
                     ]}
                   />
                 ),
@@ -248,8 +357,7 @@ export function DontoDay() {
                   <>
                     <TimeNotice
                       items={[
-                        { time: "8:00–21:00", role: "營業", note: "喜久福：喜久水庵 2F北側" },
-                        { time: "8:00–21:00", role: "營業", note: "萩の月：菓匠三全 おみやげ処せんだい1號店 2F" },
+                        { time: "趕松焚祭前", role: "要買完", note: "喜久福：喜久水庵 2F北側；萩の月：菓匠三全 おみやげ処せんだい1號店 2F" },
                       ]}
                     />
                     <TimeList
@@ -288,7 +396,8 @@ export function DontoDay() {
                 detail: (
                   <TimeList
                     times={[
-                      "平時由西口巴士池 13・14 番乘仙台市營巴士（現行參考，出發前再對）",
+                      "平時由西口巴士池 13・14 番乘仙台市營巴士（出發前再對）",
+                      "當日交通規制，用大眾交通",
                       "臨時便與站位 2027 年未公布",
                       "規制時段預留 60–90 分",
                     ]}
@@ -320,6 +429,10 @@ export function DontoDay() {
                     />
                     <TimeList
                       times={[
+                        <>
+                          2027 時刻與臨時交通出發前再對
+                          <TextLink href={refs.matsutaki.href}>松焚祭</TextLink>
+                        </>,
                         "裸参り須事前向神社申請，旅客不要當日臨時加入",
                       ]}
                     />
@@ -354,8 +467,10 @@ export function DontoDay() {
                 kind: "restaurant",
                 periods: ["早上"],
                 item: "生蠔／烤蠔",
+                order: "要點",
                 image: foodPhotos.yakiGaki,
-                shop: { href: refs.mapsKoha.href, label: "かき松島こうは 松島海岸駅前店" },
+                shop: { href: foodPlaces.koha.mapsHref, label: "かき松島こうは 松島海岸駅前店" },
+                address: foodPlaces.koha.address,
                 walk: "站前徒步即到",
                 hours: "晝約 11:30–16:00；不定休，賣完可早關",
                 when: "出發前致電確認當日有開（022-353-3588 二號店）。",
@@ -366,22 +481,26 @@ export function DontoDay() {
                 kind: "goods",
                 periods: ["下午"],
                 item: "ずんだシェイク",
+                order: "要點",
                 image: foodPhotos.zundaMochi,
-                shop: { href: refs.mapsZundaMatsushima.href, label: "ずんだ茶寮 松島海岸駅店" },
+                shop: { href: foodPlaces.zundaMatsushima.mapsHref, label: "ずんだ茶寮 松島海岸駅店" },
+                address: foodPlaces.zundaMatsushima.address,
                 walk: "在松島海岸駅 2F",
                 hours: "10:00–17:00，喫茶 LO 16:30",
-                price: "價格出發前再對",
+                price: "S ¥420／T ¥530",
               },
               {
                 id: "donto-sasa",
                 kind: "goods",
                 periods: ["下午"],
                 item: "手焼き笹かま／現成笹かま",
+                order: "要點",
                 image: foodPhotos.sasaKamaboko,
-                shop: { href: refs.mapsAbeMatsushima.href, label: "阿部蒲鉾店 松島寺町店" },
+                shop: { href: foodPlaces.abeMatsushima.mapsHref, label: "阿部蒲鉾店 松島寺町店" },
+                address: foodPlaces.abeMatsushima.address,
                 walk: "せんだい旅日和：松島海岸駅徒步約 3 分",
                 hours: "9:00–18:00（松島觀光協會）；手焼き至閉店約 30 分前",
-                price: "手焼き 1枚 400 日圓（稅込）",
+                price: "手焼き ¥400",
                 when: "時間緊則略過。",
                 share: [{ href: refs.abeMatsushimaReview.href, label: refs.abeMatsushimaReview.title }],
               },
@@ -390,11 +509,13 @@ export function DontoDay() {
                 kind: "goods",
                 periods: ["下午"],
                 item: "喜久福／萩の月",
+                order: "要買",
                 image: foodPhotos.daifuku,
-                shop: { href: refs.mapsKikufukuSendai.href, label: "喜久水庵 仙台駅2F北側" },
+                shop: { href: foodPlaces.kikufukuSendai.mapsHref, label: "喜久水庵 仙台駅2F北側" },
+                address: foodPlaces.kikufukuSendai.address,
                 walk: "回仙台後，酒店西口徒歩約 3 分入站",
-                hours: "喜久水庵、菓匠三全 おみやげ処せんだい1號店均 8:00–21:00",
-                price: "萩の月通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
+                hours: "須趕松焚祭出發前買完；兩店現行至 21:00",
+                price: "通販 6個 ¥1,590／8個 ¥2,120；店頭價出發前再對",
                 when: "出發趕松焚祭前買齊；這是仙台盒裝伴手禮的最後機會。",
                 share: [
                   { href: refs.kikufukuReview.href, label: refs.kikufukuReview.title },
@@ -417,6 +538,11 @@ export function DontoDay() {
           refs.mapsHotelMatsushima,
           refs.mapsMatsushimaKaigan,
           refs.jrMatsushimaKaiganUpWd,
+          refs.asaichiOfficial,
+          refs.asaichiClosedJan2027,
+          refs.mapsHotelAsaichi,
+          refs.mapsAsaichi,
+          refs.jrAobaSensekiDownWd,
           refs.mapsHotelWestBusPool,
           refs.mapsRyuoji,
           refs.mapsOsakiHachimangu,
@@ -428,7 +554,6 @@ export function DontoDay() {
           refs.mapsFukuura,
           refs.zundaSaryo,
           refs.mapsZundaMatsushima,
-          refs.abeStore,
           refs.abeMatsushimaSentabi,
           refs.matsushimaAbeKanko,
           refs.mapsAbeMatsushima,

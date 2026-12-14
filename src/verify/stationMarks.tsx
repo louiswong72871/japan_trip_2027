@@ -162,7 +162,7 @@ export function runStationMarkChecks(): string[] {
     ginzan.includes("利久 西口本店"),
     "Ginzan day leaves 利久 西口本店 unmarked",
   );
-  expect(failures, hasStationMark(ginzan, "22番"), "Ginzan day marks 22番 as a bus stop");
+  expect(failures, hasStationMark(ginzan, "山寺駅") || hasStationMark(ginzan, "22番"), "Ginzan day marks 山寺駅 or 22番");
 
   const tokyo = renderDay(<TokyoDay />);
   expect(failures, hasStationMark(tokyo, "東京駅"), "Tokyo day marks 東京駅");

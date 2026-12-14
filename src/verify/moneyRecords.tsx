@@ -1,7 +1,6 @@
 import { type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  DayMenuMoneyButton,
   MoneyRecordDialog,
   MoneyRecordView,
 } from "../components/DayMustPay";
@@ -294,12 +293,13 @@ export function runMoneyRecordChecks(): string[] {
   );
   expect(
     failures,
-    dialog.includes('class="day-must-pay-cash"') &&
-      dialog.includes("現金") &&
+    !dialog.includes('class="day-must-pay-cash"') &&
+      !dialog.includes("day-must-pay-cash") &&
       dialog.includes("狐狸村入場") &&
+      dialog.includes("（現金）") &&
       !dialog.includes("（現場現金）") &&
       !dialog.includes("現場現金"),
-    "狐狸村入場 shows a left-side 現金 mark in the money dialog, without trailing （現場現金）",
+    "狐狸村入場 keeps 現金 as an unstyled note in the money dialog, without a highlighted badge or （現場現金）",
   );
 
   const dayMoney = sectionMarkup(outside, "day-money");
@@ -309,22 +309,22 @@ export function runMoneyRecordChecks(): string[] {
     "the day-page 當日必付 block shows yen only, without 約 HK$ or 已知合計",
   );
 
-  const sidebar = renderToStaticMarkup(providers(<DayMenuMoneyButton />));
   const plannedTripTotalText = yenText(plannedTrip.total);
+  const tripRecord = dayMoney.match(/<button[^>]*class="day-money-trip-btn"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
   expect(
     failures,
-    sidebar.includes("費用紀錄") &&
-      sidebar.includes("day-menu-money-btn") &&
-      sidebar.includes('aria-haspopup="dialog"') &&
+    dayMoney.includes("費用紀錄") &&
+      Boolean(tripRecord) &&
+      tripRecord.includes('aria-haspopup="dialog"') &&
       Boolean(tripTotalText) &&
-      !sidebar.includes(tripTotalText) &&
+      !tripRecord.includes(tripTotalText) &&
       Boolean(plannedTripTotalText) &&
-      !sidebar.includes(plannedTripTotalText) &&
-      !sidebar.includes("¥") &&
-      !sidebar.includes("day-must-pay-value") &&
-      !hasMoneyHkd(sidebar) &&
-      !sidebar.includes("已知合計"),
-    "the sidebar 費用紀錄 control opens the trip dialog, without showing a trip total",
+      !tripRecord.includes(plannedTripTotalText) &&
+      !tripRecord.includes("¥") &&
+      !tripRecord.includes("day-must-pay-value") &&
+      !hasMoneyHkd(tripRecord) &&
+      !tripRecord.includes("已知合計"),
+    "the day-page 費用紀錄 control opens the trip dialog, without showing a trip total",
   );
 
   const arriveDialog = renderToStaticMarkup(providers(<MoneyRecordView focusDay="arrive" />));
@@ -346,12 +346,14 @@ export function runMoneyRecordChecks(): string[] {
   );
   expect(
     failures,
-    foxDayDialog.includes('class="day-must-pay-cash"') &&
+    !foxDayDialog.includes('class="day-must-pay-cash"') &&
+      !foxDayDialog.includes("day-must-pay-cash") &&
       foxDayDialog.includes("狐狸村入場") &&
+      foxDayDialog.includes("（現金）") &&
       !foxDayDialog.includes("現場現金") &&
       !juhyoDialog.includes('class="day-must-pay-cash"') &&
       !juhyoDialog.includes("現金"),
-    "day dialogs mark 現金 only for documented cash items (狐狸村), not かわらや / 入浴",
+    "day dialogs keep unstyled 現金 notes only for documented cash items (狐狸村), not 1/13 bus/ropeway rows, and do not use a highlighted badge",
   );
   expect(
     failures,
@@ -400,7 +402,7 @@ export function runMoneyRecordChecks(): string[] {
       { id: "flights", text: "去程與回程航班已核實", done: true, days: ["arrive", "depart"] },
       {
         id: "gyutan",
-        text: "1/10 晚 味太助本店：出發前致電 022-225-4641 確認四人入座",
+        text: "1/10 晚 味太助本店：週日可能須排隊",
         done: false,
         days: ["arrive"],
       },

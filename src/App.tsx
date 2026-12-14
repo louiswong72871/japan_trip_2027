@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BackToTop } from "./components/BackToTop";
-import { Button } from "./components/Button";
 import { DayPager } from "./components/DayPager";
 import { DayTabs } from "./components/DayTabs";
 import { IconClose, IconMenu } from "./components/icons";
 import { IntroWipe } from "./components/IntroWipe";
 import { PrepDialog } from "./components/PrepDialog";
-import { DayMenuMoneyButton, MoneyRecordDialog } from "./components/DayMustPay";
+import { MoneyRecordDialog } from "./components/DayMustPay";
 import { TicketDialog } from "./components/TicketDialog";
-import { countPendingTicketReminders } from "./data/ticketReminders";
+import { TravelogueDialog } from "./components/TravelogueDialog";
+import { FoodOverviewDialog } from "./components/FoodOverviewDialog";
 import { DEFAULT_DAY, days, isDayId, type DayId } from "./data/pages";
 import { dayViews } from "./days";
-import { ConfirmationsProvider, useConfirmations } from "./hooks/useConfirmations";
+import { ConfirmationsProvider } from "./hooks/useConfirmations";
 import { SelectedOptionsProvider } from "./hooks/useSelectedOptions";
 import { FoodPeriodsProvider } from "./hooks/useFoodPeriods";
 import { SelectedTimesProvider } from "./hooks/useSelectedTimes";
 import { MoneyRecordProvider, useMoneyRecord } from "./hooks/useMoneyRecord";
 import { TodosProvider } from "./hooks/useTodos";
+import {
+  EDGE_ZONE_PX,
+  closeDragTranslate,
+  openDragTranslate,
+  resolveCloseCommit,
+  resolveOpenCommit,
+  shouldStartOpenGesture,
+  targetIsScrollableHorizontally,
+} from "./nav/edgeSwipe";
 
 function readHash(): DayId {
   if (typeof window === "undefined") {
@@ -80,15 +89,15 @@ function AppShell() {
   const [page, setPage] = useState<DayId>(readHash);
   const [ticketsOpen, setTicketsOpen] = useState(false);
   const [prepOpen, setPrepOpen] = useState(false);
+  const [traveloguesOpen, setTraveloguesOpen] = useState(false);
+  const [foodOverviewOpen, setFoodOverviewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [desktopNavOpen, setDesktopNavOpen] = useState(readDesktopNavOpen);
   const isDesktopNav = useDesktopDayNav();
   const menuRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const restoreMenuFocusRef = useRef(true);
-  const { get } = useConfirmations();
   const money = useMoneyRecord();
-  const pendingTickets = countPendingTicketReminders((id) => get(id).status);
   const DayView = dayViews[page];
   const shouldScroll = useRef(false);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -102,10 +111,6 @@ function AppShell() {
     setMenuOpen(true);
   }, []);
 
-  const toggleDesktopNav = useCallback(() => {
-    setDesktopNavOpen((open) => !open);
-  }, []);
-
   useEffect(() => {
     try {
       window.localStorage.setItem(DESKTOP_NAV_STORAGE_KEY, String(desktopNavOpen));
@@ -117,6 +122,8 @@ function AppShell() {
   const openTickets = useCallback(() => {
     closeMenu(false);
     setPrepOpen(false);
+    setTraveloguesOpen(false);
+    setFoodOverviewOpen(false);
     money.close();
     setTicketsOpen(true);
   }, [closeMenu, money]);
@@ -124,8 +131,28 @@ function AppShell() {
   const openPrep = useCallback(() => {
     closeMenu(false);
     setTicketsOpen(false);
+    setTraveloguesOpen(false);
+    setFoodOverviewOpen(false);
     money.close();
     setPrepOpen(true);
+  }, [closeMenu, money]);
+
+  const openTravelogues = useCallback(() => {
+    closeMenu(false);
+    setTicketsOpen(false);
+    setPrepOpen(false);
+    setFoodOverviewOpen(false);
+    money.close();
+    setTraveloguesOpen(true);
+  }, [closeMenu, money]);
+
+  const openFoodOverview = useCallback(() => {
+    closeMenu(false);
+    setTicketsOpen(false);
+    setPrepOpen(false);
+    setTraveloguesOpen(false);
+    money.close();
+    setFoodOverviewOpen(true);
   }, [closeMenu, money]);
 
   const openPage = useCallback((id: DayId) => {
@@ -220,6 +247,165 @@ function AppShell() {
     };
   }, [overlayOpen]);
 
+  useEffect(() => {
+    if (isDesktopNav) {
+      return;
+    }
+
+    type Mode = "open" | "close";
+    let mode: Mode | null = null;
+    let startX = 0;
+    let startY = 0;
+    let active = false;
+    let locked = false;
+    let drawerWidth = 0;
+
+    const nav = () => menuRef.current;
+
+    const clearDrag = () => {
+      const el = nav();
+      if (!el) {
+        return;
+      }
+      el.removeAttribute("data-dragging");
+      el.style.removeProperty("--day-nav-drag-x");
+    };
+
+    const setDrag = (pct: number) => {
+      const el = nav();
+      if (!el) {
+        return;
+      }
+      el.setAttribute("data-dragging", "true");
+      el.style.setProperty("--day-nav-drag-x", `${pct}%`);
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        return;
+      }
+      const touch = event.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      active = false;
+      locked = false;
+      mode = null;
+      drawerWidth = nav()?.getBoundingClientRect().width || Math.min(336, window.innerWidth - 36);
+
+      if (overlayOpen) {
+        const el = nav();
+        if (el && el.contains(event.target as Node)) {
+          mode = "close";
+        }
+        return;
+      }
+
+      if (targetIsScrollableHorizontally(event.target)) {
+        return;
+      }
+      if (shouldStartOpenGesture(touch.clientX, EDGE_ZONE_PX)) {
+        mode = "open";
+      }
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!mode || event.touches.length !== 1) {
+        return;
+      }
+      const touch = event.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if (!locked) {
+        const ax = Math.abs(dx);
+        const ay = Math.abs(dy);
+        if (ax < 8 && ay < 8) {
+          return;
+        }
+        if (ay > ax) {
+          mode = null;
+          clearDrag();
+          return;
+        }
+        if (mode === "open" && dx < 0) {
+          mode = null;
+          clearDrag();
+          return;
+        }
+        if (mode === "close" && dx > 0) {
+          mode = null;
+          clearDrag();
+          return;
+        }
+        locked = true;
+        active = true;
+      }
+
+      if (!active) {
+        return;
+      }
+
+      if (mode === "open") {
+        setDrag(openDragTranslate(dx, drawerWidth));
+        if (dx > 12) {
+          event.preventDefault();
+        }
+        return;
+      }
+
+      setDrag(closeDragTranslate(dx, drawerWidth));
+      if (dx < -12) {
+        event.preventDefault();
+      }
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!mode) {
+        return;
+      }
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      const wasActive = active;
+      const finishedMode = mode;
+      mode = null;
+      active = false;
+      locked = false;
+      clearDrag();
+
+      if (!wasActive) {
+        return;
+      }
+
+      if (finishedMode === "open" && resolveOpenCommit(dx, dy)) {
+        openMenu();
+        return;
+      }
+      if (finishedMode === "close" && resolveCloseCommit(dx, dy)) {
+        closeMenu(true);
+      }
+    };
+
+    const onTouchCancel = () => {
+      mode = null;
+      active = false;
+      locked = false;
+      clearDrag();
+    };
+
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchCancel);
+      clearDrag();
+    };
+  }, [isDesktopNav, overlayOpen, openMenu, closeMenu]);
+
   const current = days.find((day) => day.id === page) ?? days[0];
 
   return (
@@ -269,84 +455,86 @@ function AppShell() {
                     2027仙台冬旅計劃（可修訂）
                   </h1>
                 </div>
-                {isDesktopNav ? null : (
                 <button
                   type="button"
                   className="day-menu-close"
-                  aria-label="關閉日期選單"
-                  onClick={() => closeMenu(true)}
+                  aria-label={isDesktopNav ? "關閉側欄" : "關閉日期選單"}
+                  onClick={() => {
+                    if (isDesktopNav) {
+                      setDesktopNavOpen(false);
+                      return;
+                    }
+                    closeMenu(true);
+                  }}
                 >
                   <IconClose width={20} height={20} />
                 </button>
-                )}
               </div>
               <div className="day-menu-days">
                 <DayTabs value={page} onChange={openPage} />
               </div>
               <div className="day-menu-actions">
-                <DayMenuMoneyButton
-                  onOpen={() => {
-                    closeMenu(false);
-                    setTicketsOpen(false);
-                    setPrepOpen(false);
-                  }}
-                />
-                <Button
-                  variant="ghost"
+                <button
+                  type="button"
+                  className="day-menu-action-btn"
                   aria-pressed={ticketsOpen}
                   aria-haspopup="dialog"
                   onClick={openTickets}
-                  className="ticket-reminder-btn w-full"
                 >
                   購票提醒
-                  {pendingTickets > 0 ? (
-                    <span className="ticket-reminder-count" aria-label={`尚有 ${pendingTickets} 項未確認`}>
-                      {pendingTickets}
-                    </span>
-                  ) : null}
-                </Button>
-                <Button
-                  variant="secondary"
+                </button>
+                <button
+                  type="button"
+                  className="day-menu-action-btn"
                   aria-pressed={prepOpen}
                   aria-haspopup="dialog"
                   onClick={openPrep}
-                  className="w-full"
                 >
                   出發準備
-                </Button>
+                </button>
+                <button
+                  type="button"
+                  className="day-menu-action-btn"
+                  aria-pressed={traveloguesOpen}
+                  aria-haspopup="dialog"
+                  onClick={openTravelogues}
+                >
+                  參考遊記
+                </button>
+                <button
+                  type="button"
+                  className="day-menu-action-btn"
+                  aria-pressed={foodOverviewOpen}
+                  aria-haspopup="dialog"
+                  onClick={openFoodOverview}
+                >
+                  食物總覽
+                </button>
               </div>
           </aside>
           <section className="min-w-0 flex-1 bg-transparent">
-            <div className="day-menu-bar">
-              <button
-                ref={menuToggleRef}
-                type="button"
-                className="day-menu-toggle"
-                aria-label={
-                  isDesktopNav
-                    ? desktopNavOpen
-                      ? "關閉側欄"
-                      : "開啟側欄"
-                    : "選擇日期"
-                }
-                aria-haspopup={isDesktopNav ? undefined : "dialog"}
-                aria-expanded={isDesktopNav ? desktopNavOpen : overlayOpen}
-                aria-controls="day-menu"
-                onClick={() => {
-                  if (isDesktopNav) {
-                    toggleDesktopNav();
-                    return;
-                  }
-                  menuOpen ? closeMenu(true) : openMenu();
-                }}
-              >
-                {isDesktopNav && desktopNavOpen ? (
-                  <IconClose width={22} height={22} />
-                ) : (
+            {!(isDesktopNav && desktopNavOpen) ? (
+              <div className="day-menu-bar">
+                <button
+                  ref={menuToggleRef}
+                  type="button"
+                  className="day-menu-toggle"
+                  aria-label={isDesktopNav ? "開啟側欄" : "選擇日期"}
+                  aria-haspopup={isDesktopNav ? undefined : "dialog"}
+                  aria-expanded={isDesktopNav ? desktopNavOpen : overlayOpen}
+                  aria-controls="day-menu"
+                  onClick={() => {
+                    if (isDesktopNav) {
+                      setDesktopNavOpen(true);
+                      return;
+                    }
+                    openMenu();
+                  }}
+                >
                   <IconMenu width={22} height={22} />
-                )}
-              </button>
-            </div>
+                </button>
+              </div>
+            ) : null}
             <main>
               <p className="sr-only">{current.label}</p>
               <DayView />
@@ -366,6 +554,16 @@ function AppShell() {
           onJumpDay={openPage}
         />
         <PrepDialog open={prepOpen} onClose={() => setPrepOpen(false)} />
+        <TravelogueDialog
+          open={traveloguesOpen}
+          onClose={() => setTraveloguesOpen(false)}
+          onJumpDay={openPage}
+        />
+        <FoodOverviewDialog
+          open={foodOverviewOpen}
+          onClose={() => setFoodOverviewOpen(false)}
+          onJumpDay={openPage}
+        />
         <BackToTop />
       </div>
     </>

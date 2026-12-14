@@ -1,14 +1,15 @@
-import { ConfirmableStatus, DayTopAlerts } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
+import { TaxRefundSteps } from "../components/TaxRefundSteps";
 import { TimeNotice } from "../components/TimeNotice";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
+import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 import { supportPhotos } from "../data/supportPhotos";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
@@ -21,20 +22,12 @@ export function DepartDay() {
 
   return (
     <DayPanel day={day}>
-      <DayTopAlerts ids={["tokyo-airbnb"]} />
       <DaySchedule
         alternatives={
           <AlternativeSlots
             mainTabLabels={{ 早上: "浅草寺" }}
             mainTabDetails={{ 早上: "金龍山浅草寺" }}
             mainTabImages={{ 早上: supportPhotos.sensoji }}
-            mainExtras={
-              outletOn
-                ? undefined
-                : {
-                    下午: <ConfirmableStatus id="return-skyliner" />,
-                  }
-            }
             supplements={[
               {
                 label: "早上",
@@ -53,19 +46,19 @@ export function DepartDay() {
                         items={[
                           {
                             title: "帶行李先退房；不要把行李留在住宿",
-                            description: "1/18 週一離開日的唯一活動備選；不要改去哈利波特",
+                            description: "1/18 週一離開日活動備選",
                             detail: (
                               <>
                                 <TimeNotice
                                   items={[
-                                    { time: "10:00–20:00", role: "營業", note: "物販；季節或會改" },
-                                    { time: "9:30–20:00", role: "營業", note: "カフェ；季節或會改" },
-                                    { time: "11:00–21:00", role: "營業", note: "レストラン；季節或會改" },
+                                    { time: "16:45 前", role: "要離開", note: "免稅商品較多時優先趕往成田巴士；17:40 仍可用；18:40 太緊" },
                                   ]}
                                 />
                                 <TimeList
                                   times={[
                                     "定休日年 1 回（2 月）；1/18 月曜不是公式已刊的定休日",
+                                    "露天冬風大；衣著按當日氣溫",
+                                    "1 月營業與巴士末班以官網為準（出發前再對）",
                                   ]}
                                 />
                               </>
@@ -110,7 +103,7 @@ export function DepartDay() {
                           {
                             title: "寄放行李後購物",
                             image: supportPhotos.shisuiOutlet,
-                            description: "開館後至趕 17:40 巴士前",
+                            description: "開館後至趕往成田巴士前；免稅多優先 16:45",
                             price: "特大ロッカー 1,000 日圓",
                             detail: (
                               <TimeList
@@ -118,6 +111,7 @@ export function DepartDay() {
                                   "公式コインロッカー 3 處；施設概要寫スーツケース対応サイズあり",
                                   "450区／1500区特大 114×54×60 cm，1,000 日圓（現金）；ラウンジ特大 116×35×64 cm，寬 35 cm，大箱或較窄",
                                   "公式未列有人行李寄存。須在閉館前取回",
+                                  "若買免稅：商品須本人隨身至 T2 稅關確認完成後才可託運；購物較多優先趕 16:45 巴士",
                                 ]}
                               />
                             ),
@@ -126,15 +120,15 @@ export function DepartDay() {
                           {
                             kind: "transport",
                             title: "直行巴士往成田空港第2ターミナル",
-                            description: "建議乘 17:40 開，約 17:58 到 T2",
+                            description: "建議 16:45 或 17:40 開；約 17:03／17:58 到 T2",
                             price: "大人片道 500 日圓",
                             detail: (
                               <TimeList
                                 intro="上車時付費。不可預約。約 15 分。T2 下車在 1F 3番のりば"
                                 times={[
-                                  "16:45 開、約 17:03 到 T2",
-                                  "17:40 開、約 17:58 到 T2（建議；目標約 17:45–18:30 到 T2，趕 20:55 UO693）",
-                                  "18:40 開、約 18:58 到 T2（已接近香港快運建議起飛前 2 小時，較緊，不建議當主選）",
+                                  "16:45 開、約 17:03 到 T2（免稅商品較多時優先；較易趕稅關確認）",
+                                  "17:40 開、約 17:58 到 T2（仍可用；目標約 17:30–18:00 到 T2 辦退稅後再報到）",
+                                  "18:40 開、約 18:58 到 T2（僅餘起飛前約 2 小時，含退稅太緊，不建議）",
                                 ]}
                               />
                             ),
@@ -186,11 +180,10 @@ export function DepartDay() {
                       <>
                         <TimeNotice
                           items={[
-                            { time: "6:30–17:00", role: "開堂", note: "10–3 月本堂" },
-                            { time: "10:00–19:00", role: "營業", note: "舟和 浅草 仲見世１號店；無休。約 10:00 後若走仲見世可買芋ようかん等" },
-                            { time: "11:00–20:00", role: "營業", note: "大黒家天麩羅 本店現行此時段；可能須排隊" },
-                            { time: "12:30", role: "建議離開", note: "最遲約此時離開浅草，趕回住宿取行李" },
-                            { time: "13:30–14:00 前", role: "建議到達", note: "須回到大山" },
+                            { time: "10:00 起", role: "舟和", note: "仲見世１號店；約 10:00 後可買芋ようかん等" },
+                            { time: "11:00 起", role: "大黒家", note: "海老天丼；可能須排隊" },
+                            { time: "12:30 前", role: "要離開浅草", note: "最遲約此時離開，趕回住宿取行李" },
+                            { time: "13:30–14:00 前", role: "要回到大山", note: "取行李後再往成田" },
                           ]}
                         />
                         <TimeList
@@ -226,7 +219,7 @@ export function DepartDay() {
                 ...(!outletOn ? [
                 {
                 title: "由大山住宿出發",
-                description: "約 15:50–16:00",
+                description: "約 15:50–16:00（趕 16:45 Skyliner）",
                 mustPay: mustPayItem("depart", "main", "大山至日暮里（IC）"),
                 detail: (
                   <TimeList
@@ -234,6 +227,7 @@ export function DepartDay() {
                       "自助退房；頁面未顯示退房時刻，出發前再對 Airbnb",
                       "東武東上線至池袋，轉山手線外迴至日暮里",
                       "門到門至日暮里約 35–45 分（估算，出發前再對）",
+                      "目標約 17:22–17:30 到成田 T2（退稅＋報到；估算）",
                     ]}
                   />
                 ),
@@ -251,7 +245,7 @@ export function DepartDay() {
                       defaultSelectedId="16:45"
                       intro={
                         <>
-                          全車指定席，要先取位。對
+                          全車指定席，要先取位；現行平日表，出發前再對。對
                           <TextLink href={refs.skylinerTimetable.href}>Skyliner 時刻表</TextLink>
                           與
                           <TextLink href={refs.skylinerFares.href}>運賃</TextLink>
@@ -259,10 +253,10 @@ export function DepartDay() {
                         </>
                       }
                       times={[
-                        { id: "16:45", label: "16:45 開，約 17:22 到 T2" },
+                        { id: "16:45", label: "16:45 開，約 17:22 到 T2（主選；約起飛前 3.5 小時）" },
                         { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:10 前由住宿出發）" },
                       ]}
-                      note="錯過 16:45 可接 17:05 Skyliner。仍要目標 17:55 前到 T2。"
+                      note="錯過 16:45 可接 17:05。有退稅時目標約 17:30–17:45 前到 T2（估算）。"
                     />
                   </>
                 ),
@@ -270,13 +264,83 @@ export function DepartDay() {
               },
                 ] : []),
                 {
-                title: "T2 保安檢查後補買伴手禮",
-                description: "約 17:22 到站後",
+                title: "T2 稅關確認／退稅（託運前）",
+                description: "約 17:22–17:30 到站後立刻辦；確認完才報到",
                 detail: (
                   <>
                     <TimeNotice
                       items={[
-                        { time: "7:30–21:30", role: "營業", note: "Fa-So-La SOUVENIR 第2航廈サテライト店，保安檢查後（國際線）" },
+                        { time: "約 17:30 前", role: "要到 T2", note: "含退稅排隊與冬季緩衝（估算）" },
+                        { time: "18:55 前", role: "要到櫃位", note: "香港快運建議起飛前至少 2 小時；退稅須更早完成" },
+                      ]}
+                    />
+                    <TaxRefundSteps
+                      note="リファンド方式適用 2026-11-01 起購入分：店內先稅込，出國稅關確認後才退稅。出發前再對。"
+                      steps={[
+                        {
+                          title: "到 T2 本館 3F（安檢前）",
+                          action: "約 17:22–17:30 到站後先辦稅關確認，不要先報到／託運。",
+                        },
+                        {
+                          title: "稅關確認",
+                          action: (
+                            <>
+                              Visit Japan Web（Customs_WiFi_For_TaxRefund／密碼 jcustoms）或稅關キオスク。綠＝確認完；紅＝帶齊該收據全部商品去稅關檢查處。
+                            </>
+                          ),
+                        },
+                        {
+                          title: "領取退稅",
+                          action: "現金：安檢前 Self Tax Refund，或安檢後 Cash Japan。非現金跟購入時店家指示。",
+                        },
+                        {
+                          title: "再報到／託運",
+                          action: "確認與退稅完成後才香港快運報到。託運後不能再辦，亦不能為退稅抽回行李。",
+                        },
+                      ]}
+                      bring={[
+                        "護照",
+                        "全部免稅商品本人隨身（不可先放託運）",
+                        "購入時登記的退款方式",
+                        "同一收據商品不可缺件",
+                        "消耗品若已在日本食用／使用：不要用自助機，向稅關職員申報（該項不可退）",
+                      ]}
+                      links={[
+                        { href: refs.naritaTaxRefund.href, label: "成田：消費税返金手続き" },
+                        { href: refs.jtaTaxFreeRefund.href, label: "觀光廳：リファンド方式" },
+                      ]}
+                    />
+                    <TimeList
+                      times={[
+                        "四人同行；紅判定或排隊可再耗時，勿壓到起飛前 2 小時才到",
+                      ]}
+                    />
+                  </>
+                ),
+                link: { href: refs.naritaTaxRefund.href, label: "成田空港：消費税返金手続き" },
+              },
+                {
+                title: "香港快運報到／託運",
+                description: "稅關確認後；起飛前至少 2 小時到櫃位",
+                detail: (
+                  <TimeList
+                    times={[
+                      "護照與機票；退稅確認完成後才託運",
+                      "成田公式：出發 2 小時以上前到空港；櫃位截止出發前再對",
+                      "報到後再入保安檢查",
+                    ]}
+                  />
+                ),
+                link: { href: refs.hkexpressCheckin.href, label: "香港快運 登機手續指南" },
+              },
+                {
+                title: "T2 保安檢查後補買伴手禮",
+                description: "報到入閘後；趕 20:55 前",
+                detail: (
+                  <>
+                    <TimeNotice
+                      items={[
+                        { time: "起飛登機前", role: "要補完", note: "Fa-So-La SOUVENIR T2 サテライト；安檢後、20:55 起飛前" },
                       ]}
                     />
                     <TimeList
@@ -311,9 +375,11 @@ export function DepartDay() {
                 kind: "goods",
                 periods: ["早上"],
                 item: "芋ようかん等仲見世點心",
-                shop: { href: refs.mapsFunawaNakamise.href, label: "舟和 浅草 仲見世１號店" },
+                order: "要買",
+                shop: { href: foodPlaces.funawaNakamise.mapsHref, label: "舟和 浅草 仲見世１號店" },
+                address: foodPlaces.funawaNakamise.address,
                 walk: "在金龍山浅草寺表參道仲見世，不要另繞",
-                hours: "10:00–19:00，無休；仲見世各店時間不同",
+                hours: "10:00 起；須約 13:30–14:00 前回到大山",
                 price: "價格出發前再對",
                 when: "早上若走淺草寺，約 10:00 後於參道順路買；須約 13:30–14:00 前回到大山。",
               },
@@ -322,9 +388,10 @@ export function DepartDay() {
                 kind: "restaurant",
                 periods: ["早上"],
                 item: "海老天丼",
-                shop: { href: refs.mapsDaikokuya.href, label: "大黒家天麩羅 本店" },
-                walk: "雷門附近，傳法院通；由仲見世左轉約 1–2 分",
-                hours: "現行 11:00–20:00",
+                shop: { href: foodPlaces.daikokuya.mapsHref, label: "大黒家天麩羅 本店" },
+                address: foodPlaces.daikokuya.address,
+                walk: "雷門附近，步行約 1–2 分",
+                hours: "11:00 起；約 12:30 前離開浅草",
                 price: "售價出發前再對",
                 when: "11:00 後至約 12:30 離開浅草前。可能須排隊。",
                 share: [
@@ -339,9 +406,9 @@ export function DepartDay() {
                 item: "尚未買齊的伴手禮",
                 shop: { href: refs.mapsNaritaT2Souvenir.href, label: "Fa-So-La SOUVENIR 成田空港第2航廈サテライト店" },
                 walk: "T2 保安檢查後（國際線）",
-                hours: "7:30–21:30",
+                hours: "起飛登機前補完",
                 price: "售價出發前再對",
-                when: "約 17:22 到 T2 後、20:55 起飛前補買。不要當仙台盒裝的主買點。",
+                when: "報到入閘後、20:55 起飛前補買。不要當主買點。",
               },
             ]}
           />
@@ -382,6 +449,10 @@ export function DepartDay() {
           refs.mapsShisuiOutlet,
           refs.mapsOyamaYaesu,
           refs.mapsShisuiNaritaT2,
+          refs.jtaTaxFreeRefund,
+          refs.naritaTaxRefund,
+          refs.naritaInterDep,
+          refs.hkexpressCheckin,
         ]}
       />
     </DayPanel>

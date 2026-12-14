@@ -1,5 +1,5 @@
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
-import { MustBuy, RestaurantCardBody } from "../components/MustBuy";
+import { MustBuy, RestaurantCardBody, SignatureFood } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
@@ -11,6 +11,7 @@ import { TimelinePeriods } from "../components/Timeline";
 import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
+import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 
 const day = days[0];
@@ -34,15 +35,18 @@ export function ArriveDay() {
                     >
                       <RestaurantCardBody
                         name="たんや善治郎 仙台駅前本店"
+                        address={foodPlaces.zenjiroEkimae.address}
+                        mapsHref={foodPlaces.zenjiroEkimae.mapsHref}
                         hours="11:00–23:00，LO 22:30"
+                        order="厚切鹽燒定食"
                         share={[{ href: refs.zenjiroReview.href, label: refs.zenjiroReview.title }]}
                       >
                         <TimeList
                           times={[
-                            "JR仙台駅徒歩 1 分；由酒店走西口約 5–8 分（估算，含 5F）",
+                            "酒店西口徒歩約 5–8 分（估算，含 5F）",
                             "1 月 1 日定休",
-                            "1/10 週日不可預約，可能須排隊",
-                            "厚切鹽燒定食。售價出發前再對",
+                            "1/10 週日可能須排隊",
+                            "售價出發前再對",
                           ]}
                         />
                       </RestaurantCardBody>
@@ -55,15 +59,17 @@ export function ArriveDay() {
                     >
                       <RestaurantCardBody
                         name="味の牛たん喜助 駅前中央本店"
-                        hours="11:00–22:00，LO 21:30；可電話預約"
-                        price="牛たん焼定食 3枚6切 2,596 日圓（しお／たれ／みそ）"
+                        address={foodPlaces.kisukeEkimae.address}
+                        mapsHref={foodPlaces.kisukeEkimae.mapsHref}
+                        hours="11:00–22:00，LO 21:30"
+                        price="3枚6切 2,596 日圓（しお／たれ／みそ）"
+                        order="牛たん焼定食"
                         share={[{ href: refs.kisukeReview.href, label: refs.kisukeReview.title }]}
                       >
                         <TimeList
                           times={[
-                            "JR仙台駅西口徒歩 5 分",
+                            "酒店西口徒歩約 5–8 分（估算，含 5F）",
                             "元旦定休，不定休日有",
-                            "電話預約 022-265-2080",
                             "可選しお、たれ、みそ；價格已含稅",
                           ]}
                         />
@@ -221,20 +227,20 @@ export function ArriveDay() {
                 items: [
                   {
                     title: "ずんだ茶寮喝ずんだシェイク",
-                    description: "3F 喫茶 10:00–18:00，2F エクスプレス 9:00–19:30",
+                    description: "",
                     detail: (
                       <>
-                        <TimeNotice
-                          items={[
-                            { time: "9:00–21:00", role: "營業", note: "仙台駅 3F ずんだ小径店物販" },
-                            { time: "10:00–18:00", role: "喫茶", note: "3F（LO）" },
-                          ]}
+                        <SignatureFood
+                          name="ずんだシェイク" action="要點"
+                          image={foodPhotos.zundaMochi}
+                          address={foodPlaces.zundaKomichi.address}
+                          mapsHref={foodPlaces.zundaKomichi.mapsHref}
+                          price="S ¥420／T ¥530"
                         />
                         <TimeList
                           times={[
-                            "或 2F ずんだシェイクエクスプレス店外帶",
-                            "由酒店入站上樓，約 5–10 分（估算，含 5F）",
-                            "售價出發前再對",
+                            "酒店西口入仙台駅上樓（約 5–10 分，估算，含 5F）",
+                            "3F ずんだ小径店；逾時改 2F エクスプレス（至 19:30，出發前再對）",
                           ]}
                         />
                         <ShareLinks
@@ -246,57 +252,60 @@ export function ArriveDay() {
                         />
                       </>
                     ),
-                    image: foodPhotos.zundaMochi,
                     link: { href: refs.mapsZundaKomichi.href, label: "Google 地圖：酒店至ずんだ茶寮 ずんだ小径店" },
                   },
                   {
                     title: "阿部蒲鉾店本店吃笹かま／ひょうたん揚げ",
-                    description: "須 18:30 前；再轉去味太助",
+                    description: "",
                     detail: (
                       <>
+                        <SignatureFood
+                          name="笹かま／ひょうたん揚げ" action="要點"
+                          image={foodPhotos.sasaKamaboko}
+                          address={foodPlaces.abeHonten.address}
+                          mapsHref={foodPlaces.abeHonten.mapsHref}
+                          price="ひょうたん揚げ ¥400"
+                        />
                         <TimeNotice
                           items={[
-                            { time: "10:00–18:30", role: "營業", note: "ひょうたん揚げ，賣完即止；1本 400 日圓，出發前再對" },
-                            { time: "10:00–16:00", role: "受付", note: "手焼き體驗：1枚 400 日圓（含稅），約 10 分；抵達日若過 16:00 則趕不上" },
+                            { time: "16:00 前", role: "手焼き受付", note: "1枚 ¥400（稅込），約 10 分；抵達日若過 16:00 則趕不上" },
                           ]}
                         />
                         <TimeList
                           times={[
-                            "クリスロード商店街。由酒店步行約 5–8 分（估算；せんだい旅日和：あおば通駅徒歩約 5 分）",
-                            "本店元日休；1/10 週日有開",
-                            "駅 2F ひょうたん揚げ店已於 2021 年結束，不要去駅內店買現炸",
+                            "酒店西口沿クリスロード徒歩約 5–8 分（估算）",
+                            "ひょうたん揚げ至 18:30，賣完即止",
+                            "本店元日休；駅 2F 現炸店已於 2021 年結束，勿去駅內店",
                           ]}
                         />
                         <ShareLinks
                           links={[
                             { href: refs.abeHyotanSentabi.href, label: refs.abeHyotanSentabi.title },
-                            { href: refs.abeStore.href, label: refs.abeStore.title },
                             { href: refs.abeHyotanReview.href, label: refs.abeHyotanReview.title },
                           ]}
                         />
                       </>
                     ),
-                    image: foodPhotos.sasaKamaboko,
-                    link: { href: refs.mapsAbeHonten.href, label: "Google 地圖：酒店至阿部蒲鉾店本店" },
+                    link: { href: refs.mapsHotelAbeWalk.href, label: "Google 地圖：酒店步行至阿部蒲鉾店本店" },
                   },
                   {
                     title: "味太助本店吃牛舌定食",
-                    description: "傍晚；11:30–21:00，LO 20:30",
+                    description: "",
                     detail: (
                       <>
-                        <TimeNotice
-                          items={[
-                            { time: "17:30–18:00", role: "建議出發", note: "若由酒店出發，須趕 LO 20:30" },
-                          ]}
+                        <SignatureFood
+                          name="厚切牛舌定食" action="要點"
+                          image={foodPhotos.sendaiGyutan}
+                          address={foodPlaces.ajiTasuke.address}
+                          mapsHref={foodPlaces.ajiTasuke.mapsHref}
+                          price="定食 ¥2,900"
                         />
                         <TimeList
                           times={[
-                            "仙台駅徒歩約 25 分；地鐵勾当台公園駅徒歩約 3 分",
-                            "1/10 週日有開；星期二定休，不能改去 1/12",
-                            "吃完笹かま後續行至味太助",
-                            "走西口至仙台駅，乘南北線至勾当台公園駅，再步行約 3 分；門到門約 15–20 分（估算）",
-                            "定食為厚切牛舌、麥飯、テールスープ",
-                            "售價出發前再對。出發前致電 022-225-4641 確認四人可否入座；週日可能須排隊",
+                            "阿部本店徒歩約 11 分（700 公尺）",
+                            "星期二定休，不能改去 1/12",
+                            "定食：厚切牛舌、麥飯、テールスープ；料理 LO 20:30",
+                            "週日可能須排隊；售價出發前再對",
                           ]}
                         />
                         <ShareLinks
@@ -307,25 +316,22 @@ export function ArriveDay() {
                         />
                       </>
                     ),
-                    image: foodPhotos.sendaiGyutan,
-                    link: { href: refs.mapsHotelAjiTasuke.href, label: "Google 地圖：酒店至味太助本店" },
+                    link: { href: refs.mapsAbeAjiWalk.href, label: "Google 地圖：阿部本店步行至味太助本店" },
                   },
                   {
                     title: "仙台駅 2F 買喜久福、萩の月",
-                    description: "晚餐後至 21:00 前",
-                    price: "萩の月通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
+                    description: "",
+                    price: "通販 6個 ¥1,590／8個 ¥2,120；店頭價出發前再對",
                     detail: (
                       <>
-                        <TimeNotice
-                          items={[
-                            { time: "8:00–21:00", role: "營業", note: "喜久水庵 仙台駅2F北側；店頭價出發前再對" },
-                            { time: "8:00–21:00", role: "營業", note: "菓匠三全 おみやげ処せんだい1號店 2F" },
-                          ]}
-                        />
+                        <div className="signature-food-list">
+                          <SignatureFood name="喜久福" action="要買" image={foodPhotos.daifuku} address={foodPlaces.kikufukuSendai.address} mapsHref={foodPlaces.kikufukuSendai.mapsHref} price="¥150／個" />
+                          <SignatureFood name="萩の月" action="要買" address={foodPlaces.sanzenOmayage1.address} mapsHref={foodPlaces.sanzenOmayage1.mapsHref} price="通販 6個 ¥1,590／8個 ¥2,120" />
+                        </div>
                         <TimeList
                           times={[
-                            "酒店西口徒歩約 3 分入站",
-                            "包裝笹かま可在駅 2F おみやげ処補（阿部 2號、8號店）",
+                            "南北線：勾当台公園駅上車 → 仙台駅下車（1 站；時刻出發前再對）",
+                            "出閘上 2F；包裝笹かま可在おみやげ処補（阿部 2號、8號店）",
                           ]}
                         />
                         <ShareLinks
@@ -336,7 +342,7 @@ export function ArriveDay() {
                         />
                       </>
                     ),
-                    link: { href: refs.mapsKikufukuSendai.href, label: "Google 地圖：喜久水庵 仙台駅2F北側" },
+                    link: { href: refs.mapsAjiSendaiTransit.href, label: "Google 地圖：味太助本店地鐵至仙台駅" },
                   },
                 ],
               },
@@ -351,11 +357,13 @@ export function ArriveDay() {
                 kind: "goods",
                 periods: ["下午", "晚上"],
                 item: "ずんだシェイク",
+                order: "要點",
                 image: foodPhotos.zundaMochi,
-                shop: { href: refs.mapsZundaKomichi.href, label: "ずんだ茶寮 仙台駅ずんだ小径店" },
+                shop: { href: foodPlaces.zundaKomichi.mapsHref, label: "ずんだ茶寮 仙台駅ずんだ小径店" },
+                address: foodPlaces.zundaKomichi.address,
                 walk: "酒店西口徒歩約 3 分入站，再上 3F",
-                hours: "物販 9:00–21:00，喫茶 10:00–18:00（LO）；2F エクスプレス 9:00–19:30；須 18:30 前轉去阿部本店",
-                price: "價格出發前再對",
+                hours: "物販 9:00–21:00，喫茶 10:00–18:00（LO）；2F エクスプレス 9:00–19:30",
+                price: "S ¥420／T ¥530",
                 share: [{ href: refs.zundaKomichiReview.href, label: refs.zundaKomichiReview.title }],
               },
               {
@@ -363,12 +371,14 @@ export function ArriveDay() {
                 kind: "goods",
                 periods: ["晚上"],
                 item: "ひょうたん揚げ",
+                order: "要點",
                 image: foodPhotos.sasaKamaboko,
-                shop: { href: refs.mapsAbeHonten.href, label: "阿部蒲鉾店本店" },
-                walk: "せんだい旅日和：仙台駅徒歩約 10 分",
+                shop: { href: foodPlaces.abeHonten.mapsHref, label: "阿部蒲鉾店本店" },
+                address: foodPlaces.abeHonten.address,
+                walk: "酒店西口沿クリスロード徒歩約 5–8 分（估算）",
                 hours: "ひょうたん揚げ 10:00–18:30，賣完即止",
-                price: "1本 400 日圓（せんだい旅日和）；手焼き 1枚 400 日圓（稅込），受付 10:00–16:00",
-                when: "18:30 前到店。手焼き受付通常趕不上，以現炸為主。",
+                price: "ひょうたん揚げ ¥400；手焼き ¥400（稅込）",
+                when: "手焼き受付通常趕不上，以現炸為主。",
                 share: [{ href: refs.abeHyotanReview.href, label: refs.abeHyotanReview.title }],
               },
               {
@@ -376,10 +386,13 @@ export function ArriveDay() {
                 kind: "goods",
                 periods: ["下午", "晚上"],
                 item: "喜久福",
-                shop: { href: refs.mapsKikufukuSendai.href, label: "喜久水庵 仙台駅2F北側" },
+                order: "要買",
+                image: foodPhotos.daifuku,
+                shop: { href: foodPlaces.kikufukuSendai.mapsHref, label: "喜久水庵 仙台駅2F北側" },
+                address: foodPlaces.kikufukuSendai.address,
                 walk: "酒店西口徒歩約 3 分入站",
                 hours: "8:00–21:00",
-                price: "店頭價出發前再對",
+                price: "¥150／個",
                 share: [{ href: refs.kikufukuReview.href, label: refs.kikufukuReview.title }],
               },
               {
@@ -387,10 +400,12 @@ export function ArriveDay() {
                 kind: "goods",
                 periods: ["下午", "晚上"],
                 item: "萩の月",
-                shop: { href: refs.mapsSanzenOmayage1.href, label: "菓匠三全 おみやげ処せんだい1號店" },
+                order: "要買",
+                shop: { href: foodPlaces.sanzenOmayage1.mapsHref, label: "菓匠三全 おみやげ処せんだい1號店" },
+                address: foodPlaces.sanzenOmayage1.address,
                 walk: "酒店西口徒歩約 3 分入站，2F",
                 hours: "8:00–21:00",
-                price: "通販 6個入 1,590 日圓、8個入 2,120 日圓；店頭價出發前再對",
+                price: "通販 6個 ¥1,590／8個 ¥2,120；店頭價出發前再對",
                 share: [{ href: refs.hagiNoTsukiReview.href, label: refs.hagiNoTsukiReview.title }],
               },
             ]}
@@ -426,11 +441,11 @@ export function ArriveDay() {
           refs.zundaSaryo,
           refs.zundaShake,
           refs.sentabiZunda,
-          refs.abeStore,
           refs.abeHyotanSentabi,
           refs.kikufukuLivit,
           refs.sanzenStores,
           refs.hagiNoTsukiShop,
+          refs.mapsAbeAjiWalk,
           refs.mapsHotelAjiTasuke,
           refs.mapsHotelZenjiro,
           refs.mapsHotelKisuke,

@@ -35,14 +35,11 @@ export const TODO_DAY_VISIBILITY: Record<string, TodoDayVisibility> = {
         dayId: "tokyo",
         slot: "下午",
         slotOptionIds: [
-          "tokyo-afternoon-luggage-teamlab",
           "tokyo-afternoon-kitte-garden",
-          "tokyo-afternoon-teamlab-17",
+          "tokyo-afternoon-tokyo-tower",
         ],
         showWhen: [
           MAIN_TRIP_TAB,
-          "tokyo-afternoon-luggage-teamlab",
-          "tokyo-afternoon-teamlab-17",
         ],
       },
       {
@@ -59,7 +56,11 @@ export const TODO_DAY_VISIBILITY: Record<string, TodoDayVisibility> = {
       {
         dayId: "harry",
         slot: "晚上",
-        slotOptionIds: ["harry-evening-marunouchi"],
+        slotOptionIds: [
+          "harry-evening-marunouchi",
+          "harry-evening-illumilia",
+          "harry-evening-tokyo-tower",
+        ],
         showWhen: [MAIN_TRIP_TAB],
       },
       {
@@ -87,7 +88,7 @@ export const TODO_DAY_VISIBILITY: Record<string, TodoDayVisibility> = {
       {
         dayId: "juhyo",
         slot: "早上",
-        slotOptionIds: ["juhyo-weather-onsen-town"],
+        slotOptionIds: ["juhyo-weather-east-direct", "juhyo-weather-onsen-town"],
         showWhen: [MAIN_TRIP_TAB],
       },
     ],

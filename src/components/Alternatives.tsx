@@ -280,6 +280,8 @@ export type AlternativeActivityProps = {
   slot?: AlternativeSlotLabel;
   kind: AlternativeKind;
   link?: { href: string; label: string };
+  /** Hide this trip chip when one of these sibling option ids is selected. */
+  hideWhenSelected?: string[];
   children: ReactNode;
 };
 
@@ -319,11 +321,18 @@ export function periodTripTabState(args: {
   selectedId: string | null;
   selectedActivity: ReactElement<AlternativeActivityProps> | null;
 } {
-  const activities = periodTripActivities(args.supplements, args.label);
+  const allActivities = periodTripActivities(args.supplements, args.label);
   const selectedActivity =
     args.savedId == null
       ? null
-      : (activities.find((item) => item.props.id === args.savedId) ?? null);
+      : (allActivities.find((item) => item.props.id === args.savedId) ?? null);
+  const activities = allActivities.filter((item) => {
+    const hideWhen = item.props.hideWhenSelected;
+    if (!hideWhen?.length || !args.savedId) {
+      return true;
+    }
+    return !hideWhen.includes(args.savedId);
+  });
   return {
     activities,
     selectedId: selectedActivity ? selectedActivity.props.id : null,
@@ -808,6 +817,7 @@ export function AlternativeActivity({
   slot: slotProp,
   kind,
   link,
+  hideWhenSelected: _hideWhenSelected,
   children,
 }: AlternativeActivityProps) {
   const titleId = useId();

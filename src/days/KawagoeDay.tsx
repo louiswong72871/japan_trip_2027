@@ -1,6 +1,4 @@
-import { ConfirmableStatus } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
-import { DataTable } from "../components/DataTable";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { ShareLinks } from "../components/ShareLinks";
@@ -11,6 +9,7 @@ import { TimeNotice } from "../components/TimeNotice";
 import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
+import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 import { supportPhotos } from "../data/supportPhotos";
 
@@ -70,8 +69,8 @@ export function KawagoeDay() {
                                 <TimeNotice
                                   items={[
                                     { time: "6:00、12:00、15:00、18:00", role: "鳴鐘", note: "時の鐘每日" },
-                                    { time: "9:30–17:30", role: "營業", note: "川越まつり会館 10–3 月；入館至 17:00，一般 300 日圓；1/17 不是休館日" },
-                                    { time: "9:00–17:00", role: "營業", note: "本丸御殿；入館至 16:30，一般 100 日圓；週日開館" },
+                                    { time: "17:00 前", role: "会館入場", note: "川越まつり会館 10–3 月；一般 300 日圓；1/17 不是休館日" },
+                                    { time: "16:30 前", role: "御殿入場", note: "本丸御殿；一般 100 日圓；週日開館" },
                                   ]}
                                 />
                                 <TimeList
@@ -117,14 +116,13 @@ export function KawagoeDay() {
                               <>
                                 <TimeNotice
                                   items={[
-                                    { time: "9:30–16:00", role: "開園", note: "12–2 月；1/17（日）不是既定休園日" },
-                                    { time: "15:40 或 16:10 前", role: "建議到達", note: "回到南口巴士站；最遲 16:10" },
+                                    { time: "16:00 前", role: "要離園", note: "12–2 月冬日閉園；1/17（日）不是既定休園日" },
+                                    { time: "15:40 或 16:10 前", role: "要回南口", note: "南口巴士站；最遲 16:10" },
                                   ]}
                                 />
                                 <TimeList
                                   times={[
                                     "滯留南口一帶較穩。園路或結冰，穿防滑鞋，走主要園路，不要走未整備山路",
-                                    "為何改走：同線再北、比川越靜；比江之島少跨半個東京。冬日 16:00 閉園，不必留到晚上",
                                   ]}
                                 />
                               </>
@@ -165,7 +163,7 @@ export function KawagoeDay() {
                                   "南口步行約 3 分，普通至池袋，轉山手線至駒込，徒歩約 7–12 分",
                                   "現行一例：09:04 發、09:31 到庭園，乘換 1 次（車站至庭園約 27 分）",
                                   "門到門約 35–50 分（估算）",
-                                  "為何改走：離大山近，不重複 1/15 丸の內或 1/18 浅草。1/17 沒有庭園夜間點燈（六義園夜間至 2026-12-06）",
+                                  "1/17 沒有庭園夜間點燈（六義園夜間至 2026-12-06）",
                                 ]}
                               />
                             ),
@@ -180,7 +178,7 @@ export function KawagoeDay() {
                               <>
                                 <TimeNotice
                                   items={[
-                                    { time: "9:00–17:00", role: "開園", note: "兩園；入園至 16:30。年末年始休，1/17 有開" },
+                                    { time: "16:30 前", role: "要入園", note: "兩園入園截止；年末年始休" },
                                     { time: "11:00、14:00", role: "導覽", note: "週日免費庭園導覽，約 1 小時；天候或中止" },
                                   ]}
                                 />
@@ -219,6 +217,125 @@ export function KawagoeDay() {
                         ]}
                       />
                     </AlternativeActivity>
+                    <AlternativeActivity
+                      kind="trip"
+                      id="tokyo17-morning-nikko-rinnoji"
+                      tabLabel="日光輪王寺"
+                      tabDetail="日光山內・全日"
+                      title="全日改走日光山輪王寺（及順路東照宮）"
+                    >
+                      <Timeline
+                        items={[
+                          {
+                            kind: "transport",
+                            title: "由大山住宿出發至東武日光",
+                            description: "約 07:00–07:20（估算）",
+                            mustPay: mustPayItem("tokyo17", "nikko", "鐵路來回（大山↔東武日光；含特急時出發前再對）"),
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "南口步行約 3 分入大山駅。急行、快速、川越特急、準急都不停大山，先乘普通至池袋",
+                                  "池袋轉往北千住或淺草，再乘東武特急（けごん／スペーシア X 等）至東武日光",
+                                  "一例：趕淺草約 07:50–09:00 特急，東武日光約 09:40–11:10 到；門到門約 2.5–3.5 小時（估算，含步行、候車、轉乘）",
+                                  "特急要座席指定；運賃＋特急料出發前再對（淺草—東武日光特急一例 ~3,050–3,340 日圓）",
+                                  "1/17（日）臨時特急有無出發前再對東武",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsOyamaTobuNikko.href, label: "Google 地圖：大山駅至東武日光駅" },
+                          },
+                          {
+                            kind: "transport",
+                            title: "東武日光駅至山內",
+                            description: "世界遺產巴士或徒歩",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "東武巴士世界遺產めぐり：西參道／神橋／東照宮前等；運賃出發前再對",
+                                  "冬季路面結冰，留轉乘緩衝",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsTobuNikkoRinnoji.href, label: "Google 地圖：東武日光駅至輪王寺三佛堂" },
+                          },
+                          {
+                            title: "日光山 輪王寺（三佛堂・大猷院）",
+                            description: "午前至午後早",
+                            mustPay: mustPayItem("tokyo17", "nikko", "輪王寺券（三佛堂＋大猷院）（大人）"),
+                            price: "套票大人 900 日圓",
+                            detail: (
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "15:30", role: "受付終了", note: "11–3 月閉門 16:00；受付閉門 30 分前" },
+                                    { time: "13:30", role: "套票受付", note: "冬期輪王寺券（三佛堂＋大猷院）受付至 13:30" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "三佛堂單獨 400 日圓、大猷院單獨 550 日圓；兩處用套票 900 日圓",
+                                    "現金；先辦套票再入",
+                                    "是日光山輪王寺，不是仙台北山輪王寺",
+                                  ]}
+                                />
+                              </>
+                            ),
+                            link: { href: refs.nikkoRinnojiInfo.href, label: refs.nikkoRinnojiInfo.title },
+                          },
+                          {
+                            title: "日光東照宮（順路）",
+                            description: "輪王寺之後",
+                            mustPay: mustPayItem("tokyo17", "nikko", "日光東照宮（大人）"),
+                            price: "大人 1,600 日圓",
+                            detail: (
+                              <>
+                                <TimeNotice
+                                  items={[
+                                    { time: "15:30", role: "受付終了", note: "冬期受付閉門 30 分前" },
+                                  ]}
+                                />
+                                <TimeList
+                                  times={[
+                                    "山內徒歩圈；現金",
+                                    "時間不夠可只走輪王寺",
+                                  ]}
+                                />
+                              </>
+                            ),
+                            link: { href: refs.nikkoToshogu.href, label: refs.nikkoToshogu.title },
+                          },
+                          {
+                            title: "二荒山神社本社（順路・任意）",
+                            description: "短停",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "本社參拝無料；神苑另收費，出發前再對",
+                                  "受付閉門 30 分前",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.nikkoFutarasan.href, label: refs.nikkoFutarasan.title },
+                          },
+                          {
+                            kind: "transport",
+                            title: "東武日光回大山",
+                            description: "15:30 前後離山內較穩",
+                            detail: (
+                              <TimeList
+                                times={[
+                                  "冬閉門 16:00，預留下山與巴士回駅",
+                                  "特急回淺草／北千住後轉池袋，普通回大山；南口步行約 3 分",
+                                  "回程特急末班與星期日臨時便出發前再對；不要拖到閉門才離境",
+                                ]}
+                              />
+                            ),
+                            link: { href: refs.mapsOyamaTobuNikko.href, label: "Google 地圖：大山駅至東武日光駅" },
+                          },
+                        ]}
+                        idScope="tokyo17:早上:日光輪王寺"
+                      />
+                    </AlternativeActivity>
 
                   </>
                 ),
@@ -255,8 +372,7 @@ export function KawagoeDay() {
                         ]}
                       />
                     </AlternativeActivity>
-                    <AlternativeActivity kind="trip" id="tokyo17-afternoon-teamlab" tabLabel="teamLab" tabDetail="teamLab Planets" tabImage={supportPhotos.teamlabPlanets} title="1/15 未去成的 teamLab，改在本日下午">
-                      <ConfirmableStatus id="teamlab" />
+                    <AlternativeActivity kind="trip" id="tokyo17-afternoon-teamlab" tabLabel="teamLab" tabDetail="teamLab Planets" tabImage={supportPhotos.teamlabPlanets} title="本日下午改去 teamLab Planets">
                       <Timeline
                         items={[
                           {
@@ -346,7 +462,6 @@ export function KawagoeDay() {
                       </p>
                     </AlternativeActivity>
                     <AlternativeActivity kind="trip" id="tokyo17-evening-shibuya-sky" tabLabel="SHIBUYA SKY" tabDetail="SHIBUYA SKY" tabImage={supportPhotos.shibuyaSky} title="改在本日傍晚去 SHIBUYA SKY">
-                      <ConfirmableStatus id="sky" />
                       <Timeline
                         items={[
                           {
@@ -475,6 +590,7 @@ export function KawagoeDay() {
               },
               {
                 label: "下午",
+                continueMainFrom: "早上",
                 items: [
                 {
                 title: "蔵造りの町並み、時の鐘、午餐",
@@ -485,9 +601,9 @@ export function KawagoeDay() {
                     <TimeNotice
                       items={[
                         { time: "6:00、12:00、15:00、18:00", role: "鳴鐘", note: "時の鐘每日；免費" },
-                        { time: "10:00–18:00", role: "營業", note: "菓匠右門 時の鐘店買いも恋；年末年始以外無休" },
-                        { time: "9:30–17:30", role: "營業", note: "川越まつり会館 10–3 月；入館至 17:00，一般 300 日圓；1/17 不是休館日" },
-                        { time: "9:00–17:00", role: "營業", note: "本丸御殿；入館至 16:30，一般 100 日圓；週日開館" },
+                        { time: "18:00 前", role: "要買完", note: "菓匠右門 時の鐘店買いも恋；年末年始以外無休" },
+                        { time: "17:00 前", role: "会館入場", note: "川越まつり会館 10–3 月；一般 300 日圓；1/17 不是休館日" },
+                        { time: "16:30 前", role: "御殿入場", note: "本丸御殿；一般 100 日圓；週日開館" },
                       ]}
                     />
                     <TimeList
@@ -577,7 +693,9 @@ export function KawagoeDay() {
                 kind: "goods",
                 periods: ["早上"],
                 item: "いも恋",
-                shop: { href: refs.mapsUmonToki.href, label: "菓匠右門 時の鐘店" },
+                order: "要買",
+                shop: { href: foodPlaces.umonToki.mapsHref, label: "菓匠右門 時の鐘店" },
+                address: foodPlaces.umonToki.address,
                 walk: "在時の鐘旁，蔵造りの町並み順路",
                 hours: "10:00–18:00，年末年始以外無休",
                 price: "公式 5個入 1,250 日圓、10個入 2,600 日圓（稅込）；店頭出發前再對",
@@ -587,43 +705,6 @@ export function KawagoeDay() {
           />
         }
       />
-      <section className="mt-8" aria-labelledby="tokyo17-rejected">
-        <h2 id="tokyo17-rejected" className="text-lg font-bold">
-          未寫入行程的比較
-        </h2>
-        <div className="mt-3">
-          <DataTable
-            columns={["方案", "門到門（現行估）", "結論"]}
-            rows={[
-              [
-                "江之島（可加鎌倉）",
-                "車站約 1 小時 32 分、3 次轉乘、IC 1,005 日圓；加步行與橋約 1 小時 50 分–2 小時 10 分。回程一例 19:36–21:06。湘南の宝石 2026-12-01 至 2027-02-28，1/16 起 17:30 點燈；1/17 結束時刻未寫死。岩屋 9:00–17:00，大人 500 日圓；夜間苑 500、塔 800 日圓。",
-                "不採納。比川越遠約一倍，要跨城。前一晚是哈利波特，翌日早浅草與成田。",
-              ],
-              [
-                "長瀞",
-                "約 2 小時 2 分、4 次轉乘、IC 1,462 日圓。末班現行 21:44 發、翌日 00:05 到大山。こたつ舟 2027 官方檔期未公布。岩畳或結冰。",
-                "不採納當行程頁。太遠、轉太多；船班出發前再對。",
-              ],
-              [
-                "嵐山渓谷",
-                "至武蔵嵐山駅約 1 小時 7 分、IC 743 日圓；再徒步約 35–50 分或巴士加步行。2026-09 土砂崩，遊歩道一部通行止、重開未定。1 月 BBQ 場多半休。",
-                "不採納。冬季風險與封路。",
-              ],
-              [
-                "等々力渓谷",
-                "車站約 46 分、IC 589 日圓。谷約 1 公里；11–2 月日本庭園 9:00–16:30（1/17 有開）。園路不平，無夜間照明，天黑勿入；或結冰。",
-                "不採納當全日。太短，且要往南跨城。",
-              ],
-              [
-                "深大寺",
-                "約 1 小時 5–11 分（含巴士）、IC 約 816–879 日圓。冬日開門 6:00、閉門 17:00。",
-                "不採納。又是寺院與蕎麥，功能近川越，跨城較遠。",
-              ],
-            ]}
-          />
-        </div>
-      </section>
       <SourceList
         links={[
           refs.tojoLine,
@@ -678,28 +759,22 @@ export function KawagoeDay() {
           refs.yahooOyamaShinrin,
           refs.yahooShinrinOyama,
           refs.yahooOyamaFurukawa,
-          refs.yahooOyamaEnoshima,
-          refs.yahooOyamaNagatoro,
           refs.kyuFurukawaOfficial,
           refs.rikugienOfficial,
           refs.rikugienLighting,
           refs.nezuHours,
-          refs.enoshimaHoseki,
-          refs.ranzanClosure,
-          refs.nagatoroKotatsu,
-          refs.todorokiOfficial,
-          refs.jindaijiOfficial,
           refs.mapsOyamaShinrin,
           refs.mapsShinrinSouth,
           refs.mapsOyamaFurukawa,
           refs.mapsFurukawaRikugien,
           refs.mapsRikugienNezu,
-          refs.mapsOyamaEnoshima,
-          refs.mapsOyamaNagatoro,
-          refs.mapsOyamaTodoroki,
-          refs.mapsOyamaJindaiji,
-          refs.mapsOyamaRanzan,
-          refs.mapsOyamaKamakura,
+          refs.nikkoRinnoji,
+          refs.nikkoRinnojiInfo,
+          refs.nikkoToshogu,
+          refs.nikkoFutarasan,
+          refs.tobuNikkoLtdExp,
+          refs.mapsOyamaTobuNikko,
+          refs.mapsTobuNikkoRinnoji,
         ]}
       />
     </DayPanel>

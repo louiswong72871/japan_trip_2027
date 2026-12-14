@@ -20,9 +20,30 @@ export type MorningRouteDef = {
  */
 export const morningRoutes: readonly MorningRouteDef[] = [
   { dayId: "arrive", slot: "早上", label: "龍運 A41 往機場 T2", todoId: "route-arrive" },
-  { dayId: "ginzan", slot: "下午", label: "高速巴士往山形", todoId: "route-ginzan" },
+  { dayId: "ginzan", slot: "早上", label: "仙山線往山寺", todoId: "route-ginzan" },
+  {
+    dayId: "ginzan",
+    slot: "早上",
+    label: "仙台輪王寺",
+    todoId: "route-ginzan-rinno",
+    optionIds: ["ginzan-morning-sendai-rinnoji"],
+  },
   { dayId: "fox", slot: "早上", label: "新幹線往白石蔵王駅", todoId: "route-fox" },
+  {
+    dayId: "fox",
+    slot: "早上",
+    label: "東北本線往白石駅",
+    todoId: "route-fox-tohoku",
+    optionIds: ["fox-morning-tohoku-citizen-bus"],
+  },
   { dayId: "juhyo", slot: "早上", label: "Z90 往蔵王温泉", todoId: "route-juhyo" },
+  {
+    dayId: "juhyo",
+    slot: "早上",
+    label: "東口 76番直達往蔵王温泉",
+    todoId: "route-juhyo-direct",
+    optionIds: ["juhyo-weather-east-direct"],
+  },
   { dayId: "donto", slot: "早上", label: "仙石線至松島海岸", todoId: "route-donto" },
   { dayId: "tokyo", slot: "早上", label: "仙台駅至東京駅", todoId: "route-tokyo" },
   { dayId: "harry", slot: "早上", label: "大山至豊島園", todoId: "route-harry" },
@@ -40,6 +61,13 @@ export const morningRoutes: readonly MorningRouteDef[] = [
     label: "由大山住宿出發至旧古河庭園",
     todoId: "route-tokyo17-yanaka",
     optionIds: ["tokyo17-morning-yanaka"],
+  },
+  {
+    dayId: "tokyo17",
+    slot: "早上",
+    label: "大山至東武日光（輪王寺）",
+    todoId: "route-tokyo17-nikko",
+    optionIds: ["tokyo17-morning-nikko-rinnoji"],
   },
   { dayId: "depart", slot: "早上", label: "大山至浅草", todoId: "route-depart" },
   {

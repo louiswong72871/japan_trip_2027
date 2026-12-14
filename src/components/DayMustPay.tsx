@@ -81,9 +81,9 @@ function moneyRecordNote(item: MustPayItem): string | undefined {
   if (!item.note) {
     return undefined;
   }
-  // Cash payment is marked left of the name; do not also trail （現場現金）.
-  if (item.cash && /現金/.test(item.note)) {
-    return undefined;
+  // Keep cash as unstyled note text; do not use a highlighted badge.
+  if (item.cash && item.note === "現場現金") {
+    return "現金";
   }
   return item.note;
 }
@@ -101,7 +101,6 @@ function MoneyItemRow({
   return (
     <li>
       <span className="day-must-pay-purpose">
-        {item.cash ? <span className="day-must-pay-cash">現金</span> : null}
         {item.href ? <TextLink href={item.href}>{markStations(item.purpose)}</TextLink> : markStations(item.purpose)}
       </span>
       <span className="day-must-pay-value">
@@ -239,8 +238,19 @@ export function DayMoneySection() {
   const options = useSelectedOptions();
   const record = useMoneyRecord();
   const view = dayMoneyView(day.id, options, record.records);
+  const tripOpen = record.open && record.focusDay === null;
   return (
     <section className="day-money" aria-labelledby={`money-${day.id}`}>
+      <button
+        type="button"
+        className="day-money-trip-btn"
+        aria-haspopup="dialog"
+        aria-expanded={tripOpen}
+        aria-pressed={tripOpen}
+        onClick={() => record.openTrip()}
+      >
+        費用紀錄
+      </button>
       <button
         type="button"
         className="day-must-pay-trigger"
@@ -256,25 +266,6 @@ export function DayMoneySection() {
         </span>
       </button>
     </section>
-  );
-}
-
-export function DayMenuMoneyButton({ onOpen }: { onOpen?: () => void } = {}) {
-  const record = useMoneyRecord();
-  return (
-    <button
-      type="button"
-      className="day-menu-money-btn"
-      aria-haspopup="dialog"
-      aria-expanded={record.open}
-      aria-pressed={record.open}
-      onClick={() => {
-        onOpen?.();
-        record.openTrip();
-      }}
-    >
-      <span className="day-menu-money-label">費用紀錄</span>
-    </button>
   );
 }
 

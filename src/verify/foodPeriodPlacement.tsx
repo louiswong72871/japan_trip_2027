@@ -17,6 +17,7 @@ import { SelectedTimesProvider } from "../hooks/useSelectedTimes";
 import { MoneyRecordProvider } from "../hooks/useMoneyRecord";
 import { TodosProvider } from "../hooks/useTodos";
 import { includesText } from "./visibleText";
+import { SELECTED_OPTIONS_STORAGE_KEY } from "../data/selectedOptions";
 
 function providers(children: ReactNode) {
   return (
@@ -88,8 +89,8 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const ginzanEvening = block(ginzan, "晚上") ?? "";
   expect(
     failures,
-    ginzanOrder[0] === "下午" && !ginzanOrder.includes("早上"),
-    `Ginzan first period must be 下午 and must not invent a 早上 heading for restaurants, got ${ginzanOrder.join("→") || "(none)"}`,
+    ginzanOrder.join("→") === "早上→下午→晚上",
+    `Ginzan period order should be 早上→下午→晚上 (山寺 morning), got ${ginzanOrder.join("→") || "(none)"}`,
   );
   expect(
     failures,
@@ -100,8 +101,12 @@ export function runFoodPeriodPlacementChecks(): string[] {
   );
   expect(
     failures,
-    ginzanMorning === "",
-    "Ginzan must not render a 早上 period for restaurants or food",
+    ginzanMorning.includes("立石寺") &&
+      !ginzanMorning.includes("period-foods") &&
+      !ginzanMorning.includes("玉こんにゃく") &&
+      !ginzanMorning.includes("伊豆の華") &&
+      !ginzanMorning.includes("利久"),
+    "Ginzan 早上 is 山寺 itinerary and must not hold restaurant/food cards",
   );
   expect(
     failures,
@@ -174,6 +179,11 @@ export function runFoodPeriodPlacementChecks(): string[] {
   );
   expect(
     failures,
+    arriveEvening.includes("signature-food") && arriveEvening.includes("厚切牛舌定食"),
+    "Arrive 晚上 signature dishes should render in signature-food containers",
+  );
+  expect(
+    failures,
     !beforeFirstPeriod(arrive).includes("ずんだ") && !beforeFirstPeriod(arrive).includes("period-foods"),
     "Arrive food must not appear before the first period heading",
   );
@@ -217,6 +227,25 @@ export function runFoodPeriodPlacementChecks(): string[] {
     failures,
     foxAfternoon.includes("food-banner-list") && !foxAfternoon.includes("restaurant-options-grid"),
     "Fox souvenir goods should stay checkable in the single-column goods list, not the restaurant grid",
+  );
+
+  const foxEvening = block(fox, "晚上") ?? "";
+  const foxEveningSupplementAt = foxEvening.indexOf('class="period-supplements"');
+  const foxEveningMain = foxEveningSupplementAt < 0 ? foxEvening : foxEvening.slice(0, foxEveningSupplementAt);
+  const foxEveningSupplement = foxEveningSupplementAt < 0 ? "" : foxEvening.slice(foxEveningSupplementAt);
+  expect(
+    failures,
+    foxEveningMain.includes("せり草庵吃芹鍋") &&
+      foxEveningSupplement.includes("たんや善治郎 仙台駅前本店") &&
+      foxEveningSupplement.includes("ブランドーム本店"),
+    "Fox 晚上 keeps せり草庵 as main dinner, with 善治郎 and 閣 ブランドーム本店 as evening supplements",
+  );
+  expect(
+    failures,
+    foxEveningSupplement.includes("せり草庵滿座，改去牛たん料理 閣 ブランドーム本店") &&
+      !foxEveningMain.includes("ブランドーム") &&
+      foxEveningSupplement.includes("たんタタキ"),
+    "Fox evening 閣 ブランドーム本店 backup card (fox-evening-kaku) stays in the 晚上 supplement, not the main timeline",
   );
 
   const tokyo = renderDay(<TokyoDay />);
@@ -266,40 +295,76 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const skyCard = "SHIBUYA SKY 日時指定券";
   expect(
     failures,
-    beforeFirstPeriod(tokyo).includes("day-top-alerts") &&
-      beforeFirstPeriod(tokyo).includes("1/15 はやぶさ指定席 e票") &&
-      !hasConfirmCardTitle(beforeFirstPeriod(tokyo), teamlabCard) &&
-      hasConfirmCardTitle(tokyoAfternoon, teamlabCard) &&
+    !beforeFirstPeriod(tokyo).includes("day-top-alerts") &&
+      !hasConfirmCardTitle(tokyo, teamlabCard) &&
+      !hasConfirmCardTitle(tokyo, "1/15 はやぶさ指定席 e票") &&
+      !hasConfirmCardTitle(tokyo, "東京住宿（大山駅南口 Airbnb）") &&
       tokyoAfternoon.includes("官網日時指定預購") &&
+      tokyo.includes("2026-12-15 10:00（日本時間）開賣") &&
+      tokyo.includes("電郵尚未找到訂房確認") &&
       !tokyo.includes("交通／條件提醒"),
-    "Tokyo hayabusa stays in day-top alerts; teamLab confirmation sits inside the selected afternoon activity, not as a day-level reminder",
+    "Tokyo day page has no 確認／否決 cards; afternoon tabs/timeline keep teamLab booking notes, and hayabusa/Airbnb notes stay in itinerary steps",
   );
   expect(
     failures,
-    beforeFirstPeriod(harry).includes("哈利波特影城官方 Standard 票") &&
-      !hasConfirmCardTitle(beforeFirstPeriod(harry), skyCard) &&
-      hasConfirmCardTitle(harryEvening, skyCard) &&
+    !tokyo.includes("tokyo-afternoon-luggage-teamlab") &&
+      !tokyo.includes("tokyo-afternoon-teamlab-17") &&
+      !tokyo.includes(">先寄行李") &&
+      tokyoAfternoon.includes("東京鐵塔") &&
+      tokyoAfternoon.includes("KITTE"),
+    "Tokyo 1/15 afternoon alts are KITTE and 東京鐵塔 only; luggage and 改 1/17 tabs are gone",
+  );
+  expect(
+    failures,
+    (block(tokyo, "晚上") ?? "").includes("SHIBUYA SKY") &&
+      (block(tokyo, "晚上") ?? "").includes("ILLUMILIA") &&
+      (block(tokyo, "晚上") ?? "").includes("鐵塔夜景"),
+    "Tokyo 1/15 evening alts include SHIBUYA SKY, ILLUMILIA, and 鐵塔夜景",
+  );
+  expect(
+    failures,
+    (block(harry, "晚上") ?? "").includes("丸の内燈飾") &&
+      (block(harry, "晚上") ?? "").includes("ILLUMILIA") &&
+      (block(harry, "晚上") ?? "").includes("鐵塔夜景"),
+    "Harry 1/16 evening alts match the shared set: 丸の内、ILLUMILIA、鐵塔夜景",
+  );
+  expect(
+    failures,
+    tokyo.includes("/food/maisen-hirekatsu"),
+    "Tokyo ヒレかつサンド MustBuy wires the local food photo",
+  );
+  expect(
+    failures,
+    !beforeFirstPeriod(harry).includes("day-top-alerts") &&
+      !hasConfirmCardTitle(harry, "哈利波特影城官方 Standard 票") &&
+      !hasConfirmCardTitle(harry, skyCard) &&
       harryEvening.includes("日時指定券") &&
+      harryMorning.includes("官方 Standard 票") &&
       !harry.includes("交通／條件提醒"),
-    "Harry Studio ticket stays in day-top alerts; SHIBUYA SKY confirmation sits inside the selected evening activity",
+    "Harry day page has no 確認／否決 cards; Studio stays morning main line and SKY ticket note stays on the evening timeline",
   );
   expect(
     failures,
-    !beforeFirstPeriod(depart).includes("1/18 Skyliner 時刻與取位") &&
-      departAfternoon.includes("1/18 Skyliner 時刻與取位") &&
+    !beforeFirstPeriod(depart).includes("day-top-alerts") &&
+      !hasConfirmCardTitle(depart, "1/18 Skyliner 時刻與取位") &&
+      !hasConfirmCardTitle(depart, "東京住宿（大山駅南口 Airbnb）") &&
       departAfternoon.includes("Skyliner 時刻表") &&
+      departAfternoon.includes("全車指定席，要先取位") &&
+      departAfternoon.includes("現行平日表，出發前再對") &&
       !depart.includes("交通／條件提醒"),
-    "Depart Skyliner confirmation sits inside the selected 浅草寺 afternoon panel, with no leftover reminder heading",
+    "Depart day page has no 確認／否決 cards; Skyliner selectable times and 出發前再對 stay on the afternoon timeline",
   );
 
   const kawagoe = renderDay(<KawagoeDay />);
   expect(
     failures,
     !beforeFirstPeriod(kawagoe).includes("day-top-alerts") &&
+      !hasConfirmCardTitle(kawagoe, teamlabCard) &&
+      !hasConfirmCardTitle(kawagoe, skyCard) &&
       !kawagoe.includes("1/17 ジブリ美術館") &&
       !kawagoe.includes("1/17 初場所") &&
       !kawagoe.includes("交通／條件提醒"),
-    "Kawagoe no longer shows optional sumo/Ghibli/teamLab/SKY tickets as day-level alerts; those options are gone or only appear inside the selected activity",
+    "Kawagoe has no day-level or tab 確認／否決 cards for sumo/Ghibli/teamLab/SKY; those stay as choosable tabs or are absent",
   );
   expect(
     failures,
@@ -310,29 +375,90 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const busCard = "1/11 高速巴士時刻";
   expect(
     failures,
-    !hasConfirmCardTitle(beforeFirstPeriod(ginzan), busCard) &&
+    !hasConfirmCardTitle(ginzan, busCard) &&
+      !hasConfirmCardTitle(ginzan, "KKday 183402 銀山溫泉夜景半日遊") &&
       !beforeFirstPeriod(ginzan).includes("下訂 1/11 KKday 183402") &&
       !beforeFirstPeriod(ginzan).includes("出發前再對 1/11 高速巴士時刻") &&
-      hasConfirmCardTitle(ginzanAfternoon, busCard) &&
-      ginzanAfternoon.includes("KKday 183402"),
-    "Ginzan bus-time confirm sits inside the selected visit-mode panel; KKday and bus11 todos stay off day 紀錄",
+      ginzanAfternoon.includes("KKday 183402") &&
+      ginzan.includes("土日祝高速巴士時刻"),
+    "Ginzan day page has no bus/KKday 確認／否決 cards; tour tabs and timeline keep official bus link and KKday itinerary",
   );
 
   const juhyo = renderDay(<JuhyoDay />);
-  const juhyoMorning = block(juhyo, "早上") ?? "";
   const juhyoTransportCard = "1/13 樹冰交通";
+  const juhyoBefore = beforeFirstPeriod(juhyo);
   expect(
     failures,
-    beforeFirstPeriod(juhyo).includes("出發前要查") &&
-      !beforeFirstPeriod(juhyo).includes("不保證看到完整樹冰") &&
-      !hasConfirmCardTitle(beforeFirstPeriod(juhyo), juhyoTransportCard) &&
-      hasConfirmCardTitle(juhyoMorning, juhyoTransportCard) &&
-      beforeFirstPeriod(juhyo).includes("樹冰定於 1/13 日間自行，交通尚未安排") &&
-      !juhyo.includes("交通／條件提醒"),
-    "Juhyo transport confirm sits inside the selected 樹冰 morning panel; 出發前要查 stays day-level without the 不保證 Callout; 樹冰 紀錄 todo remains when 樹冰 is selected",
+    juhyoBefore.includes("出發前要查") &&
+      !juhyoBefore.includes("不保證看到完整樹冰") &&
+      juhyoBefore.includes("樹冰定於 1/13 日間自行，交通尚未安排"),
+    "Juhyo 出發前要查 stays day-level without the 不保證 Callout; 樹冰 紀錄 todo remains when 樹冰 is selected",
+  );
+  expect(
+    failures,
+    !hasConfirmCardTitle(juhyo, juhyoTransportCard) && !juhyo.includes(juhyoTransportCard),
+    "Juhyo no longer shows the 樹冰交通 confirm card",
+  );
+  expect(
+    failures,
+    includesText(juhyo, "高速巴士往山形") &&
+      includesText(juhyo, "Z90 往蔵王温泉") &&
+      includesText(juhyo, "C2 回山形站"),
+    "Juhyo itinerary keeps highway bus / Z90 / C2 transport steps",
+  );
+  expect(
+    failures,
+    !juhyo.includes("交通／條件提醒"),
+    "Juhyo must not render a 交通／條件提醒 section",
   );
 
   const donto = renderDay(<DontoDay />);
+  expect(
+    failures,
+    !beforeFirstPeriod(fox).includes("day-top-alerts") &&
+      !hasConfirmCardTitle(fox, "1/12 狐狸村交通") &&
+      !fox.includes("交通／條件提醒"),
+    "Fox day page has no fox-transport 確認／否決 card; morning route choice stays in period tabs",
+  );
+  expect(
+    failures,
+    !hasConfirmCardTitle(donto, "1/14 こうは當日有開") &&
+      !hasConfirmCardTitle(donto, "1/14 松焚祭時刻與臨時交通") &&
+      donto.includes("022-353-3588") &&
+      donto.includes("松焚祭") &&
+      !donto.includes("交通／條件提醒"),
+    "Donto day page has no koha/donto-traffic 確認／否決 cards; phone and festival notes stay in the timeline",
+  );
+  const dontoMorning = block(donto, "早上") ?? "";
+  expect(
+    failures,
+    includesText(dontoMorning, "朝市短停") &&
+      includesText(dontoMorning, "酒店出發，乘仙石線至松島海岸") &&
+      includesText(dontoMorning, "かき松島こうは吃生蠔／烤蠔") &&
+      !includesText(dontoMorning, "出發前短停仙台朝市，再去松島蠔"),
+    "Donto 1/14 早上 keeps 仙石線→こうは as the main timeline, with 朝市短停 offered as a period trip tab",
+  );
+  let dontoAsaichiMorning = "";
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(SELECTED_OPTIONS_STORAGE_KEY, JSON.stringify({ "donto:早上": "donto-morning-asaichi" }));
+    dontoAsaichiMorning = block(renderDay(<DontoDay />), "早上") ?? "";
+    window.localStorage.removeItem(SELECTED_OPTIONS_STORAGE_KEY);
+  }
+  expect(
+    failures,
+    includesText(dontoAsaichiMorning, "出發前短停仙台朝市，再去松島蠔") &&
+      includesText(dontoAsaichiMorning, "仙台朝市短停") &&
+      includesText(dontoAsaichiMorning, "回あおば通駅，乘仙石線至松島海岸") &&
+      includesText(dontoAsaichiMorning, "かき松島こうは吃生蠔／烤蠔"),
+    "Donto 1/14 早上 朝市短停 tab (donto-morning-asaichi) runs 酒店→仙台朝市短停→仙石線→こうは",
+  );
+  expect(
+    failures,
+    !hasConfirmCardTitle(arrive, "去程與回程航班") &&
+      !hasConfirmCardTitle(arrive, "仙台酒店 1/10–15") &&
+      !arrive.includes("day-top-alerts"),
+    "Arrive day page has no flights/hotel 確認／否決 cards",
+  );
   const dayPages = [arrive, ginzan, fox, tokyo, harry, depart, kawagoe, juhyo, donto];
   expect(
     failures,

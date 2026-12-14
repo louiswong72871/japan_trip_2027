@@ -99,6 +99,16 @@ export const prepGroups: PrepGroup[] = [
     ],
   },
   {
+    id: "local-buy",
+    title: "當地要買",
+    items: [
+      {
+        id: "nerunoda",
+        label: "House ネルノダ 睡眠＋疲労感ケア（便利店、藥妝）",
+      },
+    ],
+  },
+  {
     id: "camera",
     title: "若帶相機",
     items: [

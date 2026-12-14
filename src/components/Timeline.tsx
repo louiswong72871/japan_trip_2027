@@ -326,6 +326,13 @@ export function TimelinePeriods({
         const hideContinuedMain = Boolean(
           priorTrip && priorTrip.activities.length > 0 && priorTrip.selectedActivity != null,
         );
+        // Selecting a morning trip alternative hides the continued period's main
+        // line (and that period entirely when it has no own trip tabs), so a
+        // full-day morning option does not leave an empty afternoon heading or
+        // dangling Kawagoe/Ginzan afternoon chips.
+        if (hideContinuedMain) {
+          return null;
+        }
         const morningRoute = resolveMorningRoute(day.id, label, options.selectedId(day.id, label));
         return (
           <section key={label} className="period-block" data-period={label}>

@@ -74,7 +74,7 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "1/13 樹冰交通",
     pendingKind: "unarranged",
     defaultStatus: "pending",
-    canvasNote: "現行平日表，出發前再對 2027年1月；仙台東口冬季直達巴士 2026-27 季尚未公布，不能當可訂",
+    canvasNote: "現行平日表，出發前再對 2027年1月；冬季直達巴士 2026-12-19～2027-03-14 已公布（座席指定予約制）",
     href: refs.busSy.href,
     linkLabel: "高速巴士時刻",
     appearsIn: ["juhyo"],

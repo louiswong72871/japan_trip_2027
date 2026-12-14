@@ -1,6 +1,5 @@
-import { DayTopAlerts } from "../components/ConfirmableStatus";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
-import { MustBuy, RestaurantCardBody } from "../components/MustBuy";
+import { MustBuy, RestaurantCardBody, SignatureFood } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { ShareLinks } from "../components/ShareLinks";
 import { SourceList } from "../components/SourceList";
@@ -11,6 +10,7 @@ import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
+import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 
 const day = days[2];
@@ -18,16 +18,22 @@ const day = days[2];
 export function FoxDay() {
   return (
     <DayPanel day={day}>
-      <DayTopAlerts ids={["fox-transport"]} />
       <DaySchedule
         alternatives={
           <AlternativeSlots
+            mainTabLabels={{ 早上: "新幹線＋循環巴士" }}
+            mainTabDetails={{ 早上: "白石蔵王駅、循環巴士" }}
             supplements={[
               {
                 label: "早上",
                 children: (
-                  <>
-                    <p className="text-base">另一路線：東北本線＋市民巴士（火／金）</p>
+                  <AlternativeActivity
+                    kind="trip"
+                    id="fox-morning-tohoku-citizen-bus"
+                    tabLabel="東北本線＋市民巴士"
+                    tabDetail="火／金"
+                    title="東北本線＋市民巴士"
+                  >
                     <Timeline
                       items={[
                         {
@@ -53,7 +59,7 @@ export function FoxDay() {
                         {
                           title: "東北本線往白石駅",
                           description: "06:27–07:15",
-                          price: "普通運賃出發前再對",
+                          mustPay: mustPayItem("fox", "tohoku", "東北本線普通運賃（仙台→白石）"),
                           detail: (
                             <TimeList
                               times={[
@@ -69,7 +75,7 @@ export function FoxDay() {
                         {
                           title: "市民巴士往狐狸村",
                           description: "07:58–08:43",
-                          price: "一般 200 日圓，車內無找續",
+                          mustPay: mustPayItem("fox", "tohoku", "市民巴士（白石駅→狐狸村）（一般）"),
                           detail: (
                             <>
                               <TimeNotice
@@ -80,7 +86,7 @@ export function FoxDay() {
                               <TimeList
                                 times={[
                                   "白石市民巴士「きゃっするくん」福岡線 第 3 便；只火、金延伸至キツネ村",
-                                  "1/12 星期二有開。祝日及 12/29–1/3 運休",
+                                  "祝日及 12/29–1/3 運休",
                                   "白石駅 07:58 開，キツネ村 08:43 到。不須預約",
                                   "錯過 07:58 沒有下一班早上市民巴士到村；改回主線乘新幹線趕 10:15 循環巴士，或改乘的士",
                                 ]}
@@ -92,20 +98,22 @@ export function FoxDay() {
                         {
                           title: "狐狸村",
                           description: "09:00–15:00",
-                          mustPay: mustPayItem("fox", "main", "狐狸村入場"),
+                          mustPay: mustPayItem("fox", "tohoku", "狐狸村入場"),
                           detail: (
                             <>
                               <TimeNotice
                                 items={[
-                                  { time: "9:00–16:00", role: "營業", note: "冬季" },
                                   { time: "15:30", role: "最終入場" },
-                                  { time: "15:00", role: "離場", note: "必須離場趕末班循環巴士" },
+                                  { time: "水曜", role: "定休", note: "出發前再對" },
+                                  { time: "15:00 前", role: "要離開", note: "必須離場趕末班循環巴士" },
                                 ]}
                               />
                               <TimeList
                                 times={[
                                   "無前售票，個人不用預約",
                                   "暴風雪可縮短；雨天照常",
+                                  "公車班次疏",
+                                  "不要亂摸、追、手餵；用園方飼料",
                                   "自備午餐",
                                 ]}
                               />
@@ -115,6 +123,7 @@ export function FoxDay() {
                         {
                           title: "回程接主線末班循環巴士",
                           description: "15:00 開，15:36 到白石蔵王駅",
+                          mustPay: mustPayItem("fox", "tohoku", "循環巴士回白石蔵王駅（大人）"),
                           detail: (
                             <TimeList
                               times={[
@@ -131,9 +140,9 @@ export function FoxDay() {
                     <p className="text-base">
                       公共交通未能成行時，可改查
                       <TextLink href={refs.kkdayFoxPrivate.href}>KKday 23981</TextLink>
-                      包車半日（尚未下訂。2027年1月檔期未公布，現行參考，出發前再對）
+                      包車半日（尚未下訂。2027年1月檔期未公布，出發前再對）
                     </p>
-                  </>
+                  </AlternativeActivity>
                 ),
               },
               {
@@ -143,22 +152,45 @@ export function FoxDay() {
                     <AlternativeActivity
                       kind="restaurant"
                       id="fox-evening-zenjiro"
-                      title="せり草庵滿座或未預約到，改去たんや善治郎駅前本店"
+                      title="せり草庵滿座，改去たんや善治郎駅前本店"
                       link={{ href: refs.mapsHotelZenjiro.href, label: "Google 地圖：酒店步行至善治郎駅前本店" }}
                     >
                       <RestaurantCardBody
                         name="たんや善治郎 仙台駅前本店"
+                        address={foodPlaces.zenjiroEkimae.address}
+                        mapsHref={foodPlaces.zenjiroEkimae.mapsHref}
                         hours="11:00–23:00，LO 22:30"
                         share={[{ href: refs.zenjiroReview.href, label: refs.zenjiroReview.title }]}
                       >
-                        <TimeNotice
-                          items={[
-                            { time: "15:00–19:00", role: "預約", note: "平日可致電預約（022-723-1877）" },
-                          ]}
-                        />
                         <TimeList
                           times={[
+                            "營業 11:00–23:00，料理 LO 22:30",
                             "由酒店走西口約 5–8 分（估算）",
+                          ]}
+                        />
+                      </RestaurantCardBody>
+                    </AlternativeActivity>
+                    <AlternativeActivity
+                      kind="restaurant"
+                      id="fox-evening-kaku"
+                      title="せり草庵滿座，改去牛たん料理 閣 ブランドーム本店"
+                      link={{ href: refs.mapsHotelKakuBrandome.href, label: "Google 地圖：酒店步行至閣 ブランドーム本店" }}
+                    >
+                      <RestaurantCardBody
+                        name="牛たん料理 閣 ブランドーム本店"
+                        address={foodPlaces.kakuBrandome.address}
+                        mapsHref={foodPlaces.kakuBrandome.mapsHref}
+                        hours="17:00–22:30，最終入店 22:00"
+                        order="たんタタキ"
+                        price="¥3,190"
+                        share={[{ href: refs.kakuBrandomeOfficial.href, label: refs.kakuBrandomeOfficial.title }]}
+                      >
+                        <TimeList
+                          times={[
+                            "酒店西口徒歩約 10–15 分（估算，含 5F；一番町アーケード B1）",
+                            "平日晚餐可預約 2–5 人；冇預約：整理券 16:00 起",
+                            "味太助本店這天定休",
+                            "售價出發前再對",
                           ]}
                         />
                       </RestaurantCardBody>
@@ -243,9 +275,9 @@ export function FoxDay() {
                       <>
                         <TimeNotice
                           items={[
-                            { time: "9:00–16:00", role: "營業", note: "冬季" },
                             { time: "15:30", role: "最終入場" },
-                            { time: "15:00", role: "離場", note: "必須離場趕末班；園內官方賣店有キツネグッズ，離場前買，售價出發前再對" },
+                            { time: "水曜", role: "定休", note: "出發前再對" },
+                            { time: "15:00 前", role: "要離開", note: "必須離場趕末班；園內官方賣店有キツネグッズ，離場前買，售價出發前再對" },
                           ]}
                         />
                         <TimeList
@@ -255,6 +287,8 @@ export function FoxDay() {
                               <TextLink href={refs.foxHome.href}>宮城蔵王キツネ村官網</TextLink>
                             </>,
                             "暴風雪可縮短；雨天照常",
+                            "公車班次疏",
+                            "不要亂摸、追、手餵；用園方飼料",
                             "自備午餐",
                           ]}
                         />
@@ -314,16 +348,21 @@ export function FoxDay() {
                 items: [
                   {
                     title: "せり草庵吃芹鍋",
-                    description: "約 17:20 回酒店後；17:00–22:00，料理 LO 21:30",
+                    description: "約 17:20 回酒店後",
                     detail: (
                       <>
+                        <SignatureFood
+                          name="合鴨仙台せり鍋" action="要點"
+                          image={foodPhotos.seriNabe}
+                          address={foodPlaces.serisoan.address}
+                          mapsHref={foodPlaces.serisoan.mapsHref}
+                          price="¥2,980"
+                        />
                         <TimeList
                           times={[
-                            "一月是根芹當季。宮城縣官方推薦此店的合鴨仙台せり鍋",
-                            "仙台駅徒歩約 3 分；由酒店約 6–10 分（估算，含 5F）",
-                            "平日營業；1/12 星期二有開",
+                            "酒店西口徒歩約 6–10 分（估算，含 5F）",
                             "味太助本店這天定休",
-                            "四人可先致電預約 022-217-1660；售價出發前再對",
+                            "料理 LO 21:30；售價出發前再對",
                           ]}
                         />
                         <ShareLinks
@@ -335,7 +374,6 @@ export function FoxDay() {
                         />
                       </>
                     ),
-                    image: foodPhotos.seriNabe,
                     link: { href: refs.mapsHotelSerisoan.href, label: "Google 地圖：酒店步行至せり草庵" },
                   },
                 ],
@@ -353,7 +391,7 @@ export function FoxDay() {
                 item: "狐狸村官方賣店グッズ",
                 shop: { href: refs.mapsFoxVillage.href, label: "宮城蔵王キツネ村" },
                 walk: "園內賣店",
-                hours: "跟村落冬季營業 9:00–16:00；須 15:00 離場趕末班巴士",
+                hours: "須 15:00 前離場趕末班巴士；賣店售價出發前再對",
                 price: "售價出發前再對",
               },
             ]}
@@ -393,6 +431,8 @@ export function FoxDay() {
           refs.zenjiroShops,
           refs.zenjiroReview,
           refs.mapsHotelZenjiro,
+          refs.kakuBrandomeOfficial,
+          refs.mapsHotelKakuBrandome,
         ]}
       />
     </DayPanel>

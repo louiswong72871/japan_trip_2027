@@ -73,6 +73,14 @@ export const foodPhotos = {
     license: "CC0",
     href: "https://commons.wikimedia.org/wiki/File:Daifuku_001.jpg",
   },
+  maisenHirekatsu: {
+    src: "/food/maisen-hirekatsu.jpg",
+    srcSet: "/food/maisen-hirekatsu.webp",
+    alt: "ヒレかつサンド",
+    credit: "思弦 張",
+    license: "CC BY 2.0",
+    href: "https://commons.wikimedia.org/wiki/File:%E3%81%BE%E3%81%84%E6%B3%89_(8352540600).jpg",
+  },
   rikyuGyutan: {
     src: "/food/sendai-gyutan.png",
     srcSet: "/food/sendai-gyutan.webp",

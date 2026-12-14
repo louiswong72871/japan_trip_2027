@@ -233,7 +233,7 @@ try {
     }
   } else {
     console.log("fox visit mode render checks passed");
-    console.log("- Fox uses a public-transport main timeline, with the 東北本線＋市民巴士 schedule and KKday 23981 in 補充, not 自行前往／報團前往 tabs");
+    console.log("- Fox morning uses period trip tabs (新幹線＋循環巴士 / 東北本線＋市民巴士), with KKday 23981 as a backup on the alt tab, not 自行前往／報團前往 or 補充");
     console.log("- Ginzan still renders 自行前往／報團前往 tabs in 下午, with no evening tab row and no extra visit-mode checkbox");
     console.log("- Ginzan defaults to the tour; saved dayId:visit:attractionId wins");
     console.log("- only the selected Ginzan itinerary is shown, consistently across that attraction's periods");
@@ -272,8 +272,8 @@ try {
     }
   } else {
     console.log("money record checks passed");
-    console.log("- sidebar 費用紀錄 is a control that opens the trip dialog, without a visible trip total");
-    console.log("- opening 當日必付 shows only that day's rows and sum; the sidebar 費用紀錄 dialog still lists the whole trip and its totals");
+    console.log("- day-page 費用紀錄 is a control that opens the trip dialog, without a visible trip total");
+    console.log("- opening 當日必付 shows only that day's rows and sum; the 費用紀錄 dialog still lists the whole trip and its totals");
     console.log("- money-record surfaces show yen only, without 約 HK$");
     console.log("- the day page shows a full-width sum control; itemized rows and add/remove live in the day dialog");
     console.log("- built-in must-pay rows cannot be removed, and user records persist separately from selected-options storage");
@@ -290,6 +290,43 @@ try {
     console.log("station mark checks passed");
     console.log("- bus and rail station names are marked with a bold station color");
     console.log("- shop and hotel names that only contain 駅 or 駅前 stay unmarked");
+  }
+
+  const swipeMod = await vite.ssrLoadModule("/src/nav/edgeSwipe.ts");
+  const swipeFailures = [];
+  if (!swipeMod.shouldStartOpenGesture(12)) swipeFailures.push("edge 12px should start open");
+  if (swipeMod.shouldStartOpenGesture(40)) swipeFailures.push("edge 40px should not start open");
+  if (!swipeMod.resolveOpenCommit(70, 10)) swipeFailures.push("open commit 70px horizontal");
+  if (swipeMod.resolveOpenCommit(30, 10)) swipeFailures.push("open should reject short drag");
+  if (!swipeMod.resolveCloseCommit(-70, 8)) swipeFailures.push("close commit -70px");
+  if (swipeMod.resolveCloseCommit(-70, 80)) swipeFailures.push("close should reject vertical-dominant");
+  if (Math.round(swipeMod.openDragTranslate(168, 336)) !== -50) {
+    swipeFailures.push(`openDragTranslate mid expected -50 got ${swipeMod.openDragTranslate(168, 336)}`);
+  }
+  if (Math.round(swipeMod.closeDragTranslate(-168, 336)) !== -50) {
+    swipeFailures.push(`closeDragTranslate mid expected -50 got ${swipeMod.closeDragTranslate(-168, 336)}`);
+  }
+  const appSrc = readFileSync(path.join(root, "src/App.tsx"), "utf8");
+  if (!appSrc.includes("shouldStartOpenGesture")) {
+    swipeFailures.push("App.tsx missing edge-swipe wiring");
+  }
+  if (!cssIncludesDayNavDrag()) {
+    swipeFailures.push("index.css missing day-nav drag transform hooks");
+  }
+  function cssIncludesDayNavDrag() {
+    const css = readFileSync(path.join(root, "src/index.css"), "utf8");
+    return css.includes("--day-nav-drag-x") && css.includes('data-dragging="true"');
+  }
+  if (swipeFailures.length > 0) {
+    failed = true;
+    console.error("mobile sidebar swipe checks failed:");
+    for (const failure of swipeFailures) {
+      console.error(`- ${failure}`);
+    }
+  } else {
+    console.log("mobile sidebar swipe checks passed");
+    console.log("- left-edge open / drawer swipe-close helpers commit only on horizontal thresholds");
+    console.log("- App.tsx wires touch handlers; CSS exposes --day-nav-drag-x + data-dragging");
   }
 
   const photoAssets = [

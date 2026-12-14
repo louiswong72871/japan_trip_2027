@@ -39,3 +39,8 @@
 1/16 封面為本人拍攝的霍格華茲城堡模型；支援圖仍用豊島園駅。teamLab 只用豊洲館舍外觀，不用館內作品圖。
 
 2026-12-01 新增支援縮圖：自 Wikimedia Commons 下載約 1280px，轉 jpg／webp。
+
+| tokyo-tower | 東京鐵塔（日間） | Laitr Keiows | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tokyo_Tower_during_daytime.jpg |
+| tokyo-tower-night | 東京鐵塔（夜間） | Jordy Meow | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2020.jpg |
+
+2026-12-05：1/15 東京鐵塔備選插圖。ヒレかつサンド見 public/food。

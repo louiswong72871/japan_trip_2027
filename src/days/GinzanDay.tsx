@@ -1,5 +1,4 @@
-import { ConfirmableStatus } from "../components/ConfirmableStatus";
-import { AlternativeSlots, DaySchedule } from "../components/Alternatives";
+import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
 import { SourceList } from "../components/SourceList";
@@ -11,6 +10,7 @@ import { Timeline, TimelinePeriods } from "../components/Timeline";
 import { mustPayItem } from "../data/dayMustPay";
 import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
+import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 import { useSelectedTimes } from "../hooks/useSelectedTimes";
 
@@ -123,6 +123,198 @@ export function GinzanDay() {
       <DaySchedule
         alternatives={
           <AlternativeSlots
+            mainTabLabels={{ 早上: "山寺・立石寺" }}
+            mainTabDetails={{ 早上: "宝珠山立石寺、仙山線" }}
+            supplements={[
+              {
+                label: "早上",
+                children: (
+                  <>
+                  <AlternativeActivity
+                    kind="trip"
+                    id="ginzan-morning-sendai-rinnoji"
+                    tabLabel="仙台輪王寺"
+                    tabDetail="北山・庭園"
+                    title="早上改走仙台輪王寺，再趕銀山集合"
+                  >
+                    <Timeline
+                      items={[
+                        {
+                          kind: "transport",
+                          title: "酒店出發",
+                          description: "約 08:30（估算）",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "西口步行至仙台駅西口巴士池，或地鐵南北線往北仙台（過 4 個站）",
+                                "市營巴士：西口 9 番 999／S899，或 14 番西中山行，「輪王寺前」下車",
+                                "北仙台駅徒歩約 15 分亦可",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsHotelSendaiRinnoji.href, label: "Google 地圖：酒店至仙台輪王寺" },
+                        },
+                        {
+                          title: "金剛宝山 輪王寺（仙台北山）",
+                          description: "午前",
+                          mustPay: mustPayItem("ginzan", "tour-rinno", "仙台輪王寺庭園（大人）"),
+                          price: "庭園 300 日圓",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "庭園約 30–60 分；不要拖到中午後",
+                                "是仙台北山的寺，不是日光山輪王寺",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.sendaiRinnoji.href, label: refs.sendaiRinnoji.title },
+                        },
+                        {
+                          kind: "transport",
+                          title: "回仙台駅，高速巴士往山形",
+                          description: "趕 13:10 則約 12:45 前到 22番",
+                          mustPay: mustPayItem("ginzan", "tour-rinno", "高速巴士來回（仙台↔山形）"),
+                          detail: (
+                            <TimeList
+                              times={[
+                                "由輪王寺前巴士或北仙台回仙台駅西口",
+                                "22番上車（不是東口 76 番）",
+                                "1/11 成人の日：用土日祝高速巴士時刻",
+                                "13:10 開、14:17 到山形駅前；錯過 13:25／13:40",
+                                "15:00 前須到東口 S-PAL 集合（貼緊截止）",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
+                        },
+                        {
+                          title: "山形駅東口，15:00 前到集合點",
+                          description: "15:00 前（貼緊）",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "出站往東口 S-PAL 前；團 15:20 集合、15:30 開",
+                                "可在 S-PAL 2F 丹野買玉こんにゃく，不要坐下吃正餐",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsSpalYamagata.href, label: "Google 地圖：S-PAL 山形" },
+                        },
+                      ]}
+                      idScope="ginzan:早上:輪王寺"
+                    />
+                  </AlternativeActivity>
+                  <AlternativeActivity
+                    kind="trip"
+                    id="ginzan-morning-kajo-short"
+                    tabLabel="霞城短停"
+                    tabDetail="24F・城跡公園"
+                    title="山寺後短停霞城，再趕東口集合"
+                    hideWhenSelected={["ginzan-morning-sendai-rinnoji"]}
+                  >
+                    <Timeline
+                      items={[
+                        {
+                          kind: "transport",
+                          title: "酒店出發",
+                          description: "約 07:45–08:00（估算）",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "西口步行至仙台駅（約 3 分，含 5F）",
+                                "乘 JR 仙山線往山寺；普通過 14 個站，快速過 10 個站（通過奥新川・面白山高原的普通則過 12 個站）",
+                                "門到門約 60–75 分（估算，含步行與候車）",
+                                "車資與時刻出發前再對（第三方參考 ~910 日圓）",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsHotelYamadera.href, label: "Google 地圖：酒店至山寺駅" },
+                          mustPay: mustPayItem("ginzan", "tour", "JR 仙山線（仙台→山寺→山形）"),
+                        },
+                        {
+                          title: "宝珠山 立石寺（山寺）",
+                          description: "8:30 後入山",
+                          mustPay: mustPayItem("ginzan", "tour", "立石寺入山（大人）"),
+                          price: "大人 500 日圓",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "山寺駅徒歩約 5–10 分至登山口",
+                                "惡天或提早關門",
+                                "石階往返官目安約 1.5 小時；雪／冰多留時間",
+                                "約中午前下山；不要拖到下午才上五大堂",
+                                "現金入山",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsYamaderaTrail.href, label: "Google 地圖：山寺駅至立石寺登山口" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "下山後仙山線往山形",
+                          description: "中午前下山後",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "山寺→山形為仙山線短程；普通過 5 個站，快速過 3 個站；不要先回仙台",
+                                "到山形後走西口接霞城短停，不要直接先到東口集合",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsYamaderaYamagata.href, label: "Google 地圖：山寺駅至山形駅" },
+                        },
+                        {
+                          title: "霞城セントラル 24F 展望",
+                          description: "到山形後；免費",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "西口直結／連絡通路，徒歩約 3 分（監修資料）",
+                                "日間街景，不是燈飾",
+                                "開放時刻出發前再對",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsYamagataWestKajosen.href, label: "Google 地圖：西口至霞城セントラル" },
+                        },
+                        {
+                          title: "霞城公園／山形城跡短走",
+                          description: "24F 後；免費",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "西口→南門公式徒歩約 10 分",
+                                "無復原天守，不要當登城",
+                                "東大手門櫓 1 月不宜預期可入",
+                                "有餘裕才只加公園內一館",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsYamagataWestKajoParkSouth.href, label: "Google 地圖：西口至霞城公園南門" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "返東口集合點",
+                          description: "14:20–14:30 前開始返",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "由南門或西口轉東口；15:00 前到東口（貼緊截止）",
+                                "團 15:20 集合、15:30 開",
+                                "可在 S-PAL 2F 丹野買玉こんにゃく，不要坐下吃正餐",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsKajoParkSouthEast.href, label: "Google 地圖：南門至東口" },
+                        },
+                      ]}
+                      idScope="ginzan:早上:霞城短停"
+                    />
+                  </AlternativeActivity>
+                  </>
+                ),
+              },
+            ]}
             visitModes={[
               {
                 attractionId: "ginzan",
@@ -133,49 +325,21 @@ export function GinzanDay() {
                     self: {
                       id: "ginzan-afternoon-highway-bus",
                       children: (
-                        <>
-                          <ConfirmableStatus id="bus-1-11" />
                           <Timeline
                         items={[
                           {
                             kind: "transport",
-                            title: "酒店出發，步行至 22番",
-                            description: "視班次；13:10 約 12:45 出發（估算）",
+                            title: "山形駅前（早上已到）",
+                            description: "接早上山寺／輪王寺",
                             detail: (
                               <TimeList
                                 times={[
-                                  "由酒店行西口，約 4–5 分（估算；約 150 公尺，酒店在 5F）到青葉通り旧エデン 22番",
-                                  "不是東口 76 番",
-                                  "另留買票排隊時間",
-                                  "趕 13:25 約 13:00 前到站；趕 13:40 約 13:15 前到站（估算）",
+                                  "早上主線山寺或備選輪王寺已到山形；不要先回仙台再出發",
+                                  "若早上未到山形：西口 22番高速或 JR 仙山線，出發前再對，仍須趕自行入村時刻",
                                 ]}
                               />
                             ),
-                            link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
-                          },
-                          {
-                            kind: "transport",
-                            title: "高速巴士往山形駅前",
-                            description: "土日祝表",
-                            mustPay: mustPayItem("ginzan", "self", "高速巴士來回（仙台↔山形）"),
-                            detail: (
-                              <TimeList
-                                selectable
-                                listId="ginzan:alt-self:highway-to-yamagata"
-                                intro={
-                                  <>
-                                    1/11 是成人の日，用
-                                    <TextLink href={refs.busSy.href}>土日祝高速巴士時刻</TextLink>
-                                  </>
-                                }
-                                times={[
-                                  { id: "13:10", label: "13:10 開、14:17 到山形駅前" },
-                                  { id: "13:25", label: "錯過則 13:25 開、14:32 到" },
-                                  { id: "13:40", label: "再遲 13:40 開、14:47 到；自行前往仍可用" },
-                                ]}
-                                note="若高速巴士停駛可改乘 JR 仙山線至山形"
-                              />
-                            ),
+                            link: { href: refs.mapsYamagataBus1.href, label: "Google 地圖：山形駅前 1番" },
                           },
                           {
                             kind: "transport",
@@ -213,6 +377,7 @@ export function GinzanDay() {
                                     "館發：每時 00、20、40",
                                     "村發：每時 10、30、50",
                                     "無預約也可乘，但可能久候",
+                                    "管制期不要由大正ろまん館步行入村（約 2 km 雪路，出發前再對）",
                                     "積雪時或只到銀山莊前，再步行約 10 分",
                                     "優先乘「往路開出 90 分後」的復路班",
                                   ]}
@@ -222,47 +387,29 @@ export function GinzanDay() {
                           },
                         ]}
                       />
-                        </>
                       ),
                     },
                     tour: {
                       id: "ginzan-tour-kkday-183402",
                       children: (
-                        <>
-                          <ConfirmableStatus id="kkday-183402" />
-                          <ConfirmableStatus id="bus-1-11" />
                           <Timeline
                       items={[
                       {
-                title: "酒店出發",
-                description: "12:45（估算）",
+                title: "山形駅東口（早上已到）",
+                description: "接早上山寺／輪王寺",
                 detail: (
                   <TimeList
                     times={[
-                      "由酒店行西口，約 4–5 分（估算；約 150 公尺，酒店在 5F）到青葉通り旧エデン 22番",
-                      "不是東口 76 番",
-                      "另留買票排隊時間",
-                    ]}
-                  />
-                ),
-                link: { href: refs.mapsHotelBus22.href, label: "Google 地圖：酒店步行至 22番" },
-              },
-                {
-                title: "高速巴士往山形",
-                description: "13:10–14:17",
-                mustPay: mustPayItem("ginzan", "tour", "高速巴士來回（仙台↔山形）"),
-                detail: (
-                  <TimeList
-                    times={[
-                      "22番上車",
+                      "早上主線山寺或備選輪王寺已到山形；不要先回仙台再搭高速",
+                      "15:00 前到東口集合點（貼緊截止）",
                       <>
-                        1/11 是成人の日，用
+                        1/11 成人の日；回程高速用
                         <TextLink href={refs.busSy.href}>土日祝高速巴士時刻</TextLink>
                       </>,
                     ]}
-                    note="若高速巴士停駛可改乘 JR 仙山線至山形，出發前對 JR 時刻表。"
                   />
                 ),
+                link: { href: refs.mapsSpalYamagata.href, label: "Google 地圖：S-PAL 山形" },
               },
                 {
                 title: "東口集合，開出跟團",
@@ -273,7 +420,7 @@ export function GinzanDay() {
                 title: "大正浪漫館轉接駁",
                 description: "16:50",
                 mustPay: mustPayItem("ginzan", "tour", "銀山接駁巴士（團不含）"),
-                detail: "若當日須轉乘。接駁費團不含。",
+                detail: "若當日須轉乘。接駁費團不含。管制期不要步行入村（約 2 km 雪路）。",
                 link: { href: refs.mapsTaishoRoman.href, label: "Google 地圖：大正ろまん館" },
               },
                 {
@@ -283,14 +430,15 @@ export function GinzanDay() {
                   <>
                     <TimeNotice
                       items={[
-                        { time: "11:00–18:00", role: "營業", note: "伊豆の華；LO 17:30。水曜定休，1/11 月曜現行有開，不定期休。團約 16:50 到，趕 LO 偏緊" },
-                        { time: "14:30–18:00", role: "營業", note: "伊豆の華茶刻甘味。酒刻要預約，本行程不另訂" },
-                        { time: "至 18:30", role: "營業", note: "江戸屋冬期；年中無休。入口附近可買胡桃餅菓子或山形漬物" },
+                        { time: "17:30 前", role: "要點完", note: "伊豆の華 LO。水曜定休，不定期休。團約 16:50 到，趕 LO 偏緊" },
+                        { time: "14:30 起", role: "茶刻", note: "伊豆の華茶刻甘味至 18:00" },
+                        { time: "18:30 前", role: "要買完", note: "江戸屋冬期；年中無休。入口附近可買胡桃餅菓子或山形漬物" },
                       ]}
                     />
                     <TimeList
                       times={[
                         "停留約 90 分，不適合作正餐",
+                        "夜景／點燈不保證",
                       ]}
                     />
                   </>
@@ -300,7 +448,6 @@ export function GinzanDay() {
                     ]}
                       idScope="ginzan:下午"
                     />
-                        </>
                       ),
                     },
                   },
@@ -321,6 +468,7 @@ export function GinzanDay() {
                                 "優先乘「往路開出 90 分後」的復路班",
                                 "復路末班 19:30，車程約 10 分回大正ろまん館",
                                 "積雪時或從銀山莊前再步行約 10 分",
+                                "夜景／點燈不保證",
                                 "街上可到伊豆の華或江戸屋；正餐回仙台後再吃利久",
                               ]}
                             />
@@ -393,7 +541,7 @@ export function GinzanDay() {
                   <>
                     <TimeNotice
                       items={[
-                        { time: "17:00–22:30", role: "營業", note: "牛たん炭焼 利久 西口本店晚餐；無休。1/11 是祝日，晚餐時段與平日相同" },
+                        { time: "22:00 前", role: "要點餐", note: "利久西口本店料理 LO；無休。祝日分段出發前再對" },
                         { time: "22:00", role: "LO", note: "料理 LO。時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及" },
                       ]}
                     />
@@ -424,6 +572,61 @@ export function GinzanDay() {
           <TimelinePeriods
             periods={[
               {
+                label: "早上",
+                items: [
+                  {
+                    kind: "transport",
+                    title: "酒店出發",
+                    description: "約 07:45–08:00（估算）",
+                    detail: (
+                      <TimeList
+                        times={[
+                          "西口步行至仙台駅（約 3 分，含 5F）",
+                          "乘 JR 仙山線往山寺；普通過 14 個站，快速過 10 個站（通過奥新川・面白山高原的普通則過 12 個站）",
+                          "門到門約 60–75 分（估算，含步行與候車）",
+                          "車資與時刻出發前再對（第三方參考 ~910 日圓）",
+                        ]}
+                      />
+                    ),
+                    link: { href: refs.mapsHotelYamadera.href, label: "Google 地圖：酒店至山寺駅" },
+                    mustPay: mustPayItem("ginzan", "tour", "JR 仙山線（仙台→山寺→山形）"),
+                  },
+                  {
+                    title: "宝珠山 立石寺（山寺）",
+                    description: "8:30 後入山",
+                    mustPay: mustPayItem("ginzan", "tour", "立石寺入山（大人）"),
+                    price: "大人 500 日圓",
+                    detail: (
+                      <TimeList
+                        times={[
+                          "山寺駅徒歩約 5–10 分至登山口",
+                          "惡天或提早關門",
+                          "石階往返官目安約 1.5 小時；雪／冰多留時間",
+                          "約中午前下山；不要拖到下午才上五大堂",
+                          "現金入山",
+                        ]}
+                      />
+                    ),
+                    link: { href: refs.mapsYamaderaTrail.href, label: "Google 地圖：山寺駅至立石寺登山口" },
+                  },
+                  {
+                    kind: "transport",
+                    title: "下山後仙山線往山形",
+                    description: "中午前下山後",
+                    detail: (
+                      <TimeList
+                        times={[
+                          "山寺→山形為仙山線短程；普通過 5 個站，快速過 3 個站；不要先回仙台",
+                          "15:00 前須到山形駅東口集合點（貼緊截止）",
+                          "團 15:20 集合、15:30 開",
+                        ]}
+                      />
+                    ),
+                    link: { href: refs.mapsYamaderaYamagata.href, label: "Google 地圖：山寺駅至山形駅" },
+                  },
+                ],
+              },
+              {
                 label: "下午",
                 items: [],
               },
@@ -443,11 +646,13 @@ export function GinzanDay() {
                 image: foodPhotos.tamaKonnyaku,
                 periods: ["下午"],
                 item: "玉こんにゃく",
-                shop: { href: refs.mapsSpalTanno.href, label: "丹野こんにゃく エスパル山形店" },
+                order: "要買",
+                shop: { href: foodPlaces.spalTanno.mapsHref, label: "丹野こんにゃく エスパル山形店" },
+                address: foodPlaces.spalTanno.address,
                 walk: "山形駅東口 S-PAL 2F；集合點在 S-PAL 前",
                 hours: "月曜 9:30–19:30（準 S-PAL）",
                 price: "售價出發前再對",
-                when: "約 14:17 到山形駅後、15:00 前到集合點前買。不要坐下來吃正餐，以免錯過 15:20 集合。",
+                when: "早上山寺／輪王寺到山形後、15:00 前到集合點前買。不要坐下來吃正餐，以免錯過 15:20 集合。",
                 share: [
                   { href: refs.tannoShop.href, label: refs.tannoShop.title },
                   { href: refs.spalYamagataOfficial.href, label: refs.spalYamagataOfficial.title },
@@ -459,9 +664,10 @@ export function GinzanDay() {
                 image: foodPhotos.oroshiSoba,
                 periods: ["下午"],
                 item: "揚げ茄子おろしそば／蕎麦ソフト",
-                shop: { href: refs.mapsIzunohana.href, label: "伊豆の華" },
+                shop: { href: foodPlaces.izunohana.mapsHref, label: "伊豆の華" },
+                address: foodPlaces.izunohana.address,
                 walk: "銀山温泉街",
-                hours: "11:00–18:00，LO 17:30；茶刻甘味 14:30–18:00。水曜定休，1/11 月曜現行有開，不定期休。酒刻要預約，本行程不另訂",
+                hours: "LO 17:30；茶刻甘味至 18:00。水曜定休，不定期休",
                 price: "售價出發前再對",
                 when: "團約 16:50–18:20 在街；若要坐下來吃，須趕 LO 17:30，偏緊。",
                 share: [
@@ -475,7 +681,9 @@ export function GinzanDay() {
                 image: foodPhotos.kurumiMochi,
                 periods: ["下午"],
                 item: "胡桃餅菓子／山形漬物",
-                shop: { href: refs.mapsEdoya.href, label: "おみやげの店 江戸屋" },
+                order: "要買",
+                shop: { href: foodPlaces.edoya.mapsHref, label: "おみやげの店 江戸屋" },
+                address: foodPlaces.edoya.address,
                 walk: "銀山温泉入口附近，徒步約 2 分",
                 hours: "8:00–21:00，冬期至 18:30，年中無休",
                 price: "售價出發前再對",
@@ -488,9 +696,10 @@ export function GinzanDay() {
                 image: foodPhotos.rikyuGyutan,
                 periods: ["晚上"],
                 item: "炭焼牛たん／極定食",
-                shop: { href: refs.mapsHotelRikyu.href, label: "牛たん炭焼 利久 西口本店" },
+                shop: { href: foodPlaces.rikyuNishiguchi.mapsHref, label: "牛たん炭焼 利久 西口本店" },
+                address: foodPlaces.rikyuNishiguchi.address,
                 walk: "仙台駅西口徒歩約 4 分；到站後先去用餐再回酒店較穩",
-                hours: "晚餐 17:00–22:30，料理 LO 22:00；無休。1/11 是祝日，現行月～金與土日晚餐時段相同，祝日分段出發前再對",
+                hours: "須 22:00 前點餐（料理 LO）；無休。祝日分段出發前再對",
                 price: "售價出發前再對",
                 when: "團約 21:41 到仙台駅前，時間偏緊，不保證入座。喜助 LO 21:30，此班回程已來不及。",
                 share: [
@@ -509,6 +718,20 @@ export function GinzanDay() {
           refs.busSy,
           refs.busYs,
           refs.senzan,
+          refs.yamaderaOfficial,
+          refs.yamaderaYamagataKanko,
+          refs.sendaiRinnoji,
+          refs.sendaiRinnojiAccess,
+          refs.kajosenOfficial,
+          refs.kajosenViewLobby,
+          refs.kajoParkOfficial,
+          refs.mapsHotelYamadera,
+          refs.mapsYamaderaTrail,
+          refs.mapsYamaderaYamagata,
+          refs.mapsHotelSendaiRinnoji,
+          refs.mapsYamagataWestKajosen,
+          refs.mapsYamagataWestKajoParkSouth,
+          refs.mapsKajoParkSouthEast,
           refs.mapsHotelBus22,
           refs.mapsSpalYamagata,
           refs.mapsYamagataTaxi,

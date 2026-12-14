@@ -6,6 +6,11 @@ type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode;
 };
 
+/** Blog / food-review links whose label includes 食評. */
+export function isReviewLinkLabel(label: unknown): boolean {
+  return typeof label === "string" && label.includes("食評");
+}
+
 export function isGoogleMapsUrl(href: string) {
   try {
     const url = new URL(href);
@@ -71,10 +76,11 @@ export function TextLink({ href, children, className = "", ...props }: Props) {
     );
   }
 
+  const review = isReviewLinkLabel(children);
   return (
     <a
       href={href}
-      className={`text-link ${className}`.trim()}
+      className={`text-link${review ? " text-link-review" : ""} ${className}`.trim()}
       {...externalProps}
       {...props}
     >

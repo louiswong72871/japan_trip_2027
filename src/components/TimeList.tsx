@@ -49,7 +49,8 @@ export function TimeList({
   const list = (
     <div className="text-base">
       {intro ? <div className="text-pretty text-fg">{labeled(intro)}</div> : null}
-      <ul className={`time-list m-0 list-none p-0 ${intro ? "mt-2" : ""}`}>
+      <div className={`time-list-box${intro ? " mt-2" : ""}`}>
+      <ul className="time-list m-0 list-none p-0">
         {times.map((item, index) => {
           const entry = isTimeListItem(item)
             ? item
@@ -91,6 +92,7 @@ export function TimeList({
           );
         })}
       </ul>
+      </div>
       {note ? <p className="mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p> : null}
     </div>
   );

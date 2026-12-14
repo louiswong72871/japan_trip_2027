@@ -133,6 +133,20 @@ export const supportPhotos = {
     "CC0",
     "https://commons.wikimedia.org/wiki/File:Teamlab_toyosu.jpg",
   ),
+  tokyoTower: local(
+    "tokyo-tower",
+    "東京鐵塔",
+    "Laitr Keiows",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_during_daytime.jpg",
+  ),
+  tokyoTowerNight: local(
+    "tokyo-tower-night",
+    "東京鐵塔夜景",
+    "Jordy Meow",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2020.jpg",
+  ),
   shibuyaSky: local(
     "shibuya-sky",
     "SHIBUYA SKY",
