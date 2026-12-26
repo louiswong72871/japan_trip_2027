@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { PREP_STORAGE_KEY, prepItemIds } from "../data/prep";
+import { isBringItemId } from "./useBringItems";
 
 function readChecked(): Record<string, boolean> {
   if (typeof window === "undefined") {
@@ -16,7 +17,7 @@ function readChecked(): Record<string, boolean> {
     }
     const next: Record<string, boolean> = {};
     for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (prepItemIds.includes(key) && typeof value === "boolean") {
+      if ((prepItemIds.includes(key) || isBringItemId(key)) && typeof value === "boolean") {
         next[key] = value;
       }
     }
@@ -41,10 +42,14 @@ export function usePrep() {
     setChecked((current) => ({ ...current, [id]: !current[id] }));
   }, []);
 
+  const clearChecked = useCallback(() => {
+    setChecked({});
+  }, []);
+
   const isChecked = useCallback(
     (id: string) => Boolean(checked[id]),
     [checked],
   );
 
-  return { isChecked, toggle };
+  return { isChecked, toggle, clearChecked };
 }

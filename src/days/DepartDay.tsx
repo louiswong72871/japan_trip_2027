@@ -13,6 +13,7 @@ import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
 import { supportPhotos } from "../data/supportPhotos";
 import { useSelectedOptions } from "../hooks/useSelectedOptions";
+import { foodPhotos } from "../data/foodPhotos";
 
 const day = days[8];
 
@@ -58,7 +59,7 @@ export function DepartDay() {
                                   times={[
                                     "定休日年 1 回（2 月）；1/18 月曜不是公式已刊的定休日",
                                     "露天冬風大；衣著按當日氣溫",
-                                    "1 月營業與巴士末班以官網為準（出發前再對）",
+                                    "1 月營業與巴士末班以官網為準",
                                   ]}
                                 />
                               </>
@@ -73,9 +74,9 @@ export function DepartDay() {
                             detail: (
                               <TimeList
                                 times={[
-                                  "自助退房；頁面未顯示退房時刻，出發前再對 Airbnb",
+                                  "自助退房；頁面未顯示退房時刻，見 Airbnb",
                                   "南口步行約 3 分入大山駅；東武東上線至池袋，轉丸ノ內線至東京駅",
-                                  "車上約 29–30 分，轉乘 1 次；門到門約 50–70 分（估算，帶行李，出發前再對）",
+                                  "車上約 29–30 分，轉乘 1 次；門到門約 50–70 分（估算，帶行李）",
                                   "出八重洲口，至バスターミナル東京八重洲 地下A A02番のりば",
                                 ]}
                               />
@@ -150,40 +151,63 @@ export function DepartDay() {
                 label: "早上",
                 items: [
                   {
-                    title: "由大山住宿出發，往金龍山浅草寺",
+                    title: "退房，帶行李由大山出發",
                     description: "約 09:00–09:15（估算）",
-                    mustPay: mustPayItem("depart", "main", "大山至浅草往返"),
+                    mustPay: mustPayItem("depart", "main", "大山至浅草（IC）"),
                     detail: (
                       <TimeList
                         times={[
-                          "行李留在住宿",
+                          "自助退房；頁面未顯示退房時刻，見 Airbnb",
+                          "帶齊大型行李；不要把行李留在住宿",
                           "南口步行約 3 分入大山駅",
                           "東武東上線至池袋，轉山手線至上野，再轉銀座線至浅草",
-                          "較快一例車上約 42 分、轉乘 2 次，門到門約 55–70 分（估算）",
-                          "不必預購票",
+                          "較快一例車上約 42 分、轉乘 2 次，門到門約 60–80 分（估算，帶行李）",
                         ]}
                       />
                     ),
                     link: { href: refs.mapsOyamaAsakusa.href, label: "Google 地圖：大山駅至浅草駅" },
                   },
                   {
-                    title: "浅草駅步行至金龍山浅草寺",
-                    description: "徒歩約 5 分",
-                    detail: "由浅草駅步行至雷門、仲見世、本堂。",
+                    title: "行李寄佐川 浅草雷門SC",
+                    description: "約 10:00–10:30（估算）",
+                    mustPay: mustPayItem("depart", "main", "佐川行李寄存"),
+                    detail: (
+                      <TimeList
+                        times={[
+                          <>
+                            <TextLink href={refs.sagawaAsakusaKaminarimon.href}>佐川急便 浅草雷門サービスセンター</TextLink>
+                            ：台東区花川戸1-7-4
+                          </>,
+                          "平日 9:00–19:00（1/18 月曜）；土日祝 9:00–18:00",
+                          "手荷物預かり ¥800／個・日（税込）；可寄スーツケース等大型行李",
+                          "浅草駅步行約 5–8 分（估算）；須於當日營業結束前取回",
+                          <>
+                            滿員或暫停時改寄{" "}
+                            <TextLink href={refs.jrUenoBaggage.href}>上野駅 3 樓手荷物預かり所（公園改札内）</TextLink>
+                            ：每日 10:00–20:00；M 三邊合計 ≤200cm ¥1,000／件・日
+                          </>,
+                        ]}
+                      />
+                    ),
+                    link: { href: refs.mapsAsakusaSagawaWalk.href, label: "Google 地圖：浅草駅步行至佐川浅草雷門SC" },
+                  },
+                  {
+                    title: "浅草駅／佐川步行至金龍山浅草寺",
+                    description: "徒歩約 5–10 分",
+                    detail: "寄完行李後步行至雷門、仲見世、本堂。",
                     link: { href: refs.mapsAsakusaSensojiWalk.href, label: "Google 地圖：浅草駅步行至金龍山浅草寺" },
                   },
                   {
                     title: "金龍山浅草寺（雷門、仲見世、本堂）",
                     image: supportPhotos.sensoji,
-                    description: "約 10:00–12:30（估算）",
+                    description: "約 10:30–15:00（估算）",
                     detail: (
                       <>
                         <TimeNotice
                           items={[
                             { time: "10:00 起", role: "舟和", note: "仲見世１號店；約 10:00 後可買芋ようかん等" },
                             { time: "11:00 起", role: "大黒家", note: "海老天丼；可能須排隊" },
-                            { time: "12:30 前", role: "要離開浅草", note: "最遲約此時離開，趕回住宿取行李" },
-                            { time: "13:30–14:00 前", role: "要回到大山", note: "取行李後再往成田" },
+                            { time: "15:00 前", role: "要回佐川取行李", note: "取完再往日暮里趕 16:45 Skyliner" },
                           ]}
                         />
                         <TimeList
@@ -196,20 +220,17 @@ export function DepartDay() {
                     link: { href: refs.mapsSensoji.href, label: "Google 地圖：金龍山浅草寺" },
                   },
                   {
-                    kind: "transport",
-                    title: "返回大山住宿",
-                    description: "約 12:30 離開浅草；約 13:30–14:00 到（估算）",
+                    title: "佐川取回行李",
+                    description: "約 15:00–15:20（估算）",
                     detail: (
                       <TimeList
                         times={[
-                          "浅草駅銀座線至上野駅，轉山手線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
-                          "與去程同一路線逆向；較快一例車上約 42 分、轉乘 2 次，門到門約 55–70 分（估算）",
-                          "南口步行約 3 分",
-                          "取行李後自助退房",
+                          "步行回花川戸 佐川急便 浅草雷門SC 取行李",
+                          "平日須 19:00 前取回；趕 Skyliner 則約 15:20 前取完",
                         ]}
                       />
                     ),
-                    link: { href: refs.mapsOyamaAsakusa.href, label: "Google 地圖：大山駅至浅草駅" },
+                    link: { href: refs.mapsSagawaAsakusa.href, label: "Google 地圖：佐川急便 浅草雷門サービスセンター" },
                   },
                 ],
               },
@@ -218,25 +239,29 @@ export function DepartDay() {
                 items: [
                 ...(!outletOn ? [
                 {
-                title: "由大山住宿出發",
-                description: "約 15:50–16:00（趕 16:45 Skyliner）",
-                mustPay: mustPayItem("depart", "main", "大山至日暮里（IC）"),
+                title: "由浅草帶行李往日暮里",
+                description: "約 15:20–15:40 出發（趕 16:45 Skyliner）",
+                mustPay: mustPayItem("depart", "main", "浅草至日暮里（IC）"),
                 detail: (
                   <TimeList
                     times={[
-                      "自助退房；頁面未顯示退房時刻，出發前再對 Airbnb",
-                      "東武東上線至池袋，轉山手線外迴至日暮里",
-                      "門到門至日暮里約 35–45 分（估算，出發前再對）",
+                      "浅草駅銀座線至上野駅，轉山手線外迴至日暮里",
+                      "門到門約 25–40 分（估算，帶行李）",
+                      "目標約 16:15–16:30 前到日暮里（估算）",
                       "目標約 17:22–17:30 到成田 T2（退稅＋報到；估算）",
                     ]}
                   />
                 ),
-                link: { href: refs.mapsOyamaNippori.href, label: "Google 地圖：大山駅至日暮里駅" },
+                link: { href: refs.mapsAsakusaNippori.href, label: "Google 地圖：浅草駅至日暮里駅" },
               },
                 {
                 title: "Skyliner 至成田第2航廈",
                 description: "平日 16:45 開，約 17:22 到 T2",
-                mustPay: mustPayItem("depart", "main", "Skyliner 至成田第2航廈"),
+                ticket: {
+                  price: "約 ¥2,470",
+                  location: "日暮里駅乘車，成田空港第2航廈下車",
+                  link: { href: refs.skylinerTimetable.href, label: "Skyliner 時刻表" },
+                },
                 detail: (
                   <>
                     <TimeList
@@ -245,7 +270,7 @@ export function DepartDay() {
                       defaultSelectedId="16:45"
                       intro={
                         <>
-                          全車指定席，要先取位；現行平日表，出發前再對。對
+                          全車指定席，要先取位；現行平日表。對
                           <TextLink href={refs.skylinerTimetable.href}>Skyliner 時刻表</TextLink>
                           與
                           <TextLink href={refs.skylinerFares.href}>運賃</TextLink>
@@ -254,7 +279,7 @@ export function DepartDay() {
                       }
                       times={[
                         { id: "16:45", label: "16:45 開，約 17:22 到 T2（主選；約起飛前 3.5 小時）" },
-                        { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:10 前由住宿出發）" },
+                        { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:20 前由浅草出發）" },
                       ]}
                       note="錯過 16:45 可接 17:05。有退稅時目標約 17:30–17:45 前到 T2（估算）。"
                     />
@@ -275,7 +300,7 @@ export function DepartDay() {
                       ]}
                     />
                     <TaxRefundSteps
-                      note="リファンド方式適用 2026-11-01 起購入分：店內先稅込，出國稅關確認後才退稅。出發前再對。"
+                      note="リファンド方式適用 2026-11-01 起購入分：店內先稅込，出國稅關確認後才退稅。"
                       steps={[
                         {
                           title: "到 T2 本館 3F（安檢前）",
@@ -326,7 +351,7 @@ export function DepartDay() {
                   <TimeList
                     times={[
                       "護照與機票；退稅確認完成後才託運",
-                      "成田公式：出發 2 小時以上前到空港；櫃位截止出發前再對",
+                      "成田公式：出發 2 小時以上前到空港",
                       "報到後再入保安檢查",
                     ]}
                   />
@@ -375,25 +400,25 @@ export function DepartDay() {
                 kind: "goods",
                 periods: ["早上"],
                 item: "芋ようかん等仲見世點心",
+                image: foodPhotos.funawaImoYokan,
                 order: "要買",
                 shop: { href: foodPlaces.funawaNakamise.mapsHref, label: "舟和 浅草 仲見世１號店" },
                 address: foodPlaces.funawaNakamise.address,
                 walk: "在金龍山浅草寺表參道仲見世，不要另繞",
-                hours: "10:00 起；須約 13:30–14:00 前回到大山",
-                price: "價格出發前再對",
-                when: "早上若走淺草寺，約 10:00 後於參道順路買；須約 13:30–14:00 前回到大山。",
+                hours: "10:00 起；約 15:00 前回到佐川取行李",
+                when: "早上若走淺草寺，約 10:00 後於參道順路買；約 15:00 前回到佐川取行李。",
               },
               {
                 id: "depart-daikokuya",
                 kind: "restaurant",
                 periods: ["早上"],
                 item: "海老天丼",
+                image: foodPhotos.daikokuyaTendon,
                 shop: { href: foodPlaces.daikokuya.mapsHref, label: "大黒家天麩羅 本店" },
                 address: foodPlaces.daikokuya.address,
                 walk: "雷門附近，步行約 1–2 分",
-                hours: "11:00 起；約 12:30 前離開浅草",
-                price: "售價出發前再對",
-                when: "11:00 後至約 12:30 離開浅草前。可能須排隊。",
+                hours: "11:00 起；約 15:00 前離開浅草寺往佐川",
+                when: "11:00 後至約 15:00 回佐川取行李前。可能須排隊。",
                 share: [
                   { href: refs.daikokuyaOfficial.href, label: refs.daikokuyaOfficial.title },
                   { href: refs.daikokuyaReview.href, label: refs.daikokuyaReview.title },
@@ -404,10 +429,10 @@ export function DepartDay() {
                 kind: "goods",
                 periods: ["下午"],
                 item: "尚未買齊的伴手禮",
+                image: foodPhotos.fasolaSouvenir,
                 shop: { href: refs.mapsNaritaT2Souvenir.href, label: "Fa-So-La SOUVENIR 成田空港第2航廈サテライト店" },
                 walk: "T2 保安檢查後（國際線）",
                 hours: "起飛登機前補完",
-                price: "售價出發前再對",
                 when: "報到入閘後、20:55 起飛前補買。不要當主買點。",
               },
             ]}

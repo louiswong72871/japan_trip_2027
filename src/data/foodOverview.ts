@@ -74,7 +74,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         dayId: "arrive",
         days: [
           { dayId: "arrive", date: "1/10" },
-          { dayId: "donto", date: "1/14" },
+          { dayId: "fox", date: "1/12" },
         ],
       },
       {
@@ -82,10 +82,11 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         shop: "菓匠三全 おみやげ処せんだい1號店",
         location: foodPlaces.sanzenOmayage1.address,
         mustEat: "萩の月",
+        image: foodPhotos.hagiNoTsuki,
         dayId: "arrive",
         days: [
           { dayId: "arrive", date: "1/10" },
-          { dayId: "donto", date: "1/14" },
+          { dayId: "fox", date: "1/12" },
         ],
       },
       {
@@ -93,6 +94,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         shop: "味の牛たん喜助 駅前中央本店",
         location: foodPlaces.kisukeEkimae.address,
         mustEat: "牛たん焼定食",
+        image: foodPhotos.kisukeGyutan,
         dayId: "arrive",
         days: [{ dayId: "arrive", date: "1/10", alternative: true }],
       },
@@ -146,12 +148,14 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         shop: "牛たん料理 閣 ブランドーム本店",
         location: foodPlaces.kakuBrandome.address,
         mustEat: "たんタタキ",
+        image: foodPhotos.kakuEntrance,
         dayId: "fox",
         days: [{ dayId: "fox", date: "1/12", alternative: true }],
       },
       {
         id: "zenjiro",
         shop: "たんや善治郎 仙台駅前本店",
+        image: foodPhotos.zenjiroGyutan,
         location: foodPlaces.zenjiroEkimae.address,
         mustEat: "厚切鹽燒定食",
         dayId: "juhyo",
@@ -171,6 +175,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
       {
         id: "kawaraya",
         shop: "すのこの湯 かわらや",
+        image: foodPhotos.kawarayaExterior,
         location: foodPlaces.kawaraya.address,
         dayId: "juhyo",
         days: [{ dayId: "juhyo", date: "1/13", alternative: true }],
@@ -181,8 +186,8 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         location: foodPlaces.koha.address,
         mustEat: "生蠔／烤蠔",
         image: foodPhotos.yakiGaki,
-        dayId: "donto",
-        days: [{ dayId: "donto", date: "1/14" }],
+        dayId: "fox",
+        days: [{ dayId: "fox", date: "1/12" }],
       },
       {
         id: "abe-matsushima",
@@ -190,8 +195,8 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         location: foodPlaces.abeMatsushima.address,
         mustEat: "手焼き笹かま／現成笹かま",
         image: foodPhotos.sasaKamaboko,
-        dayId: "donto",
-        days: [{ dayId: "donto", date: "1/14" }],
+        dayId: "fox",
+        days: [{ dayId: "fox", date: "1/12" }],
       },
       {
         id: "zunda-matsushima",
@@ -199,8 +204,8 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         location: foodPlaces.zundaMatsushima.address,
         mustEat: "ずんだシェイク",
         image: foodPhotos.zundaMochi,
-        dayId: "donto",
-        days: [{ dayId: "donto", date: "1/14" }],
+        dayId: "fox",
+        days: [{ dayId: "fox", date: "1/12" }],
       },
     ],
   },
@@ -220,6 +225,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
       {
         id: "matsue",
         shop: "松栄 渋谷スクランブルスクエア店",
+        image: foodPhotos.matsueScsq,
         location: foodPlaces.matsueScsq.address,
         mustEat: "壽司",
         dayId: "harry",
@@ -228,6 +234,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
       {
         id: "umon",
         shop: "菓匠右門 時の鐘店",
+        image: foodPhotos.imokoi,
         location: foodPlaces.umonToki.address,
         mustEat: "いも恋",
         dayId: "tokyo17",
@@ -236,6 +243,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
       {
         id: "funawa",
         shop: "舟和 浅草 仲見世１號店",
+        image: foodPhotos.funawaImoYokan,
         location: foodPlaces.funawaNakamise.address,
         mustEat: "芋ようかん等仲見世點心",
         dayId: "depart",
@@ -244,6 +252,7 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
       {
         id: "daikokuya",
         shop: "大黒家天麩羅 本店",
+        image: foodPhotos.daikokuyaTendon,
         location: foodPlaces.daikokuya.address,
         mustEat: "海老天丼",
         dayId: "depart",

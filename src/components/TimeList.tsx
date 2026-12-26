@@ -2,9 +2,20 @@ import type { ReactNode } from "react";
 import { useSelectedTimes } from "../hooks/useSelectedTimes";
 import { moneyLabel } from "./Money";
 import { markStationsIn } from "./Station";
+import {
+
+  markPlatformsIn,
+  renderPlatformNote,
+  renderRideNote,
+} from "./RideHints";
 
 function labeled(node: ReactNode): ReactNode {
-  return markStationsIn(moneyLabel(node));
+  const money = moneyLabel(node);
+  return markPlatformsIn(markStationsIn(money));
+}
+
+function labelText(node: ReactNode): string {
+  return typeof node === "string" ? node : "";
 }
 
 export type TimeListItem = {
@@ -58,10 +69,11 @@ export function TimeList({
           const showCheck = Boolean(canSelect && entry.id);
           const checked = Boolean(showCheck && selectedId === entry.id);
 
+          const recommended = /較穩/.test(labelText(entry.label));
           if (showCheck && entry.id) {
             const itemId = entry.id;
             return (
-              <li key={itemId} className="text-pretty text-fg">
+              <li key={itemId} className="text-pretty text-fg" data-recommended={recommended ? "true" : undefined}>
                 <label className="flex min-w-0 cursor-pointer items-start">
                   <span className="time-list-check-hit flex shrink-0 items-center justify-center">
                     <input
@@ -74,6 +86,7 @@ export function TimeList({
                   </span>
                   <span className="min-w-0 pt-1.5 font-medium tabular-nums tracking-tight">
                     {labeled(entry.label)}
+                    {recommended ? <span className="suitable-time-chip">合適時刻</span> : null}
                   </span>
                 </label>
               </li>
@@ -84,16 +97,23 @@ export function TimeList({
             <li
               key={index}
               className="time-list-item relative ps-4 text-pretty text-fg"
+              data-recommended={recommended ? "true" : undefined}
             >
               <span className="font-medium tabular-nums tracking-tight">
                 {labeled(entry.label)}
+                {recommended ? <span className="suitable-time-chip">合適時刻</span> : null}
               </span>
             </li>
           );
         })}
       </ul>
       </div>
-      {note ? <p className="mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p> : null}
+      {note
+        ? (renderRideNote(note) ??
+          renderPlatformNote(note) ?? (
+            <p className="mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p>
+          ))
+        : null}
     </div>
   );
 

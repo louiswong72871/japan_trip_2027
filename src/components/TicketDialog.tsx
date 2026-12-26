@@ -27,9 +27,11 @@ function TicketRow({
     <article className="record-check-item" data-status={status} data-ticket-id={id}>
       <div className="min-w-0">
         <p className="ticket-reminder-when">{reminder.whenLabel}</p>
-        <p className="ticket-reminder-status" data-kind={reminder.statusKind}>
-          {reminder.statusLabel}
-        </p>
+        {reminder.statusLabel ? (
+          <p className="ticket-reminder-status" data-kind={reminder.statusKind}>
+            {reminder.statusLabel}
+          </p>
+        ) : null}
         <p className="ticket-reminder-title mt-1">
           {reminder.item.href ? (
             <TextLink href={reminder.item.href}>{reminder.label}</TextLink>

@@ -3,8 +3,32 @@
   "name": "sendai-2027-trip-site",
   "compatibility_date": "2026-11-19",
   "workers_dev": true,
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Shared money records: stored in a dedicated SQLite-backed Durable Object
+  // owned by this Worker. Deploying this config creates that Durable Object
+  // class for this Worker only; no KV namespace id is needed.
+  // Not used on purpose: no R2 bucket (png, post-record, risograph-prints stay
+  // untouched) and no existing KV namespace (test, risograph-studio-demo-store,
+  // risograph-studio-vinext-cache).
+  // Without the binding, /api/money-records returns 503 and browsers fall back to localStorage.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SENDAI_2027_MONEY_RECORDS",
+        "class_name": "Sendai2027MoneyRecords"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1-sendai-2027-money-records",
+      "new_sqlite_classes": ["Sendai2027MoneyRecords"]
+    }
+  ]
 }

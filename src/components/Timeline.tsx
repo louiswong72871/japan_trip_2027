@@ -18,6 +18,9 @@ import { markStations, markStationsIn } from "./Station";
 import { isGoogleMapsUrl, MapIconLink, TextLink } from "./TextLink";
 import { useDay } from "../hooks/useDay";
 import { resolveMorningRoute } from "../data/morningRoutes";
+import { OPENING_NOTICE_ROLES, isOpeningHoursText, isRecommendedDeparture, markPlatformsIn } from "./RideHints";
+import { TimeList } from "./TimeList";
+import { TicketMark, type TicketMarkInfo } from "./TicketMark";
 
 export type { TimelinePhoto };
 
@@ -30,10 +33,160 @@ export type TimelineEntry = {
   description: string;
   price?: string;
   mustPay?: MustPayItem;
+  /** Ticket purchase mark merged from 購票確認: 需購票（¥…）＋開放時間＋地點. */
+  ticket?: TicketMarkInfo;
   detail?: ReactNode;
   link?: { href: string; label: string };
   image?: TimelinePhoto;
 };
+
+const RAIL_RE = /アクセス線|新幹線|はやぶさ|やまびこ|仙石線|東北本線|仙山線|Skyliner|東武東上線|東上線|地鐵|南北線|JR/;
+
+const TRANSPORT_TITLE_RE =
+  /新幹線|はやぶさ|線|巴士|バス|循環|地鐵|Skyliner|出發|返回|回仙台|回大山|回酒店|回程|前往|往|抵|解散|集合/;
+
+function isRailStep(item: TimelineEntry): boolean {
+  if (item.kind === "transport") {
+    return true;
+  }
+  if (RAIL_RE.test(item.title)) {
+    return true;
+  }
+  const label = item.link?.label ?? "";
+  if (/步行|徒歩/.test(label)) {
+    return false;
+  }
+  return (
+    /(線|地鐵)/.test(item.title) ||
+    /(駅|站|空港)至.*(駅|站)/.test(label) ||
+    /駅至(大山|影城|東京|teamLab|SHIBUYA|成田|日暮里|川越|森林公園|東武日光|浅草|浜松町|バスターミナル)/.test(label)
+  );
+}
+
+
+function nodeText(node: ReactNode): string {
+  if (node == null || typeof node === "boolean") {
+    return "";
+  }
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(nodeText).join("");
+  }
+  if (isValidElement(node)) {
+    return nodeText((node.props as { children?: ReactNode }).children);
+  }
+  return "";
+}
+
+function isPlaceStep(item: TimelineEntry): boolean {
+  return item.kind !== "transport" && !TRANSPORT_TITLE_RE.test(item.title);
+}
+
+function openingLine(time: string, role: string, note: string): string {
+  return [time, role, note].filter(Boolean).join(" · ");
+}
+
+function hoursAlreadyShown(existing: string[], line: string): boolean {
+  const compact = line.replace(/\s+/g, "");
+  const lineTime = compact.match(/\d{1,2}:\d{2}/)?.[0] ?? "";
+  return existing.some((item) => {
+    const other = item.replace(/\s+/g, "");
+    if (other.includes(compact) || compact.includes(other)) {
+      return true;
+    }
+    // A closing time already covered by a full range, e.g. 23:00 inside 11:00–23:00.
+    return Boolean(lineTime && other.includes(lineTime) && /\d{1,2}:\d{2}[–-]\d{1,2}:\d{2}/.test(other));
+  });
+}
+
+function noticeBelongsToTitle(title: string, note: string): boolean {
+  const others = ["ILLUMILIA", "日本橋さくら通り", "まい泉"];
+  return !others.some((name) => note.includes(name) && !title.includes(name));
+}
+
+function pullOpeningMeta(detail: ReactNode, placeTitle: string): { lines: string[]; detail: ReactNode } {
+  const lines: string[] = [];
+
+  function peel(node: ReactNode): ReactNode {
+    if (node == null || typeof node === "boolean") {
+      return node;
+    }
+    if (isValidElement(node) && node.type === TimeNotice) {
+      const props = node.props as { lead?: ReactNode; items: { time: ReactNode; role: string; note?: ReactNode }[] };
+      const kept = [];
+      for (const item of props.items) {
+        const openingTime = nodeText(item.time);
+        const clockOpening = /\d{1,2}:\d{2}/.test(openingTime) || item.role !== "開至";
+        if (OPENING_NOTICE_ROLES.has(item.role) && clockOpening && noticeBelongsToTitle(placeTitle, nodeText(item.note))) {
+          const line = openingLine(nodeText(item.time), item.role, nodeText(item.note));
+          if (line && !hoursAlreadyShown(lines, line)) {
+            lines.push(line);
+          }
+          continue;
+        }
+        kept.push(item);
+      }
+      if (kept.length === 0 && !props.lead) {
+        return null;
+      }
+      if (kept.length === props.items.length) {
+        return node;
+      }
+      return <TimeNotice lead={props.lead} items={kept} />;
+    }
+    if (isValidElement(node) && node.type === TimeList) {
+      const props = node.props as { times: ReactNode[] };
+      if (!Array.isArray(props.times)) {
+        return node;
+      }
+      const kept: ReactNode[] = [];
+      let changed = false;
+      for (const entry of props.times) {
+        const label =
+          typeof entry === "string"
+            ? entry
+            : isValidElement(entry)
+              ? ""
+              : entry && typeof entry === "object" && "label" in (entry as object)
+                ? nodeText((entry as unknown as { label: ReactNode }).label)
+                : "";
+        if (/^營業\s/.test(label) || /^營業\d/.test(label)) {
+          if (!hoursAlreadyShown(lines, label)) {
+            lines.push(label);
+          }
+          changed = true;
+          continue;
+        }
+        kept.push(entry);
+      }
+      if (!changed) {
+        return node;
+      }
+      if (kept.length === 0) {
+        return null;
+      }
+      return <TimeList {...props} times={kept} />;
+    }
+    if (Array.isArray(node) || (isValidElement(node) && node.type === Fragment)) {
+      const children = Array.isArray(node)
+        ? node
+        : Children.toArray((node as ReactElement<{ children?: ReactNode }>).props.children);
+      const kept = children.map(peel).filter((child) => child != null && child !== false);
+      if (kept.length === 0) {
+        return null;
+      }
+      if (kept.length === 1) {
+        return kept[0];
+      }
+      return kept;
+    }
+    return node;
+  }
+
+  return { lines, detail: peel(detail) };
+}
 
 function entryKey(item: TimelineEntry, scope: string) {
   return item.id ?? `${scope}:${item.title}:${item.description}`;
@@ -131,6 +284,59 @@ function TimelineItem({
   const mapLink =
     item.link && isGoogleMapsUrl(item.link.href) ? item.link : null;
   const otherLink = item.link && !mapLink ? item.link : null;
+  const hoursUnderName =
+    isPlaceStep(item) &&
+    isOpeningHoursText(item.description, item.title);
+  const pulled = isPlaceStep(item) ? pullOpeningMeta(item.detail, item.title) : { lines: [] as string[], detail: item.detail };
+  const supportLines: string[] = [];
+  if (hoursUnderName) {
+    supportLines.push(item.description);
+  }
+  for (const line of pulled.lines) {
+    if (!hoursAlreadyShown(supportLines, line)) {
+      supportLines.push(line);
+    }
+  }
+  const displayItem = pulled.detail === item.detail ? item : { ...item, detail: pulled.detail };
+  const railStep =
+    isRailStep(item) && !/步行|徒歩/.test(item.title) && !/步行|徒歩/.test(item.link?.label ?? "");
+  const recommendedDeparture = isRecommendedDeparture(item.description);
+  const header = (
+        <div className="timeline-step-header">
+          <div className="timeline-step-time">
+            {showCheckbox ? (
+              <label className="timeline-step-check-hit flex shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  checked={Boolean(alternative?.selected)}
+                  onChange={() => alternative?.toggle()}
+                  aria-labelledby={titleId}
+                />
+              </label>
+            ) : null}
+            {item.description && !hoursUnderName ? (
+              <p
+                className={`timeline-step-time-text${recommendedDeparture ? " timeline-step-time-text--suitable" : ""}`}
+              >
+                {recommendedDeparture ? <span className="suitable-time-label">合適時刻</span> : null}
+                {markPlatformsIn(item.description)}
+              </p>
+            ) : null}
+          </div>
+          <div className="timeline-step-heading">
+            <div className="item-title-row">
+              <h3 id={titleId} className="timeline-step-title">
+                {markStations(item.title)}
+              </h3>
+              {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} route={railStep} /> : null}
+              {supportLines.length > 0 ? (
+                <p className="step-support-meta">{supportLines.join("；")}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+  );
+
   return (
     <li
       data-timeline-node
@@ -154,34 +360,19 @@ function TimelineItem({
         />
       </div>
       <div className="timeline-step-main">
-        <div className="timeline-step-header">
-          <div className="timeline-step-time">
-            {showCheckbox ? (
-              <label className="timeline-step-check-hit flex shrink-0 cursor-pointer items-center justify-center">
-                <input
-                  type="checkbox"
-                  checked={Boolean(alternative?.selected)}
-                  onChange={() => alternative?.toggle()}
-                  aria-labelledby={titleId}
-                />
-              </label>
-            ) : null}
-            <p className="timeline-step-time-text">
-              {item.description}
-            </p>
-          </div>
-          <div className="timeline-step-heading">
-            <div className="item-title-row">
-              <h3 id={titleId} className="timeline-step-title">
-                {markStations(item.title)}
-              </h3>
-              {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} /> : null}
+        {item.image ? (
+          <div className="timeline-photo-head content-photo-row">
+            <div className="timeline-photo-head-copy content-photo-copy">
+              {header}
             </div>
+            <ContentPhoto image={item.image} />
           </div>
-        </div>
+        ) : (
+          header
+        )}
         <div className="timeline-step-body">
         <TimelineStepBody
-          item={item}
+          item={displayItem}
           otherLink={otherLink}
         />
       </div>
@@ -225,9 +416,8 @@ function TimelineStepBody({
   const { notices, rest } = item.detail
     ? splitTimeNotices(item.detail)
     : { notices: [] as ReactNode[], rest: null };
-  const hasPhoto = Boolean(item.image);
   const hasNotices = notices.length > 0;
-  const hasFee = Boolean(item.mustPay || item.price);
+  const hasFee = Boolean(item.mustPay || item.price || item.ticket);
   const restBlock = (afterFee: boolean) =>
     rest ? (
       <div className={`${afterFee && hasFee ? "mt-2.5" : ""} text-base text-pretty text-fg`}>
@@ -235,36 +425,10 @@ function TimelineStepBody({
       </div>
     ) : null;
 
-  if (hasPhoto && hasNotices) {
-    return (
-      <>
-        <FeeLine item={item} />
-        <div className={`step-photo-notices${hasFee ? " step-photo-notices--after-fee" : ""}`}>
-          {item.image ? <ContentPhoto image={item.image} /> : null}
-          <div className="step-photo-notices-cards">{notices}</div>
-        </div>
-        {restBlock(false)}
-        <StepLink link={otherLink} />
-      </>
-    );
-  }
-
-  if (hasPhoto && item.image) {
-    return (
-      <div className="content-photo-row timeline-photo-row">
-        <ContentPhoto image={item.image} />
-        <div className="content-photo-copy">
-          <FeeLine item={item} />
-          {restBlock(true)}
-          <StepLink link={otherLink} />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
-      <FeeLine item={item} />
+      {item.ticket ? <TicketMark ticket={item.ticket} /> : null}
+      {item.ticket ? null : <FeeLine item={item} />}
       {hasNotices ? <div className={hasFee ? "mt-2.5" : undefined}>{notices}</div> : null}
       {restBlock(!hasNotices)}
       <StepLink link={otherLink} />
@@ -284,6 +448,8 @@ export function TimelinePeriods({
     items: TimelineEntry[];
     /** Hide this period's main timeline when a non-main trip option is selected in that earlier period. */
     continueMainFrom?: PeriodLabel;
+    /** Limit continueMainFrom to these earlier-period option ids. Omit to hide for any non-main option. */
+    continueMainWhenIds?: readonly string[];
   }[];
 }) {
   const day = useDay();
@@ -292,6 +458,9 @@ export function TimelinePeriods({
   const itemsByLabel = new Map(periods.map((period) => [period.label, period.items]));
   const continueFromByLabel = new Map(
     periods.map((period) => [period.label, period.continueMainFrom]),
+  );
+  const continueWhenIdsByLabel = new Map(
+    periods.map((period) => [period.label, period.continueMainWhenIds]),
   );
   const dayStops = PERIOD_ORDER.flatMap((label) => itemsByLabel.get(label) ?? []);
   const visible = PERIOD_ORDER.filter((label) =>
@@ -323,8 +492,13 @@ export function TimelinePeriods({
               savedId: options.selectedId(day.id, continueMainFrom),
             })
           : null;
+        const continueWhenIds = continueWhenIdsByLabel.get(label);
         const hideContinuedMain = Boolean(
-          priorTrip && priorTrip.activities.length > 0 && priorTrip.selectedActivity != null,
+          priorTrip &&
+            priorTrip.activities.length > 0 &&
+            priorTrip.selectedActivity != null &&
+            (!continueWhenIds ||
+              (priorTrip.selectedId != null && continueWhenIds.includes(priorTrip.selectedId))),
         );
         // Selecting a morning trip alternative hides the continued period's main
         // line (and that period entirely when it has no own trip tabs), so a

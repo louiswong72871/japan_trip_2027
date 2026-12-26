@@ -61,7 +61,6 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
             purpose: "JR 仙山線（仙台→山寺→山形）",
             href: refs.senzan.href,
             amount: { kind: "tba" },
-            note: "出發前再對",
           },
           {
             purpose: "立石寺入山（大人）",
@@ -73,7 +72,7 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
           {
             purpose: "高速巴士回程（山形→仙台）",
             amount: { kind: "yen", value: 1100 },
-            note: "片道目安；出發前再對",
+            note: "片道目安",
           },
           { purpose: "銀山接駁巴士（團不含）",
             href: refs.shuttle.href, amount: { kind: "tba" } },
@@ -106,7 +105,6 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
             purpose: "JR 仙山線（仙台→山寺→山形）",
             href: refs.senzan.href,
             amount: { kind: "tba" },
-            note: "出發前再對",
           },
           {
             purpose: "立石寺入山（大人）",
@@ -126,7 +124,7 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
           {
             purpose: "高速巴士回程（山形→仙台）",
             amount: { kind: "yen", value: 1100 },
-            note: "片道目安；出發前再對",
+            note: "片道目安",
           },
         ],
       },
@@ -161,54 +159,10 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
         id: "main",
         label: "主線",
         items: [
-          {
-            purpose: "新幹線自由席來回（仙台↔白石蔵王）",
-            amount: { kind: "yen", value: 3380, approx: true },
-          },
-          { purpose: "循環巴士來回（白石蔵王↔狐狸村）（大人）",
-            href: refs.takeya.href, amount: { kind: "yen", value: 2000 } },
-          {
-            purpose: "狐狸村入場",
-            href: refs.foxHome.href,
-            amount: { kind: "yen", value: 1500 },
-            note: "現場現金",
-            cash: true,
-          },
-        ],
-      },
-      {
-        id: "tohoku",
-        label: "東北本線＋市民巴士",
-        items: [
-          {
-            purpose: "東北本線普通運賃（仙台→白石）",
-            amount: { kind: "tba" },
-            note: "出發前再對",
-          },
-          {
-            purpose: "市民巴士（白石駅→狐狸村）（一般）",
-            href: refs.shiroishiCitizenBus.href,
-            amount: { kind: "yen", value: 200 },
-            note: "車內無找續",
-          },
-          {
-            purpose: "循環巴士回白石蔵王駅（大人）",
-            href: refs.takeya.href,
-            amount: { kind: "tba" },
-            note: "出發前再對",
-          },
-          {
-            purpose: "新幹線自由席回仙台",
-            amount: { kind: "tba" },
-            note: "出發前再對",
-          },
-          {
-            purpose: "狐狸村入場",
-            href: refs.foxHome.href,
-            amount: { kind: "yen", value: 1500 },
-            note: "現場現金",
-            cash: true,
-          },
+          { purpose: "仙石線來回（仙台↔松島海岸）", amount: { kind: "yen", value: 880 } },
+          { purpose: "瑞巌寺（大人）",
+            href: refs.zuiganjiGuide.href, amount: { kind: "yen", value: 1000 } },
+          { purpose: "福浦橋通行（大人）", amount: { kind: "yen", value: 300 } },
         ],
       },
     ],
@@ -224,13 +178,11 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
           {
             purpose: "蔵王巴士來回（去 Z90／回 C2）",
             amount: { kind: "yen", value: 2400, approx: true },
-            note: "出發前再對",
           },
           {
             purpose: "蔵王ロープウェイ 地蔵山頂往復（大人）",
             href: refs.ropewayTicket.href,
             amount: { kind: "yen", value: 4400, approx: true },
-            note: "出發前再對",
           },
         ],
       },
@@ -243,7 +195,6 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
           {
             purpose: "蔵王巴士來回（去 Z90／回 C2）",
             amount: { kind: "yen", value: 2400, approx: true },
-            note: "出發前再對",
           },
         ],
       },
@@ -261,7 +212,6 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
             purpose: "蔵王ロープウェイ 地蔵山頂往復（大人）",
             href: refs.ropewayTicket.href,
             amount: { kind: "yen", value: 4400, approx: true },
-            note: "出發前再對",
           },
         ],
       },
@@ -273,10 +223,19 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
         id: "main",
         label: "主線",
         items: [
-          { purpose: "仙石線來回（仙台↔松島海岸）", amount: { kind: "yen", value: 880 } },
-          { purpose: "瑞巌寺（大人）",
-            href: refs.zuiganjiGuide.href, amount: { kind: "yen", value: 1000 } },
-          { purpose: "福浦橋通行（大人）", amount: { kind: "yen", value: 300 } },
+          {
+            purpose: "新幹線自由席來回（仙台↔白石蔵王）",
+            amount: { kind: "yen", value: 3380, approx: true },
+          },
+          { purpose: "循環巴士來回（白石蔵王↔狐狸村）（大人）",
+            href: refs.takeya.href, amount: { kind: "yen", value: 2000 } },
+          {
+            purpose: "狐狸村入場",
+            href: refs.foxHome.href,
+            amount: { kind: "yen", value: 1500 },
+            note: "現場現金",
+            cash: true,
+          },
         ],
       },
     ],
@@ -291,7 +250,7 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
             purpose: "はやぶさ指定席（大人）",
             href: refs.seatSale.href,
             amount: { kind: "yen", value: 11430, approx: true },
-            note: "現行通常期，出發前再對",
+            note: "現行通常期",
           },
           { purpose: "東京駅至大山（IC）", amount: { kind: "yen", value: 370 } },
         ],
@@ -330,10 +289,9 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
         label: "全日：日光山輪王寺",
         items: [
           {
-            purpose: "鐵路來回（大山↔東武日光；含特急時出發前再對）",
+            purpose: "鐵路來回（大山↔東武日光；含特急時另計）",
             href: refs.tobuNikkoLtdExp.href,
             amount: { kind: "tba" },
-            note: "出發前再對",
           },
           {
             purpose: "輪王寺券（三佛堂＋大猷院）（大人）",
@@ -359,8 +317,9 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
         id: "main",
         label: "主線",
         items: [
-          { purpose: "大山至浅草往返", amount: { kind: "tba" } },
-          { purpose: "大山至日暮里（IC）", amount: { kind: "yen", value: 370 } },
+          { purpose: "大山至浅草（IC）", amount: { kind: "tba" } },
+          { purpose: "佐川行李寄存", amount: { kind: "yen", value: 800 } },
+          { purpose: "浅草至日暮里（IC）", amount: { kind: "tba" } },
           {
             purpose: "Skyliner 至成田第2航廈",
             href: refs.skylinerTimetable.href,
@@ -388,10 +347,9 @@ export type DayMustPaySnapshot = {
 const GINZAN_SELF_ID = "ginzan-afternoon-highway-bus";
 const GINZAN_RINNO_ID = "ginzan-morning-sendai-rinnoji";
 const GINZAN_MORNING_OPTIONS = [GINZAN_RINNO_ID];
-const FOX_TOHOKU_ID = "fox-morning-tohoku-citizen-bus";
 const JUHYO_ONSEN_ID = "juhyo-weather-onsen-town";
 const JUHYO_DIRECT_ID = "juhyo-weather-east-direct";
-const DONTO_WALK_ID = "donto-afternoon-matsushima-walk";
+const FOX_WALK_ID = "fox-afternoon-matsushima-walk";
 const TOKYO17_KURA_ID = "tokyo17-morning-kura-town";
 const TOKYO17_OTHER_MORNING = ["tokyo17-morning-shinrin", "tokyo17-morning-yanaka"];
 const TOKYO17_NIKKO_ID = "tokyo17-morning-nikko-rinnoji";
@@ -401,9 +359,11 @@ const TOKYO17_MORNING_OPTIONS = [
   ...TOKYO17_OTHER_MORNING,
   TOKYO17_NIKKO_ID,
 ];
-const FOX_MORNING_OPTIONS = [FOX_TOHOKU_ID];
+const FOX_JUHYO_ID = "donto-morning-juhyo";
+const FOX_JUHYO_VARIANT_KEY_ATTRACTION = "donto-juhyo-variant";
+const DONTO_MORNING_OPTIONS = [FOX_JUHYO_ID];
 const JUHYO_MORNING_OPTIONS = [JUHYO_DIRECT_ID, JUHYO_ONSEN_ID];
-const DONTO_AFTERNOON_OPTIONS = [DONTO_WALK_ID];
+const FOX_AFTERNOON_OPTIONS = [FOX_WALK_ID];
 const DEPART_MORNING_OPTIONS = [DEPART_OUTLET_ID];
 
 export function addAmounts(
@@ -506,9 +466,12 @@ export function resolveMustPayPlan(
       return { plan, items: pickItems(plan) };
     }
     case "fox": {
-      const morning = slotTab(lookup, "fox", "早上", FOX_MORNING_OPTIONS);
-      const plan = planById("fox", morning === FOX_TOHOKU_ID ? "tohoku" : "main");
-      return { plan, items: pickItems(plan) };
+      const plan = planById("fox", "main");
+      const afternoon = slotTab(lookup, "fox", "下午", FOX_AFTERNOON_OPTIONS);
+      if (afternoon === FOX_WALK_ID) {
+        return { plan, items: pickItems(plan) };
+      }
+      return { plan, items: pickItems(plan, ["仙石線來回（仙台↔松島海岸）"]) };
     }
     case "juhyo": {
       const morning = slotTab(lookup, "juhyo", "早上", JUHYO_MORNING_OPTIONS);
@@ -519,12 +482,21 @@ export function resolveMustPayPlan(
       return { plan, items: pickItems(plan) };
     }
     case "donto": {
-      const plan = planById("donto", "main");
-      const afternoon = slotTab(lookup, "donto", "下午", DONTO_AFTERNOON_OPTIONS);
-      if (afternoon === DONTO_WALK_ID) {
+      const morning = slotTab(lookup, "donto", "早上", DONTO_MORNING_OPTIONS);
+      if (morning === FOX_JUHYO_ID) {
+        // 1/14 樹冰 alternative: use the 1/13 樹冰 plan matching its sub-choice.
+        const variant = lookup.selectedVisitId({
+          dayId: "donto",
+          attractionId: FOX_JUHYO_VARIANT_KEY_ATTRACTION,
+        });
+        const plan = planById(
+          "juhyo",
+          variant === JUHYO_ONSEN_ID ? "onsen" : variant === JUHYO_DIRECT_ID ? "direct" : "main",
+        );
         return { plan, items: pickItems(plan) };
       }
-      return { plan, items: pickItems(plan, ["仙石線來回（仙台↔松島海岸）"]) };
+      const plan = planById("donto", "main");
+      return { plan, items: pickItems(plan) };
     }
     case "tokyo17": {
       const morning = slotTab(lookup, "tokyo17", "早上", TOKYO17_MORNING_OPTIONS);

@@ -24,6 +24,7 @@ export function ModalDialog({
   children,
   maxWidth = "32rem",
   bodyRef,
+  headerActions,
 }: {
   open: boolean;
   title: string;
@@ -31,6 +32,7 @@ export function ModalDialog({
   children: ReactNode;
   maxWidth?: string;
   bodyRef?: Ref<HTMLDivElement | null>;
+  headerActions?: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -163,17 +165,20 @@ export function ModalDialog({
         <h2 id={titleId} className="font-serif text-xl font-bold">
           {title}
         </h2>
-        <Button
-          variant="ghost"
-          type="button"
-          className="relative z-10"
-          onClick={(event) => {
-            event.stopPropagation();
-            onClose();
-          }}
-        >
-          關閉
-        </Button>
+        <div className="nb-modal-header-actions">
+          {headerActions}
+          <Button
+            variant="ghost"
+            type="button"
+            className="relative z-10"
+            onClick={(event) => {
+              event.stopPropagation();
+              onClose();
+            }}
+          >
+            關閉
+          </Button>
+        </div>
       </div>
       <div ref={bodyRef} className="nb-modal-body px-6 pt-2 pb-7 sm:px-7">
         {children}

@@ -214,13 +214,8 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const foxMorning = block(fox, "早上") ?? "";
   expect(
     failures,
-    foxAfternoon.includes("狐狸村官方賣店グッズ") && foxAfternoon.includes("period-foods"),
-    "Fox グッズ must render inside the 下午 period",
-  );
-  expect(
-    failures,
-    !foxMorning.includes("狐狸村官方賣店グッズ") && !beforeFirstPeriod(fox).includes("グッズ"),
-    "Fox グッズ must not appear in 早上 or before the first period heading",
+    foxMorning.includes("かき松島こうは吃生蠔／烤蠔") && foxAfternoon.includes("喜久福／萩の月"),
+    "Fox 1/12 daytime keeps oysters in the morning and station souvenirs in the afternoon",
   );
   expect(failures, !fox.includes("food-banner-section"), "Fox must not revive the page-top food-banner-section");
   expect(
@@ -301,7 +296,7 @@ export function runFoodPeriodPlacementChecks(): string[] {
       !hasConfirmCardTitle(tokyo, "東京住宿（大山駅南口 Airbnb）") &&
       tokyoAfternoon.includes("官網日時指定預購") &&
       tokyo.includes("2026-12-15 10:00（日本時間）開賣") &&
-      tokyo.includes("電郵尚未找到訂房確認") &&
+      tokyo.includes("住宿：Airbnb 福田，東京都板橋區大山町14-10") &&
       !tokyo.includes("交通／條件提醒"),
     "Tokyo day page has no 確認／否決 cards; afternoon tabs/timeline keep teamLab booking notes, and hayabusa/Airbnb notes stay in itinerary steps",
   );
@@ -339,7 +334,7 @@ export function runFoodPeriodPlacementChecks(): string[] {
       !hasConfirmCardTitle(harry, "哈利波特影城官方 Standard 票") &&
       !hasConfirmCardTitle(harry, skyCard) &&
       harryEvening.includes("日時指定券") &&
-      harryMorning.includes("官方 Standard 票") &&
+      harryMorning.includes("入場參觀") && !harry.includes("官方 Standard 票") &&
       !harry.includes("交通／條件提醒"),
     "Harry day page has no 確認／否決 cards; Studio stays morning main line and SKY ticket note stays on the evening timeline",
   );
@@ -350,9 +345,10 @@ export function runFoodPeriodPlacementChecks(): string[] {
       !hasConfirmCardTitle(depart, "東京住宿（大山駅南口 Airbnb）") &&
       departAfternoon.includes("Skyliner 時刻表") &&
       departAfternoon.includes("全車指定席，要先取位") &&
-      departAfternoon.includes("現行平日表，出發前再對") &&
+      departAfternoon.includes("現行平日表") &&
+      !depart.includes("出發前再對") &&
       !depart.includes("交通／條件提醒"),
-    "Depart day page has no 確認／否決 cards; Skyliner selectable times and 出發前再對 stay on the afternoon timeline",
+    "Depart day page has no 確認／否決 cards; Skyliner selectable times stay on the afternoon timeline and 出發前再對 is removed",
   );
 
   const kawagoe = renderDay(<KawagoeDay />);
@@ -416,41 +412,51 @@ export function runFoodPeriodPlacementChecks(): string[] {
   expect(
     failures,
     !beforeFirstPeriod(fox).includes("day-top-alerts") &&
-      !hasConfirmCardTitle(fox, "1/12 狐狸村交通") &&
+      !hasConfirmCardTitle(fox, "1/12 こうは當日有開") &&
       !fox.includes("交通／條件提醒"),
-    "Fox day page has no fox-transport 確認／否決 card; morning route choice stays in period tabs",
+    "Fox day page has no koha 確認／否決 card; oyster notes stay in the timeline",
   );
   expect(
     failures,
-    !hasConfirmCardTitle(donto, "1/14 こうは當日有開") &&
+    !hasConfirmCardTitle(donto, "1/14 狐狸村交通") &&
       !hasConfirmCardTitle(donto, "1/14 松焚祭時刻與臨時交通") &&
-      donto.includes("022-353-3588") &&
       donto.includes("松焚祭") &&
+      donto.includes("狐狸村") &&
       !donto.includes("交通／條件提醒"),
-    "Donto day page has no koha/donto-traffic 確認／否決 cards; phone and festival notes stay in the timeline",
+    "Donto day page has no fox-transport/donto-traffic 確認／否決 cards; fox and festival notes stay in the timeline",
   );
   const dontoMorning = block(donto, "早上") ?? "";
+  const dontoAfternoon = block(donto, "下午") ?? "";
   expect(
     failures,
-    includesText(dontoMorning, "朝市短停") &&
-      includesText(dontoMorning, "酒店出發，乘仙石線至松島海岸") &&
-      includesText(dontoMorning, "かき松島こうは吃生蠔／烤蠔") &&
-      !includesText(dontoMorning, "出發前短停仙台朝市，再去松島蠔"),
-    "Donto 1/14 早上 keeps 仙石線→こうは as the main timeline, with 朝市短停 offered as a period trip tab",
+    includesText(dontoMorning, "新幹線往白石蔵王駅") &&
+      includesText(dontoMorning, "狐狸村") &&
+      includesText(dontoAfternoon, "狐狸村官方賣店グッズ") &&
+      !includesText(dontoMorning, "かき松島こうは"),
+    "Donto 1/14 daytime keeps fox village as the main timeline, with グッズ in 下午",
   );
-  let dontoAsaichiMorning = "";
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(SELECTED_OPTIONS_STORAGE_KEY, JSON.stringify({ "donto:早上": "donto-morning-asaichi" }));
-    dontoAsaichiMorning = block(renderDay(<DontoDay />), "早上") ?? "";
+  const foxAsaichiMorning = (() => {
+    if (typeof window === "undefined") return "";
+    window.localStorage.setItem(SELECTED_OPTIONS_STORAGE_KEY, JSON.stringify({ "fox:早上": "fox-morning-asaichi" }));
+    const html = block(renderDay(<FoxDay />), "早上") ?? "";
     window.localStorage.removeItem(SELECTED_OPTIONS_STORAGE_KEY);
-  }
+    return html;
+  })();
   expect(
     failures,
-    includesText(dontoAsaichiMorning, "出發前短停仙台朝市，再去松島蠔") &&
-      includesText(dontoAsaichiMorning, "仙台朝市短停") &&
-      includesText(dontoAsaichiMorning, "回あおば通駅，乘仙石線至松島海岸") &&
-      includesText(dontoAsaichiMorning, "かき松島こうは吃生蠔／烤蠔"),
-    "Donto 1/14 早上 朝市短停 tab (donto-morning-asaichi) runs 酒店→仙台朝市短停→仙石線→こうは",
+    includesText(foxMorning, "朝市短停") &&
+      includesText(foxMorning, "酒店出發，乘仙石線至松島海岸") &&
+      includesText(foxMorning, "かき松島こうは吃生蠔／烤蠔") &&
+      !includesText(foxMorning, "出發前短停仙台朝市，再去松島蠔"),
+    "Fox 1/12 早上 keeps 仙石線→こうは as the main timeline, with 朝市短停 offered as a period trip tab",
+  );
+  expect(
+    failures,
+    includesText(foxAsaichiMorning, "出發前短停仙台朝市，再去松島蠔") &&
+      includesText(foxAsaichiMorning, "仙台朝市短停") &&
+      includesText(foxAsaichiMorning, "回あおば通駅，乘仙石線至松島海岸") &&
+      includesText(foxAsaichiMorning, "かき松島こうは吃生蠔／烤蠔"),
+    "Fox 1/12 早上 朝市短停 tab (fox-morning-asaichi) runs 酒店→仙台朝市短停→仙石線→こうは",
   );
   expect(
     failures,
@@ -475,7 +481,7 @@ export function runFoodPeriodPlacementChecks(): string[] {
   const ticketIds = tickets.map((item) => item.item.confirmationId);
   expect(
     failures,
-    ticketIds.join(",") === "harry,sumo,ghibli,hayabusa,sky,kkday-183402,teamlab,return-skyliner",
+    ticketIds.join(",") === "sumo,ghibli,hayabusa,sky,kkday-183402,teamlab,return-skyliner" && !ticketIds.includes("harry"),
     `ticket reminders must stay in verified sale-time order, got ${ticketIds.join(",")}`,
   );
   expect(

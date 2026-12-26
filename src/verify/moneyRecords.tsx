@@ -26,7 +26,7 @@ import {
 import { addAmounts, type MustPayAmount, type SelectedTripLookup } from "../data/dayMustPay";
 import { ArriveDay } from "../days/ArriveDay";
 import { DepartDay } from "../days/DepartDay";
-import { FoxDay } from "../days/FoxDay";
+import { DontoDay } from "../days/DontoDay";
 import { JuhyoDay } from "../days/JuhyoDay";
 import { ConfirmationsProvider } from "../hooks/useConfirmations";
 import { FoodPeriodsProvider } from "../hooks/useFoodPeriods";
@@ -37,7 +37,7 @@ import { TodosProvider } from "../hooks/useTodos";
 
 const USER_LUNCH: UserMoneyRecord = {
   id: "money-test-lunch",
-  dayId: "fox",
+  dayId: "donto",
   purpose: "自費午餐",
   yen: 1000,
 };
@@ -152,9 +152,9 @@ export function runMoneyRecordChecks(): string[] {
   expect(failures, parseYenAmount("abc") == null, "parseYenAmount rejects non-numeric text");
   expect(failures, parseYenAmount("1.5") == null, "parseYenAmount rejects a decimal amount");
 
-  const planned = dayMoneyView("fox", emptyLookup, []);
-  const withLunch = dayMoneyView("fox", emptyLookup, [USER_LUNCH]);
-  expect(failures, planned.total?.kind === "yen", "fox planned total is a yen amount");
+  const planned = dayMoneyView("donto", emptyLookup, []);
+  const withLunch = dayMoneyView("donto", emptyLookup, [USER_LUNCH]);
+  expect(failures, planned.total?.kind === "yen", "donto planned total is a yen amount");
   expect(
     failures,
     planned.total?.kind === "yen" &&
@@ -210,7 +210,7 @@ export function runMoneyRecordChecks(): string[] {
   const html = renderToStaticMarkup(
     providers(
       <>
-        <FoxDay />
+        <DontoDay />
         <MoneyRecordDialog onJumpDay={() => {}} />
       </>,
     ),
@@ -221,13 +221,13 @@ export function runMoneyRecordChecks(): string[] {
   const lunchTotalText = yenText(withLunch.total);
   const tripTotalText = yenText(lunchTrip.total);
 
-  expect(failures, outside.includes("當日必付"), "the day page still shows the 當日必付 heading");
+  expect(failures, outside.includes("本日結算"), "the day page still shows the 本日結算 heading");
   const dayMoneyBar = sectionMarkup(outside, "day-money");
   expect(
     failures,
     Boolean(dayMoneyBar) &&
       dayMoneyBar.includes("day-must-pay-trigger") &&
-      dayMoneyBar.includes("當日必付") &&
+      dayMoneyBar.includes("本日結算") &&
       Boolean(lunchTotalText) &&
       dayMoneyBar.includes(lunchTotalText) &&
       !dayMoneyBar.includes(plannedTotalText) &&
@@ -235,7 +235,7 @@ export function runMoneyRecordChecks(): string[] {
       !dayMoneyBar.includes("自費午餐") &&
       !dayMoneyBar.includes("aria-label=\"用途\"") &&
       !dayMoneyBar.includes("新增"),
-    "the day page shows a full-width 當日必付 control with that day's sum, not the itemized list or add form",
+    "the day page shows a full-width 本日結算 control with that day's sum, not the itemized list or add form",
   );
   expect(
     failures,
@@ -244,8 +244,8 @@ export function runMoneyRecordChecks(): string[] {
   );
   expect(
     failures,
-    dialog.includes("刪除「自費午餐」") && !outside.includes("刪除「自費午餐」"),
-    "user-added rows can be removed from the trip dialog, not from the day page body",
+    dialog.includes("刪除「自費午餐」") && outside.includes("刪除「自費午餐」"),
+    "user-added rows can be removed from the trip dialog and from the day 紀錄 money list",
   );
   expect(
     failures,
@@ -274,12 +274,12 @@ export function runMoneyRecordChecks(): string[] {
   );
   expect(
     failures,
-    dialog.includes("未知") &&
+    !dialog.includes("未知") &&
       dialog.includes("~") &&
       !dialog.includes(">出發前再對<") &&
       !dialog.includes("約 ¥") &&
       !dialog.includes("約¥"),
-    "money-record amounts use ~ for reference fares and 未知 for unpublished ones, not 約 or bare 出發前再對 as the amount",
+    "money-record amounts use ~ for reference fares, leave unpublished ones blank, and show no 未知 or 出發前再對",
   );
   expect(
     failures,
@@ -306,7 +306,7 @@ export function runMoneyRecordChecks(): string[] {
   expect(
     failures,
     Boolean(dayMoney) && !hasMoneyHkd(dayMoney) && !dayMoney.includes("已知合計"),
-    "the day-page 當日必付 block shows yen only, without 約 HK$ or 已知合計",
+    "the day-page 本日結算 block shows yen only, without 約 HK$ or 已知合計",
   );
 
   const plannedTripTotalText = yenText(plannedTrip.total);
@@ -329,7 +329,7 @@ export function runMoneyRecordChecks(): string[] {
 
   const arriveDialog = renderToStaticMarkup(providers(<MoneyRecordView focusDay="arrive" />));
   const juhyoDialog = renderToStaticMarkup(providers(<MoneyRecordView focusDay="juhyo" />));
-  const foxDayDialog = renderToStaticMarkup(providers(<MoneyRecordView focusDay="fox" />));
+  const foxDayDialog = renderToStaticMarkup(providers(<MoneyRecordView focusDay="donto" />));
   const arriveTotalText = yenText(dayMoneyView("arrive", emptyLookup, [USER_LUNCH]).total);
 
   expect(
@@ -353,7 +353,7 @@ export function runMoneyRecordChecks(): string[] {
       !foxDayDialog.includes("現場現金") &&
       !juhyoDialog.includes('class="day-must-pay-cash"') &&
       !juhyoDialog.includes("現金"),
-    "day dialogs keep unstyled 現金 notes only for documented cash items (狐狸村), not 1/13 bus/ropeway rows, and do not use a highlighted badge",
+    "day dialogs keep unstyled 現金 notes only for documented cash items (狐狸村 on 1/14), not 1/13 bus/ropeway rows, and do not use a highlighted badge",
   );
   expect(
     failures,

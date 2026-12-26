@@ -38,12 +38,12 @@ export const travelogueGroups: TravelogueGroup[] = [
   },
   {
     dayId: "fox",
-    label: "1/12 狐狸村",
+    label: "1/12 吃蠔・せり草庵",
     links: [
       {
-        title: "宮城蔵王狐狸村攻略【2026-27冬季】",
-        note: "LIVE JAPAN 繁中，2026-12-03",
-        href: "https://livejapan.com/zh-tw/in-tohoku/in-pref-miyagi/in-miyagi-suburbs/article-a3000044/",
+        title: "東北 松島海岸半日遊，牡蠣吃到飽",
+        note: "2025-01 實訪",
+        href: "https://pttfoodtravel.com/Japan_Travel/1ft6dD3N",
       },
     ],
   },
@@ -65,12 +65,12 @@ export const travelogueGroups: TravelogueGroup[] = [
   },
   {
     dayId: "donto",
-    label: "1/14 松島／松焚祭",
+    label: "1/14 狐狸村・松焚祭",
     links: [
       {
-        title: "東北 松島海岸半日遊，牡蠣吃到飽",
-        note: "2025-01 實訪",
-        href: "https://pttfoodtravel.com/Japan_Travel/1ft6dD3N",
+        title: "宮城蔵王狐狸村攻略【2026-27冬季】",
+        note: "LIVE JAPAN 繁中，2026-12-03",
+        href: "https://livejapan.com/zh-tw/in-tohoku/in-pref-miyagi/in-miyagi-suburbs/article-a3000044/",
       },
       {
         title: "松焚祭（大崎八幡宮）",

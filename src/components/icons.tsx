@@ -152,6 +152,22 @@ export function IconArrowUp(props: IconProps) {
   );
 }
 
+export function IconChevronLeft(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <path d="M15 5l-7 7 7 7" />
+    </TabIcon>
+  );
+}
+
+export function IconChevronRight(props: IconProps) {
+  return (
+    <TabIcon {...props}>
+      <path d="M9 5l7 7-7 7" />
+    </TabIcon>
+  );
+}
+
 export function IconMap(props: IconProps) {
   const { title, ...rest } = props;
   return (

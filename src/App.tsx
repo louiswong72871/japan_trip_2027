@@ -2,11 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { BackToTop } from "./components/BackToTop";
 import { DayPager } from "./components/DayPager";
 import { DayTabs } from "./components/DayTabs";
-import { IconClose, IconMenu } from "./components/icons";
+import { IconChevronLeft, IconChevronRight, IconClose, IconMenu } from "./components/icons";
 import { IntroWipe } from "./components/IntroWipe";
 import { PrepDialog } from "./components/PrepDialog";
 import { MoneyRecordDialog } from "./components/DayMustPay";
-import { TicketDialog } from "./components/TicketDialog";
 import { TravelogueDialog } from "./components/TravelogueDialog";
 import { FoodOverviewDialog } from "./components/FoodOverviewDialog";
 import { DEFAULT_DAY, days, isDayId, type DayId } from "./data/pages";
@@ -36,26 +35,6 @@ function readHash(): DayId {
 }
 
 const DAY_NAV_DESKTOP = "(min-width: 64rem)";
-const DESKTOP_NAV_STORAGE_KEY = "sendai-2027-desktop-nav-open";
-
-function readDesktopNavOpen(): boolean {
-  if (typeof window === "undefined") {
-    return true;
-  }
-  try {
-    const raw = window.localStorage.getItem(DESKTOP_NAV_STORAGE_KEY);
-    if (raw === "false") {
-      return false;
-    }
-    if (raw === "true") {
-      return true;
-    }
-  } catch {
-    /* ignore quota / private mode */
-  }
-  return true;
-}
-
 function useDesktopDayNav() {
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia(DAY_NAV_DESKTOP).matches,
@@ -77,22 +56,17 @@ function scrollDayLayoutToTop() {
   if (!layout) {
     return;
   }
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({
-    top: layout.getBoundingClientRect().top + window.scrollY,
-    behavior: reduce ? "auto" : "smooth",
-  });
+  // t381 fix: the day layout is the scrolling container (bottom dock sits outside it).
+  layout.scrollTop = 0;
 }
 
 
 function AppShell() {
   const [page, setPage] = useState<DayId>(readHash);
-  const [ticketsOpen, setTicketsOpen] = useState(false);
   const [prepOpen, setPrepOpen] = useState(false);
   const [traveloguesOpen, setTraveloguesOpen] = useState(false);
   const [foodOverviewOpen, setFoodOverviewOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [desktopNavOpen, setDesktopNavOpen] = useState(readDesktopNavOpen);
   const isDesktopNav = useDesktopDayNav();
   const menuRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -111,26 +85,9 @@ function AppShell() {
     setMenuOpen(true);
   }, []);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(DESKTOP_NAV_STORAGE_KEY, String(desktopNavOpen));
-    } catch {
-      /* ignore quota / private mode */
-    }
-  }, [desktopNavOpen]);
-
-  const openTickets = useCallback(() => {
-    closeMenu(false);
-    setPrepOpen(false);
-    setTraveloguesOpen(false);
-    setFoodOverviewOpen(false);
-    money.close();
-    setTicketsOpen(true);
-  }, [closeMenu, money]);
 
   const openPrep = useCallback(() => {
     closeMenu(false);
-    setTicketsOpen(false);
     setTraveloguesOpen(false);
     setFoodOverviewOpen(false);
     money.close();
@@ -139,7 +96,6 @@ function AppShell() {
 
   const openTravelogues = useCallback(() => {
     closeMenu(false);
-    setTicketsOpen(false);
     setPrepOpen(false);
     setFoodOverviewOpen(false);
     money.close();
@@ -148,7 +104,6 @@ function AppShell() {
 
   const openFoodOverview = useCallback(() => {
     closeMenu(false);
-    setTicketsOpen(false);
     setPrepOpen(false);
     setTraveloguesOpen(false);
     money.close();
@@ -171,6 +126,18 @@ function AppShell() {
     }
     shouldScroll.current = false;
     scrollDayLayoutToTop();
+    // Re-apply after paint: swapping the day can move the scroll position again.
+    let frames = 0;
+    let frame = 0;
+    const again = () => {
+      scrollDayLayoutToTop();
+      frames += 1;
+      if (frames < 3) {
+        frame = requestAnimationFrame(again);
+      }
+    };
+    frame = requestAnimationFrame(again);
+    return () => cancelAnimationFrame(frame);
   }, [page]);
 
   useEffect(() => {
@@ -186,13 +153,7 @@ function AppShell() {
     };
   }, []);
 
-  useEffect(() => {
-    if (isDesktopNav) {
-      closeMenu(false);
-    }
-  }, [isDesktopNav, closeMenu]);
-
-  const overlayOpen = menuOpen && !isDesktopNav;
+  const overlayOpen = menuOpen;
 
   useEffect(() => {
     if (!overlayOpen) {
@@ -407,6 +368,9 @@ function AppShell() {
   }, [isDesktopNav, overlayOpen, openMenu, closeMenu]);
 
   const current = days.find((day) => day.id === page) ?? days[0];
+  const dayIndex = days.findIndex((day) => day.id === page);
+  const prevDay = dayIndex > 0 ? days[dayIndex - 1] : null;
+  const nextDay = dayIndex >= 0 && dayIndex < days.length - 1 ? days[dayIndex + 1] : null;
 
   return (
     <>
@@ -417,17 +381,13 @@ function AppShell() {
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-yellow focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
           onClick={(event) => {
             event.preventDefault();
-            if (isDesktopNav) {
-              setDesktopNavOpen(true);
-              queueMicrotask(() => document.getElementById(`tab-${page}`)?.focus());
-              return;
-            }
             openMenu();
+            queueMicrotask(() => document.getElementById(`tab-${page}`)?.focus());
           }}
         >
           跳至每日行程
         </a>
-        <div data-day-layout className="flex min-h-dvh">
+        <div data-day-layout className="flex min-h-dvh flex-col">
           {overlayOpen ? (
             <div
               className="day-menu-backdrop"
@@ -439,7 +399,7 @@ function AppShell() {
             ref={menuRef}
             id="day-menu"
             data-day-nav
-            data-open={(isDesktopNav ? desktopNavOpen : overlayOpen) ? "true" : undefined}
+            data-open={overlayOpen ? "true" : undefined}
             className="day-nav"
             role={overlayOpen ? "dialog" : undefined}
             aria-modal={overlayOpen ? true : undefined}
@@ -458,14 +418,8 @@ function AppShell() {
                 <button
                   type="button"
                   className="day-menu-close"
-                  aria-label={isDesktopNav ? "關閉側欄" : "關閉日期選單"}
-                  onClick={() => {
-                    if (isDesktopNav) {
-                      setDesktopNavOpen(false);
-                      return;
-                    }
-                    closeMenu(true);
-                  }}
+                  aria-label="關閉日期選單"
+                  onClick={() => closeMenu(true)}
                 >
                   <IconClose width={20} height={20} />
                 </button>
@@ -474,15 +428,6 @@ function AppShell() {
                 <DayTabs value={page} onChange={openPage} />
               </div>
               <div className="day-menu-actions">
-                <button
-                  type="button"
-                  className="day-menu-action-btn"
-                  aria-pressed={ticketsOpen}
-                  aria-haspopup="dialog"
-                  onClick={openTickets}
-                >
-                  購票提醒
-                </button>
                 <button
                   type="button"
                   className="day-menu-action-btn"
@@ -513,29 +458,41 @@ function AppShell() {
               </div>
           </aside>
           <section className="min-w-0 flex-1 bg-transparent">
-            {!(isDesktopNav && desktopNavOpen) ? (
-              <div className="day-menu-bar">
-                <button
-                  ref={menuToggleRef}
-                  type="button"
-                  className="day-menu-toggle"
-                  aria-label={isDesktopNav ? "開啟側欄" : "選擇日期"}
-                  aria-haspopup={isDesktopNav ? undefined : "dialog"}
-                  aria-expanded={isDesktopNav ? desktopNavOpen : overlayOpen}
-                  aria-controls="day-menu"
-                  onClick={() => {
-                    if (isDesktopNav) {
-                      setDesktopNavOpen(true);
-                      return;
-                    }
-                    openMenu();
-                  }}
-                >
-                  <IconMenu width={22} height={22} />
-                </button>
-              </div>
-            ) : null}
-            <main>
+            <div className="day-sticky-bar" data-day-sticky>
+              <button
+                type="button"
+                className="day-sticky-arrow"
+                aria-label={prevDay ? `上一天　${prevDay.label}` : "上一天"}
+                disabled={!prevDay}
+                onClick={() => {
+                  if (prevDay) {
+                    openPage(prevDay.id);
+                  }
+                }}
+              >
+                <IconChevronLeft width={24} height={24} />
+              </button>
+              <p className="day-sticky-current" aria-live="polite">
+                <span className="day-sticky-date font-latin">{current.label.split(" ")[0]}</span>
+                <span className="day-sticky-name">
+                  {current.label.slice((current.label.split(" ")[0] ?? "").length).trim()}
+                </span>
+              </p>
+              <button
+                type="button"
+                className="day-sticky-arrow"
+                aria-label={nextDay ? `下一天　${nextDay.label}` : "下一天"}
+                disabled={!nextDay}
+                onClick={() => {
+                  if (nextDay) {
+                    openPage(nextDay.id);
+                  }
+                }}
+              >
+                <IconChevronRight width={24} height={24} />
+              </button>
+            </div>
+            <main data-day={current.id}>
               <p className="sr-only">{current.label}</p>
               <DayView />
               <div className="page-column pb-10 sm:pb-14">
@@ -548,11 +505,6 @@ function AppShell() {
           </section>
         </div>
         <MoneyRecordDialog onJumpDay={openPage} />
-        <TicketDialog
-          open={ticketsOpen}
-          onClose={() => setTicketsOpen(false)}
-          onJumpDay={openPage}
-        />
         <PrepDialog open={prepOpen} onClose={() => setPrepOpen(false)} />
         <TravelogueDialog
           open={traveloguesOpen}
@@ -564,6 +516,24 @@ function AppShell() {
           onClose={() => setFoodOverviewOpen(false)}
           onJumpDay={openPage}
         />
+        <button
+          ref={menuToggleRef}
+          type="button"
+          className="day-menu-fab"
+          aria-label="選單"
+          aria-haspopup="dialog"
+          aria-expanded={overlayOpen}
+          aria-controls="day-menu"
+          onClick={() => {
+            if (overlayOpen) {
+              closeMenu(true);
+              return;
+            }
+            openMenu();
+          }}
+        >
+          {overlayOpen ? <IconClose width={24} height={24} /> : <IconMenu width={24} height={24} />}
+        </button>
         <BackToTop />
       </div>
     </>

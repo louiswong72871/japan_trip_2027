@@ -12,6 +12,7 @@ import { days } from "../data/pages";
 import { foodPhotos } from "../data/foodPhotos";
 import { foodPlaces } from "../data/foodPlaces";
 import { refs } from "../data/refs";
+import { supportPhotos } from "../data/supportPhotos";
 
 const day = days[2];
 
@@ -21,127 +22,176 @@ export function FoxDay() {
       <DaySchedule
         alternatives={
           <AlternativeSlots
-            mainTabLabels={{ 早上: "新幹線＋循環巴士" }}
-            mainTabDetails={{ 早上: "白石蔵王駅、循環巴士" }}
+            mainTabLabels={{ 早上: "仙石線→こうは", 下午: "松島伴手禮" }}
+            mainTabDetails={{ 早上: "あおば通・松島海岸", 下午: "阿部蒲鉾店、ずんだ茶寮、仙台駅" }}
+            mainTabImages={{ 下午: supportPhotos.matsushimaKaigan }}
             supplements={[
               {
                 label: "早上",
                 children: (
                   <AlternativeActivity
                     kind="trip"
-                    id="fox-morning-tohoku-citizen-bus"
-                    tabLabel="東北本線＋市民巴士"
-                    tabDetail="火／金"
-                    title="東北本線＋市民巴士"
+                    id="fox-morning-asaichi"
+                    tabLabel="朝市短停"
+                    tabDetail="西口・約 8:00 後"
+                    title="出發前短停仙台朝市，再去松島蠔"
                   >
                     <Timeline
                       items={[
                         {
-                          title: "酒店 5F 出發",
-                          description: "05:55–06:05（估算）",
-                          detail: (
-                            <>
-                              <TimeNotice
-                                items={[
-                                  { time: "6:30", role: "開", note: "酒店早餐；此出發波未必趕及" },
-                                ]}
-                              />
-                              <TimeList
-                                times={[
-                                  "走仙台站西口（徒歩約 3 分）",
-                                  "入站轉東北本線 5 番線",
-                                ]}
-                              />
-                            </>
-                          ),
-                          link: { href: refs.mapsHotelSendaiWalk.href, label: "Google 地圖：酒店步行至仙台駅" },
-                        },
-                        {
-                          title: "東北本線往白石駅",
-                          description: "06:27–07:15",
-                          mustPay: mustPayItem("fox", "tohoku", "東北本線普通運賃（仙台→白石）"),
+                          kind: "transport",
+                          title: "酒店出發，步行至仙台朝市",
+                          description: "約 8:00 後到",
                           detail: (
                             <TimeList
                               times={[
-                                "白石駅 07:15 到",
-                                "出西口，在西口巴士站上等 07:58 福岡線",
-                                "07:01 開、07:51 到的普通車只餘約 7 分轉巴士，較緊，不作為此路線主班",
-                                "再遲 07:25 開、08:14 到，趕不上 07:58；改回主線乘新幹線趕 10:15 循環巴士",
+                                "酒店西口徒歩約 5 分至仙台朝市（估算，含 5F）",
+                                "朝市約 8:00 開；1/12（火）有開（1 月休業日不含 12 日）",
                               ]}
                             />
                           ),
-                          link: { href: refs.mapsShiroishi.href, label: "Google 地圖：白石駅" },
+                          link: { href: refs.mapsHotelAsaichi.href, label: "Google 地圖：酒店步行至仙台朝市" },
                         },
                         {
-                          title: "市民巴士往狐狸村",
-                          description: "07:58–08:43",
-                          mustPay: mustPayItem("fox", "tohoku", "市民巴士（白石駅→狐狸村）（一般）"),
-                          detail: (
-                            <>
-                              <TimeNotice
-                                items={[
-                                  { time: "9:00", role: "開園", note: "須在園外等候約 17 分（冬季）" },
-                                ]}
-                              />
-                              <TimeList
-                                times={[
-                                  "白石市民巴士「きゃっするくん」福岡線 第 3 便；只火、金延伸至キツネ村",
-                                  "祝日及 12/29–1/3 運休",
-                                  "白石駅 07:58 開，キツネ村 08:43 到。不須預約",
-                                  "錯過 07:58 沒有下一班早上市民巴士到村；改回主線乘新幹線趕 10:15 循環巴士，或改乘的士",
-                                ]}
-                              />
-                            </>
-                          ),
-                          link: { href: refs.mapsFoxVillage.href, label: "Google 地圖：宮城蔵王キツネ村" },
-                        },
-                        {
-                          title: "狐狸村",
-                          description: "09:00–15:00",
-                          mustPay: mustPayItem("fox", "tohoku", "狐狸村入場"),
-                          detail: (
-                            <>
-                              <TimeNotice
-                                items={[
-                                  { time: "15:30", role: "最終入場" },
-                                  { time: "水曜", role: "定休", note: "出發前再對" },
-                                  { time: "15:00 前", role: "要離開", note: "必須離場趕末班循環巴士" },
-                                ]}
-                              />
-                              <TimeList
-                                times={[
-                                  "無前售票，個人不用預約",
-                                  "暴風雪可縮短；雨天照常",
-                                  "公車班次疏",
-                                  "不要亂摸、追、手餵；用園方飼料",
-                                  "自備午餐",
-                                ]}
-                              />
-                            </>
-                          ),
-                        },
-                        {
-                          title: "回程接主線末班循環巴士",
-                          description: "15:00 開，15:36 到白石蔵王駅",
-                          mustPay: mustPayItem("fox", "tohoku", "循環巴士回白石蔵王駅（大人）"),
+                          title: "仙台朝市短停",
+                          description: "逛約 30–45 分；免費入場",
                           detail: (
                             <TimeList
                               times={[
-                                "回程仍乘タケヤ交通循環巴士第 2 便／末班，再轉新幹線，接主線下午時刻",
-                                "惡天提早關門可改乘 12:10 回白石蔵王駅",
-                                "錯過 15:00 末班請職員叫的士回白石蔵王駅",
+                                "約 8:00–18:00（店各異）",
+                                "想買／想食再現場決定",
                               ]}
                             />
                           ),
+                          link: { href: refs.mapsAsaichi.href, label: "Google 地圖：仙台朝市" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "回あおば通駅，乘仙石線至松島海岸",
+                          description: "11:30 前到；最遲あおば通 10:48 開",
+                          mustPay: mustPayItem("fox", "main", "仙石線來回（仙台↔松島海岸）"),
+                          detail: (
+                            <>
+                              <TimeNotice
+                                items={[
+                                  { time: "10:48", role: "最遲上車", note: "あおば通開、11:29 到松島海岸；下一班到松島海岸 11:49 到，趕不上 11:30" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  "朝市步行回あおば通駅（估算約 5 分）",
+                                  "あおば通乘仙石線普通、松島海岸・石巻方面",
+                                  "現行平日あおば通開、松島海岸到：08:14→08:55、08:58→09:39、09:28→10:10、09:56→10:37、10:08→10:49、10:28→11:08、10:48→11:29",
+                                  "只乘往松島海岸、高城町或石巻的班次；往東塩釜、多賀城的班次不到松島海岸",
+                                ]}
+                              />
+                            </>
+                          ),
+                          link: { href: refs.jrAobaSensekiDownWd.href, label: "あおば通駅 仙石線 松島海岸・石巻方面 平日時刻表" },
+                        },
+                        {
+                          title: "かき松島こうは吃生蠔／烤蠔",
+                          description: "約 11:30 起；要在賣完／閉店前",
+                          detail: (
+                            <>
+                              <SignatureFood
+                                name="生蠔／烤蠔" action="要點"
+                                image={foodPhotos.yakiGaki}
+                                address={foodPlaces.koha.address}
+                                mapsHref={foodPlaces.koha.mapsHref}
+                              />
+                              <TimeNotice
+                                items={[
+                                  { time: "16:00 前", role: "要吃完", note: "晝約至此時；不定休，賣完可早關" },
+                                ]}
+                              />
+                              <TimeList
+                                times={[
+                                  "站前徒步即到",
+                                  "出發前致電確認當日有開（022-353-3588 二號店）",
+                                  "可點生蠔、烤蠔",
+                                ]}
+                              />
+                            </>
+                          ),
+                          link: { href: refs.mapsKoha.href, label: "Google 地圖：かき松島こうは" },
                         },
                       ]}
-                      idScope="fox:早上:東北本線"
+                      idScope="fox:早上:朝市短停"
                     />
-                    <p className="text-base">
-                      公共交通未能成行時，可改查
-                      <TextLink href={refs.kkdayFoxPrivate.href}>KKday 23981</TextLink>
-                      包車半日（尚未下訂。2027年1月檔期未公布，出發前再對）
-                    </p>
+                  </AlternativeActivity>
+                ),
+              },
+              {
+                label: "下午",
+                children: (
+                  <AlternativeActivity
+                    kind="trip"
+                    id="fox-afternoon-matsushima-walk"
+                    tabLabel="松島散步"
+                    tabDetail="五大堂、瑞巌寺、福浦橋"
+                    tabImage={supportPhotos.matsushimaGodaido}
+                    title="松島散步：五大堂、瑞巌寺、福浦橋"
+                  >
+                    <Timeline
+                      items={[
+                        {
+                          title: "從松島海岸駅開始走",
+                          description: "午後；或こうは當日沒開時改走這段",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "已在松島海岸駅前。こうは須出發前致電確認（022-353-3588 二號店）；不定休，賣完可早關",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsMatsushimaKaigan.href, label: "Google 地圖：松島海岸駅" },
+                        },
+                        {
+                          title: "五大堂",
+                          description: "無料",
+                          detail: (
+                            <TimeList times={["松島海岸駅徒歩約 8 分"]} />
+                          ),
+                          link: { href: refs.mapsGodaido.href, label: "Google 地圖：松島海岸駅步行至五大堂" },
+                        },
+                        {
+                          title: "瑞巌寺",
+                          description: "大人 ¥1,000",
+                          mustPay: mustPayItem("fox", "main", "瑞巌寺（大人）"),
+                          detail: (
+                            <TimeList
+                              times={[
+                                "JR松島海岸駅より徒歩10分",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsZuiganji.href, label: "Google 地圖：松島海岸駅步行至瑞巌寺" },
+                        },
+                        {
+                          title: "福浦橋",
+                          description: "11 月–3 月 8:30–16:30",
+                          mustPay: mustPayItem("fox", "main", "福浦橋通行（大人）"),
+                          link: { href: refs.mapsFukuura.href, label: "Google 地圖：松島海岸駅步行至福浦橋" },
+                        },
+                        {
+                          kind: "transport",
+                          title: "仙石線回仙台",
+                          description: "午後；建議 14:32 或 14:53 開",
+                          detail: (
+                            <TimeList
+                              times={[
+                                "松島海岸駅乘仙石線普通、あおば通方面（仙台是前一站）",
+                                "現行平日午後約 20 分一班；車上約 37–38 分到仙台駅",
+                                "14:32 開、15:09 到仙台；14:53 開、15:31 到。15:10 開、15:48 到仍夠買盒裝伴手禮再去せり草庵",
+                                "在あおば通出口 1 出，步行約 1 分回酒店",
+                              ]}
+                            />
+                          ),
+                          link: { href: refs.mapsHotelMatsushima.href, label: "Google 地圖：酒店至松島海岸駅" },
+                        },
+                      ]}
+                    />
                   </AlternativeActivity>
                 ),
               },
@@ -157,6 +207,7 @@ export function FoxDay() {
                     >
                       <RestaurantCardBody
                         name="たんや善治郎 仙台駅前本店"
+                        image={foodPhotos.zenjiroGyutan}
                         address={foodPlaces.zenjiroEkimae.address}
                         mapsHref={foodPlaces.zenjiroEkimae.mapsHref}
                         hours="11:00–23:00，LO 22:30"
@@ -178,6 +229,7 @@ export function FoxDay() {
                     >
                       <RestaurantCardBody
                         name="牛たん料理 閣 ブランドーム本店"
+                        image={foodPhotos.kakuEntrance}
                         address={foodPlaces.kakuBrandome.address}
                         mapsHref={foodPlaces.kakuBrandome.mapsHref}
                         hours="17:00–22:30，最終入店 22:00"
@@ -190,7 +242,6 @@ export function FoxDay() {
                             "酒店西口徒歩約 10–15 分（估算，含 5F；一番町アーケード B1）",
                             "平日晚餐可預約 2–5 人；冇預約：整理券 16:00 起",
                             "味太助本店這天定休",
-                            "售價出發前再對",
                           ]}
                         />
                       </RestaurantCardBody>
@@ -208,93 +259,52 @@ export function FoxDay() {
                 label: "早上",
                 items: [
                   {
-                    title: "酒店 5F 出發",
-                    description: "09:10–09:15（估算）",
+                    title: "酒店出發，乘仙石線至松島海岸",
+                    description: "11:30 前到；約 40 分",
+                    mustPay: mustPayItem("fox", "main", "仙石線來回（仙台↔松島海岸）"),
                     detail: (
                       <TimeList
                         times={[
-                          "走仙台站西口（徒歩約 3 分）",
-                          "入站轉 3 樓新幹線改札、4 樓 14 番線",
-                          "發車前 20–25 分到月台",
+                          <span key="aoba">
+                            從 <TextLink href={refs.mapsHotelAoba.href}>あおば通出口 1</TextLink> 入站較近（酒店徒歩約 1 分）
+                          </span>,
+                          <span key="kaigan">
+                            趕 11:30 前到 <TextLink href={refs.mapsMatsushimaKaigan.href}>松島海岸駅</TextLink>
+                          </span>,
+                          <TextLink key="matsushima-route" href={refs.mapsHotelMatsushima.href}>公共交通路線</TextLink>,
                         ]}
                       />
                     ),
-                    link: { href: refs.mapsHotelSendaiWalk.href, label: "Google 地圖：酒店步行至仙台駅" },
+                    link: { href: refs.mapsHotelAoba.href, label: "Google 地圖：酒店步行至あおば通駅" },
                   },
                   {
-                    title: "新幹線往白石蔵王駅",
-                    description: "09:41–09:55",
-                    mustPay: mustPayItem("fox", "main", "新幹線自由席來回（仙台↔白石蔵王）"),
-                    detail: (
-                      <TimeList
-                        selectable
-                        listId="fox:main:shinkansen-outbound"
-                        defaultSelectedId="09:41"
-                        intro="趕 10:15 巴士第 1 便"
-                        times={[
-                          { id: "08:07", label: "08:07 開、08:20 到，やまびこ 126號" },
-                          { id: "08:40", label: "08:40 開、08:53 到，やまびこ 128號" },
-                          { id: "09:41", label: "09:41 開、09:55 到，やまびこ 132號" },
-                        ]}
-                        note="仙台 14番線開，白石蔵王駅 2番線到。不要乘不停白石蔵王駅的はやぶさ／こまち。指定席用えきねっと再查。自由席價為第三方報價，出發前再對。"
-                      />
-                    ),
-                    link: { href: refs.mapsShiroishiZao.href, label: "Google 地圖：白石蔵王駅" },
-                  },
-                  {
-                    title: "循環巴士往狐狸村",
-                    description: "10:15–10:49",
-                    mustPay: mustPayItem("fox", "main", "循環巴士來回（白石蔵王↔狐狸村）（大人）"),
+                    title: "かき松島こうは吃生蠔／烤蠔",
+                    description: "約 11:30 起；要在賣完／閉店前",
                     detail: (
                       <>
-                      <TimeList
-                        selectable
-                        listId="fox:main:bus-to-village"
-                        defaultSelectedId="10:15"
-                        intro={
-                          <>
-                            只標便數，對
-                            <TextLink href={refs.takeya.href}>循環巴士時刻</TextLink>
-                            。1/12 平日不能用山麓アクセス線
-                          </>
-                        }
-                        times={[
-                          { id: "10:15", label: "10:15 開、10:49 到（第 1 便）" },
-                          { id: "13:05", label: "13:05 開、13:39 到（第 2 便）" },
-                        ]}
-                        note="白石蔵王駅前上車，在站前等車。不定預約。錯過或滿員 10:15 可改乘 13:05 第 2 便，或改乘白石蔵王駅前的士。"
-                      />
-                      </>
-                    ),
-                  },
-                  {
-                    title: "狐狸村",
-                    description: "10:49–15:00",
-                    mustPay: mustPayItem("fox", "main", "狐狸村入場"),
-                    detail: (
-                      <>
+                        <SignatureFood
+                          name="生蠔／烤蠔" action="要點"
+                          image={foodPhotos.yakiGaki}
+                          address={foodPlaces.koha.address}
+                          mapsHref={foodPlaces.koha.mapsHref}
+                        />
                         <TimeNotice
                           items={[
-                            { time: "15:30", role: "最終入場" },
-                            { time: "水曜", role: "定休", note: "出發前再對" },
-                            { time: "15:00 前", role: "要離開", note: "必須離場趕末班；園內官方賣店有キツネグッズ，離場前買，售價出發前再對" },
+                            { time: "16:00 前", role: "要吃完", note: "晝約至此時；不定休，賣完可早關" },
                           ]}
                         />
                         <TimeList
                           times={[
-                            <>
-                              無前售票，個人不用預約；詳見
-                              <TextLink href={refs.foxHome.href}>宮城蔵王キツネ村官網</TextLink>
-                            </>,
-                            "暴風雪可縮短；雨天照常",
-                            "公車班次疏",
-                            "不要亂摸、追、手餵；用園方飼料",
-                            "自備午餐",
+                            "站前徒步即到",
+                            "出發前致電確認當日有開（022-353-3588 二號店）",
+                            "可點生蠔、烤蠔",
+                            "吃蠔可能用掉大半個早上，留時間給伴手禮／回程",
+                            "吃完後可順路看一下海岸",
                           ]}
                         />
                       </>
                     ),
-                    link: { href: refs.mapsFoxVillage.href, label: "Google 地圖：宮城蔵王キツネ村" },
+                    link: { href: refs.mapsKoha.href, label: "Google 地圖：かき松島こうは" },
                   },
                 ],
               },
@@ -302,44 +312,99 @@ export function FoxDay() {
                 label: "下午",
                 items: [
                   {
-                    title: "循環巴士回白石蔵王駅",
-                    description: "15:00–15:36",
+                    title: "阿部蒲鉾店買手焼き笹かま／現成笹かま",
+                    description: "吃蠔後，順路；要在閉店約 30 分前",
+                    price: "手焼き ¥400",
                     detail: (
-                      <TimeList
-                        selectable
-                        listId="fox:main:bus-from-village"
-                        defaultSelectedId="15:00"
-                        times={[
-                          { id: "12:10", label: "12:10 開、12:46 到（第 1 便；惡天提早關門時）" },
-                          { id: "15:00", label: "15:00 開、15:36 到（第 2 便／末班）" },
-                        ]}
-                        note="惡天提早關門可改乘 12:10 回白石蔵王駅；錯過 15:00 末班請職員叫的士回白石蔵王駅。另一路線回程也乘此末班，再轉新幹線。"
-                      />
+                      <>
+                        <SignatureFood
+                          name="手焼き笹かま／現成笹かま" action="要點"
+                          image={foodPhotos.sasaKamaboko}
+                          address={foodPlaces.abeMatsushima.address}
+                          mapsHref={foodPlaces.abeMatsushima.mapsHref}
+                          price="手焼き ¥400"
+                        />
+                        <TimeNotice
+                          items={[
+                            { time: "閉店約 30 分前", role: "手焼き受付", note: "約 10 分，予約不要" },
+                          ]}
+                        />
+                        <TimeList
+                          times={[
+                            "せんだい旅日和：松島海岸駅徒歩約 3 分",
+                            "時間緊則略過，改在駅 2F ずんだ茶寮",
+                          ]}
+                        />
+                        <ShareLinks links={[{ href: refs.abeMatsushimaReview.href, label: refs.abeMatsushimaReview.title }]} />
+                      </>
                     ),
+                    link: { href: refs.mapsAbeMatsushima.href, label: "Google 地圖：阿部蒲鉾店 松島寺町店" },
                   },
                   {
-                    title: "新幹線回仙台",
-                    description: "16:51–17:05",
+                    title: "ずんだ茶寮喝ずんだシェイク（松島海岸駅）",
+                    description: "回程上車前；要在 16:30 前（喫茶 LO）",
+                    detail: (
+                      <>
+                        <SignatureFood
+                          name="ずんだシェイク" action="要點"
+                          image={foodPhotos.zundaMochi}
+                          address={foodPlaces.zundaMatsushima.address}
+                          mapsHref={foodPlaces.zundaMatsushima.mapsHref}
+                          price="S ¥420／T ¥530"
+                        />
+                        <TimeNotice
+                          items={[
+                            { time: "16:30 前", role: "要點完", note: "喫茶 LO；店約開至 17:00" },
+                          ]}
+                        />
+                        <TimeList times={["在松島海岸駅 2F"]} />
+                      </>
+                    ),
+                    link: { href: refs.mapsZundaMatsushima.href, label: "Google 地圖：ずんだ茶寮 松島海岸駅店" },
+                  },
+                  {
+                    kind: "transport",
+                    title: "仙石線回仙台",
+                    description: "午後；建議 14:32 或 14:53 開",
                     detail: (
                       <TimeList
-                        selectable
-                        listId="fox:main:shinkansen-return"
-                        defaultSelectedId="16:51"
-                        intro="末班循環巴士 15:36 到白石蔵王駅"
                         times={[
-                          { id: "15:51", label: "15:51 開、16:05 到，やまびこ 141號（較緊）" },
-                          { id: "16:51", label: "16:51 開、17:05 到，やまびこ 143號（較穩）" },
-                          { id: "17:24", label: "17:24 開、17:39 到，やまびこ 67號（盛岡行；平日表標時刻變更）" },
-                          { id: "17:51", label: "17:51 開、18:06 到，やまびこ 145號" },
-                          { id: "18:49", label: "18:49 開、19:03 到，やまびこ 149號" },
-                          { id: "19:50", label: "19:50 開、20:04 到，やまびこ 153號" },
-                          { id: "21:09", label: "21:09 開、21:23 到，やまびこ 157號" },
-                          { id: "21:28", label: "21:28 開、21:42 到，やまびこ 219號" },
-                          { id: "23:13", label: "23:13 開、23:27 到，やまびこ 223號（末班）" },
+                          "松島海岸駅乘仙石線普通、あおば通方面（仙台是前一站）",
+                          "現行平日午後約 20 分一班；車上約 37–38 分到仙台駅，再約 2–3 分到あおば通",
+                          "14:32 開、15:09 到仙台；14:53 開、15:31 到。15:10 開、15:48 到仍夠買盒裝伴手禮再去せり草庵",
+                          "先買盒裝伴手禮在仙台駅下車，再走西口徒歩約 3 分回酒店；或坐到あおば通、出口 1 徒歩約 1 分",
+                          "現行平日末班 22:41 開、23:19 到仙台、23:21 到あおば通；此午後回程不必用末班。（JR東日本 2612 表）",
                         ]}
-                        note="白石蔵王駅 1番線開。走西口回酒店，徒歩約 3 分，另加 5F。指定席用えきねっと再查。"
                       />
                     ),
+                    link: { href: refs.mapsHotelMatsushima.href, label: "Google 地圖：酒店至松島海岸駅" },
+                  },
+                  {
+                    title: "仙台駅盒裝伴手禮",
+                    description: "回到仙台後，せり草庵前",
+                    detail: (
+                      <>
+                        <TimeNotice
+                          items={[
+                            { time: "せり草庵前", role: "要買完", note: "喜久福：喜久水庵 2F北側；萩の月：菓匠三全 おみやげ処せんだい1號店 2F" },
+                          ]}
+                        />
+                        <TimeList
+                          times={[
+                            "酒店西口徒歩約 3 分入站",
+                            "1/15 赴東京前這是仙台盒裝伴手禮的最後機會",
+                          ]}
+                        />
+                        <ShareLinks
+                          links={[
+                            { href: refs.kikufukuReview.href, label: refs.kikufukuReview.title },
+                            { href: refs.hagiNoTsukiReview.href, label: refs.hagiNoTsukiReview.title },
+                          ]}
+                        />
+                      </>
+                    ),
+                    image: foodPhotos.daifuku,
+                    link: { href: refs.mapsKikufukuSendai.href, label: "Google 地圖：喜久水庵 仙台駅" },
                   },
                 ],
               },
@@ -348,7 +413,7 @@ export function FoxDay() {
                 items: [
                   {
                     title: "せり草庵吃芹鍋",
-                    description: "約 17:20 回酒店後",
+                    description: "約 16:00 回酒店後",
                     detail: (
                       <>
                         <SignatureFood
@@ -362,7 +427,7 @@ export function FoxDay() {
                           times={[
                             "酒店西口徒歩約 6–10 分（估算，含 5F）",
                             "味太助本店這天定休",
-                            "料理 LO 21:30；售價出發前再對",
+                            "料理 LO 21:30",
                           ]}
                         />
                         <ShareLinks
@@ -385,14 +450,55 @@ export function FoxDay() {
           <MustBuy
             items={[
               {
-                id: "fox-goods",
+                id: "fox-koha",
+                kind: "restaurant",
+                periods: ["早上"],
+                item: "生蠔／烤蠔",
+                order: "要點",
+                shop: { href: foodPlaces.koha.mapsHref, label: "かき松島こうは 松島海岸駅前店" },
+                address: foodPlaces.koha.address,
+                walk: "松島海岸駅前徒步即到",
+                hours: "晝約 11:30–16:00；不定休，賣完可早關",
+                when: "出發前致電 022-353-3588（二號店）確認當日有開。",
+              },
+              {
+                id: "fox-abe-matsushima",
                 kind: "goods",
                 periods: ["下午"],
-                item: "狐狸村官方賣店グッズ",
-                shop: { href: refs.mapsFoxVillage.href, label: "宮城蔵王キツネ村" },
-                walk: "園內賣店",
-                hours: "須 15:00 前離場趕末班巴士；賣店售價出發前再對",
-                price: "售價出發前再對",
+                item: "手焼き笹かま／現成笹かま",
+                shop: { href: foodPlaces.abeMatsushima.mapsHref, label: "阿部蒲鉾店 松島寺町店" },
+                address: foodPlaces.abeMatsushima.address,
+                walk: "せんだい旅日和：松島海岸駅徒步約 3 分",
+                hours: "9:00–18:00（松島觀光協會）；手焼き至閉店約 30 分前",
+                price: "手焼き ¥400",
+              },
+              {
+                id: "fox-zunda-matsushima",
+                kind: "restaurant",
+                periods: ["下午"],
+                item: "ずんだシェイク",
+                order: "要點",
+                shop: { href: foodPlaces.zundaMatsushima.mapsHref, label: "ずんだ茶寮 松島海岸駅店" },
+                address: foodPlaces.zundaMatsushima.address,
+                walk: "在松島海岸駅 2F",
+                hours: "10:00–17:00，喫茶 LO 16:30",
+                price: "S ¥420／T ¥530",
+              },
+              {
+                id: "fox-kikufuku-hagi",
+                kind: "goods",
+                periods: ["下午"],
+                item: "喜久福／萩の月",
+                shop: { href: refs.mapsKikufukuSendai.href, label: "喜久水庵／菓匠三全 仙台駅" },
+                address: foodPlaces.kikufukuSendai.address,
+                walk: "回仙台後，酒店西口徒歩約 3 分入站",
+                hours: "せり草庵前買完；兩店現行至 21:00",
+                price: "通販 6個 ¥1,590／8個 ¥2,120",
+                when: "せり草庵前買齊；1/15 赴東京前這是仙台盒裝伴手禮的最後機會。",
+                share: [
+                  { href: refs.kikufukuReview.href, label: refs.kikufukuReview.title },
+                  { href: refs.hagiNoTsukiReview.href, label: refs.hagiNoTsukiReview.title },
+                ],
               },
             ]}
           />
@@ -400,30 +506,36 @@ export function FoxDay() {
       />
       <SourceList
         links={[
-          refs.foxHome,
-          refs.foxCalendar,
-          refs.foxAccess,
-          refs.foxFacilities,
-          refs.takeya,
-          refs.takeyaLoopPdf,
-          refs.accessLine,
-          refs.shiroishiCitizenBus,
-          refs.shiroishiFukuokaTimetable,
-          refs.sendaiShinkansenUpWd,
-          refs.yamabiko126,
-          refs.yamabiko132,
-          refs.yamabiko141,
-          refs.yamabiko143,
-          refs.shiroishiDown,
-          refs.sendaiTohokuUpWd,
-          refs.localSendaiShiroishi627,
-          refs.shiroishiTohokuUpWd,
-          refs.kkdayFoxPrivate,
-          refs.hotel,
-          refs.mapsHotelSendaiWalk,
-          refs.mapsShiroishiZao,
-          refs.mapsShiroishi,
-          refs.mapsFoxVillage,
+          refs.koha,
+          refs.mapsKoha,
+          refs.mapsHotelAoba,
+          refs.mapsHotelMatsushima,
+          refs.mapsMatsushimaKaigan,
+          refs.jrMatsushimaKaiganUpWd,
+          refs.asaichiOfficial,
+          refs.asaichiClosedJan2027,
+          refs.mapsHotelAsaichi,
+          refs.mapsAsaichi,
+          refs.jrAobaSensekiDownWd,
+          refs.zuiganjiGuide,
+          refs.godaidoTown,
+          refs.fukuuraTown,
+          refs.mapsGodaido,
+          refs.mapsZuiganji,
+          refs.mapsFukuura,
+          refs.zundaSaryo,
+          refs.mapsZundaMatsushima,
+          refs.abeMatsushimaSentabi,
+          refs.matsushimaAbeKanko,
+          refs.mapsAbeMatsushima,
+          refs.kikufukuLivit,
+          refs.mapsKikufukuSendai,
+          refs.sanzenStores,
+          refs.hagiNoTsukiShop,
+          refs.mapsSanzenOmayage1,
+          refs.abeMatsushimaReview,
+          refs.kikufukuReview,
+          refs.hagiNoTsukiReview,
           refs.serisoan,
           refs.seriNabeOfficial,
           refs.seriNabeFeature,

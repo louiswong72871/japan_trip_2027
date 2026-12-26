@@ -517,11 +517,6 @@ export function VisitModePair({
               data-visit-mode={tab.mode}
               onClick={() => selectMode(tab.mode)}
             >
-              {selected ? (
-                <span className="visit-mode-tab-tick" aria-hidden="true">
-                  ✓
-                </span>
-              ) : null}
               {tab.label}
             </button>
           );
@@ -668,11 +663,6 @@ export function PeriodTripTabs({
               onClick={() => selectTab(tab.id)}
             >
               <span className="period-trip-tab-top">
-                {selected ? (
-                  <span className="period-trip-tab-tick" aria-hidden="true">
-                    ✓
-                  </span>
-                ) : null}
                 <span className="period-trip-tab-name">{markStations(tab.name)}</span>
               </span>
               {tab.detail ? <span className="period-trip-tab-detail">{markStations(tab.detail)}</span> : null}
@@ -821,7 +811,6 @@ export function AlternativeActivity({
   children,
 }: AlternativeActivityProps) {
   const titleId = useId();
-  const labelId = useId();
   const day = useDay();
   const slotFromContext = useAlternativeSlot();
   const attractionId = useContext(VisitAttractionContext);
@@ -900,9 +889,8 @@ export function AlternativeActivity({
                 checked={selected}
                 onChange={toggleSelected}
                 onClick={stopCardToggle}
-                aria-labelledby={`${titleId} ${labelId}`}
+                aria-labelledby={titleId}
               />
-              <span id={labelId}>選用</span>
             </label>
           ) : null}
         </div>

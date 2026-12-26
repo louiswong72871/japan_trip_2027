@@ -36,14 +36,6 @@ export type TicketReminderItem = {
 
 export const ticketReminderItems: TicketReminderItem[] = [
   {
-    confirmationId: "harry",
-    saleKind: "already-on-sale",
-    saleNote: "已開放至 2027-03-31 入場；日曆可選不等於有位。",
-    href: refs.studioTickets.href,
-    linkLabel: "官方購票",
-    days: [{ id: "harry" }, { id: "tokyo17", optional: true }],
-  },
-  {
     confirmationId: "sumo",
     saleKind: "opens-at",
     saleAt: { year: 2026, month: 12, day: 5, hour: 10, minute: 0 },
@@ -98,7 +90,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
   {
     confirmationId: "return-skyliner",
     saleKind: "before-departure",
-    saleNote: "現行平日表，出發前再對。全車指定席，要先取位。",
+    saleNote: "現行平日表。全車指定席，要先取位。",
     href: refs.skylinerTimetable.href,
     linkLabel: "官方時刻表",
     days: [{ id: "depart" }],
@@ -197,9 +189,9 @@ export function resolveTicketReminder(item: TicketReminderItem, now: Date): Reso
       item,
       label: confirmation?.label ?? item.confirmationId,
       optional,
-      whenLabel: "無固定開賣日 · 出發前再對",
+      whenLabel: "無固定開賣日",
       statusKind: "before-departure",
-      statusLabel: "出發前再對",
+      statusLabel: "",
       sortKey: Number.MAX_SAFE_INTEGER,
       section: "flex",
     };

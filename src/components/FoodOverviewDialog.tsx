@@ -1,4 +1,4 @@
-import { ContentPhoto } from "./ContentPhoto";
+import { FoodPhotoSlot } from "./ContentPhoto";
 import { ModalDialog } from "./ModalDialog";
 import { foodOverviewGroups, type FoodOverviewItem } from "../data/foodOverview";
 import type { DayId } from "../data/pages";
@@ -17,15 +17,22 @@ function FoodOverviewRow({
   onJump: (id: DayId) => void;
 }) {
   const target = item.days.find((day) => day.dayId === item.dayId);
+  const overviewExtra = (
+    <>
+      {item.mustEat ? (
+        <span className="food-overview-line">
+          <span className="food-overview-key">必吃</span>
+          <span className="food-overview-must">{item.mustEat}</span>
+        </span>
+      ) : null}
+      <span className="food-overview-days">{dayText(item)}</span>
+    </>
+  );
   return (
     <li className="food-overview-row">
       <a
         href={`#${item.dayId}`}
-        className={
-          item.image
-            ? "food-overview-link content-photo-row"
-            : "food-overview-link"
-        }
+        className="food-overview-link"
         data-food-overview-id={item.id}
         data-day={item.dayId}
         aria-label={`${item.shop}，${target?.date ?? ""}行程`}
@@ -37,21 +44,17 @@ function FoodOverviewRow({
           onJump(item.dayId);
         }}
       >
-        <span className="food-overview-copy content-photo-copy min-w-0">
-          <span className="food-overview-shop">{item.shop}</span>
-          <span className="food-overview-line">
-            <span className="food-overview-key">地點</span>
-            <span className="food-overview-location">{item.location}</span>
-          </span>
-          {item.mustEat ? (
+        <span className="food-overview-main content-photo-row">
+          <span className="food-overview-copy content-photo-copy min-w-0">
+            <span className="food-overview-shop">{item.shop}</span>
             <span className="food-overview-line">
-              <span className="food-overview-key">必吃</span>
-              <span className="food-overview-must">{item.mustEat}</span>
+              <span className="food-overview-key">地點</span>
+              <span className="food-overview-location">{item.location}</span>
             </span>
-          ) : null}
-          <span className="food-overview-days">{dayText(item)}</span>
+          </span>
+          <FoodPhotoSlot image={item.image} placeholder={item.shop} />
         </span>
-        {item.image ? <ContentPhoto image={item.image} /> : null}
+        <span className="food-overview-below photo-below-full">{overviewExtra}</span>
       </a>
     </li>
   );

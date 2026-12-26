@@ -26,10 +26,10 @@ export function StationMap({
         />
       </div>
       {caption || (href && linkLabel) ? (
-        <figcaption className="mt-2.5 text-sm text-muted-fg">
+        <figcaption className="station-map-caption mt-2.5 text-sm text-muted-fg">
           {typeof caption === "string" ? markStations(caption) : caption}
           {caption && href && linkLabel ? " · " : null}
-          {href && linkLabel ? <TextLink href={href}>{markStations(linkLabel)}</TextLink> : null}
+          {href && linkLabel ? <TextLink href={href} className="station-map-link">{markStations(linkLabel)}</TextLink> : null}
         </figcaption>
       ) : null}
     </figure>

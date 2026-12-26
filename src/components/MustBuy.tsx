@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { FoodPeriodLabel } from "../data/foodPeriods";
 import { useDay } from "../hooks/useDay";
 import { useFoodPeriods } from "../hooks/useFoodPeriods";
-import { ContentPhoto, type TimelinePhoto } from "./ContentPhoto";
+import { FoodPhotoSlot, type TimelinePhoto } from "./ContentPhoto";
 import { MoneyText } from "./Money";
 import { ShareLinks, type ShareLink } from "./ShareLinks";
 import { markStations, markStationsIn } from "./Station";
@@ -75,31 +75,18 @@ export function RestaurantCardBody({
 }) {
   const placeHref = mapsHref ?? (link && isGoogleMapsUrl(link.href) ? link.href : undefined);
   const otherLink = link && !isGoogleMapsUrl(link.href) ? link : null;
+  const hasBelow = Boolean(order || price || children || otherLink || share);
 
-  return (
-    <div
-      className={image ? "restaurant-card-body content-photo-row" : "restaurant-card-body"}
-      data-has-photo={image ? "true" : "false"}
-    >
-      <div className="restaurant-card-copy content-photo-copy min-w-0">
-        <div className="item-title-row">
-          <p className="must-buy-title">{markStations(name)}</p>
-        </div>
-        {address && placeHref ? (
-          <FoodAddressLink address={address} href={placeHref} />
-        ) : address ? (
-          <p className="food-address mt-1 text-pretty">{address}</p>
-        ) : null}
+  const below = hasBelow ? (
+    <div className="photo-below-full">
         {order ? (
           <div className="restaurant-order mt-1.5">
             <OrderCue label="要點" name={order} />
           </div>
         ) : null}
-        {hours || price ? (
+        {price ? (
           <p className="must-buy-support mt-1.5 text-pretty">
-            {hours}
-            {hours && price ? " · " : null}
-            {price ? <MoneyText>{price}</MoneyText> : null}
+            <MoneyText>{price}</MoneyText>
           </p>
         ) : null}
         {markStationsIn(children)}
@@ -109,8 +96,29 @@ export function RestaurantCardBody({
           </p>
         ) : null}
         {share ? <ShareLinks links={share} /> : null}
+    </div>
+  ) : null;
+
+  return (
+    <div
+      className="restaurant-card-body"
+      data-has-photo={image ? "true" : "false"}
+    >
+    <div className="content-photo-row photo-side-row">
+      <div className="restaurant-card-copy content-photo-copy min-w-0">
+        <div className="item-title-row">
+          <p className="must-buy-title">{markStations(name)}</p>
+        </div>
+        {address && placeHref ? (
+          <FoodAddressLink address={address} href={placeHref} />
+        ) : address ? (
+          <p className="food-address mt-1 text-pretty">{address}</p>
+        ) : null}
+        {hours ? <p className="place-support-meta">{hours}</p> : null}
       </div>
-      {image ? <ContentPhoto image={image} /> : null}
+      <FoodPhotoSlot image={image} placeholder={name} />
+    </div>
+    {below}
     </div>
   );
 }
@@ -145,6 +153,7 @@ export function SignatureFood({
   mapsHref,
   price,
   action,
+  photoPlaceholder,
 }: {
   name: ReactNode;
   image?: TimelinePhoto;
@@ -160,20 +169,25 @@ export function SignatureFood({
   price?: string;
   /** Short cue for the item to ask for; omit when the card is only a shop name. */
   action?: OrderCueLabel;
+  /** Text shown in the photo container when there is no photo. Defaults to the name. */
+  photoPlaceholder?: string;
 }) {
   void _linkLabel;
   const placeHref = mapsHref ?? (href && isGoogleMapsUrl(href) ? href : undefined);
 
+  const priceLine = price ? (
+    <p className="must-buy-support mt-1.5 text-pretty">
+      <MoneyText>{price}</MoneyText>
+    </p>
+  ) : null;
+
   return (
     <div
-      className={
-        image
-          ? "signature-food food-banner content-photo-row"
-          : "signature-food food-banner"
-      }
+      className="signature-food food-banner"
       data-has-photo={image ? "true" : "false"}
       data-order-cue={action ?? undefined}
     >
+      <div className="content-photo-row photo-side-row">
       <div className="food-banner-body content-photo-copy min-w-0">
         <div className="item-title-row">
           <OrderCue label={action} name={name} />
@@ -183,13 +197,10 @@ export function SignatureFood({
         ) : address ? (
           <p className="food-address mt-1 text-pretty">{address}</p>
         ) : null}
-        {price ? (
-          <p className="must-buy-support mt-1.5 text-pretty">
-            <MoneyText>{price}</MoneyText>
-          </p>
-        ) : null}
       </div>
-      {image ? <ContentPhoto image={image} /> : null}
+      <FoodPhotoSlot image={image} placeholder={photoPlaceholder ?? (typeof name === "string" ? name : "餐飲店")} />
+      </div>
+      {priceLine ? <div className="photo-below-full">{priceLine}</div> : null}
     </div>
   );
 }
@@ -239,19 +250,21 @@ function FoodCard({
   const selected = foodPeriods.isSelected(entry.id, day.id, period);
   const shopIsMap = isGoogleMapsUrl(entry.shop.href);
   const addressHref = shopIsMap ? entry.shop.href : undefined;
+  const belowFoodDetails = <FoodCardDetails entry={entry} />;
 
   return (
     <article
       className={
         entry.kind === "restaurant"
-          ? "food-banner restaurant-option-card alt-option-card content-photo-row"
-          : "food-banner alt-option-card content-photo-row"
+          ? "food-banner restaurant-option-card alt-option-card"
+          : "food-banner alt-option-card"
       }
       data-kind={entry.kind}
       data-has-photo={entry.image ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
       data-order-cue={entry.order ?? (entry.kind === "restaurant" ? "要點" : undefined)}
     >
+      <div className="content-photo-row photo-side-row">
       <div className="food-banner-body content-photo-copy min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="item-title-row min-w-0 flex-1">
@@ -262,8 +275,8 @@ function FoodCard({
               type="checkbox"
               checked={selected}
               onChange={() => foodPeriods.toggle(entry.id, day.id, period)}
+              aria-label={entry.item}
             />
-            選用
           </label>
         </div>
         {entry.address && addressHref ? (
@@ -271,6 +284,19 @@ function FoodCard({
         ) : entry.address ? (
           <p className="food-address mt-1 text-pretty">{entry.address}</p>
         ) : null}
+        {entry.hours ? <p className="place-support-meta">{entry.hours}</p> : null}
+      </div>
+      <FoodPhotoSlot image={entry.image} placeholder={entry.shop.label} />
+      </div>
+      <div className="photo-below-full">{belowFoodDetails}</div>
+    </article>
+  );
+}
+
+function FoodCardDetails({ entry }: { entry: MustBuyEntry }) {
+  const shopIsMap = isGoogleMapsUrl(entry.shop.href);
+  return (
+    <>
         <p className="must-buy-support mt-1.5 text-pretty">
           {shopIsMap ? (
             markStations(entry.shop.label)
@@ -279,17 +305,16 @@ function FoodCard({
           )}
           {entry.walk ? <> · {markStations(entry.walk)}</> : null}
         </p>
-        <p className="must-buy-support mt-1 text-pretty">
-          {entry.hours}
-          {entry.price ? <> · <MoneyText>{entry.price}</MoneyText></> : null}
-        </p>
+        {entry.price ? (
+          <p className="must-buy-support mt-1 text-pretty">
+            <MoneyText>{entry.price}</MoneyText>
+          </p>
+        ) : null}
         {entry.when ? (
           <p className="must-buy-support mt-1 text-pretty">{markStations(entry.when)}</p>
         ) : null}
         {entry.share ? <ShareLinks links={entry.share} /> : null}
-      </div>
-      {entry.image ? <ContentPhoto image={entry.image} /> : null}
-    </article>
+    </>
   );
 }
 

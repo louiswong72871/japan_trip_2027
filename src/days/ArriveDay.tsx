@@ -35,6 +35,7 @@ export function ArriveDay() {
                     >
                       <RestaurantCardBody
                         name="たんや善治郎 仙台駅前本店"
+                        image={foodPhotos.zenjiroGyutan}
                         address={foodPlaces.zenjiroEkimae.address}
                         mapsHref={foodPlaces.zenjiroEkimae.mapsHref}
                         hours="11:00–23:00，LO 22:30"
@@ -46,7 +47,6 @@ export function ArriveDay() {
                             "酒店西口徒歩約 5–8 分（估算，含 5F）",
                             "1 月 1 日定休",
                             "1/10 週日可能須排隊",
-                            "售價出發前再對",
                           ]}
                         />
                       </RestaurantCardBody>
@@ -59,6 +59,7 @@ export function ArriveDay() {
                     >
                       <RestaurantCardBody
                         name="味の牛たん喜助 駅前中央本店"
+                        image={foodPhotos.kisukeGyutan}
                         address={foodPlaces.kisukeEkimae.address}
                         mapsHref={foodPlaces.kisukeEkimae.mapsHref}
                         hours="11:00–22:00，LO 21:30"
@@ -240,7 +241,7 @@ export function ArriveDay() {
                         <TimeList
                           times={[
                             "酒店西口入仙台駅上樓（約 5–10 分，估算，含 5F）",
-                            "3F ずんだ小径店；逾時改 2F エクスプレス（至 19:30，出發前再對）",
+                            "3F ずんだ小径店；逾時改 2F エクスプレス（至 19:30）",
                           ]}
                         />
                         <ShareLinks
@@ -305,7 +306,7 @@ export function ArriveDay() {
                             "阿部本店徒歩約 11 分（700 公尺）",
                             "星期二定休，不能改去 1/12",
                             "定食：厚切牛舌、麥飯、テールスープ；料理 LO 20:30",
-                            "週日可能須排隊；售價出發前再對",
+                            "週日可能須排隊",
                           ]}
                         />
                         <ShareLinks
@@ -321,16 +322,16 @@ export function ArriveDay() {
                   {
                     title: "仙台駅 2F 買喜久福、萩の月",
                     description: "",
-                    price: "通販 6個 ¥1,590／8個 ¥2,120；店頭價出發前再對",
+                    price: "通販 6個 ¥1,590／8個 ¥2,120",
                     detail: (
                       <>
                         <div className="signature-food-list">
                           <SignatureFood name="喜久福" action="要買" image={foodPhotos.daifuku} address={foodPlaces.kikufukuSendai.address} mapsHref={foodPlaces.kikufukuSendai.mapsHref} price="¥150／個" />
-                          <SignatureFood name="萩の月" action="要買" address={foodPlaces.sanzenOmayage1.address} mapsHref={foodPlaces.sanzenOmayage1.mapsHref} price="通販 6個 ¥1,590／8個 ¥2,120" />
+                          <SignatureFood name="萩の月" action="要買" image={foodPhotos.hagiNoTsuki} address={foodPlaces.sanzenOmayage1.address} mapsHref={foodPlaces.sanzenOmayage1.mapsHref} price="通販 6個 ¥1,590／8個 ¥2,120" />
                         </div>
                         <TimeList
                           times={[
-                            "南北線：勾当台公園駅上車 → 仙台駅下車（1 站；時刻出發前再對）",
+                            "南北線：勾当台公園駅上車 → 仙台駅下車（1 站）",
                             "出閘上 2F；包裝笹かま可在おみやげ処補（阿部 2號、8號店）",
                           ]}
                         />
@@ -400,12 +401,13 @@ export function ArriveDay() {
                 kind: "goods",
                 periods: ["下午", "晚上"],
                 item: "萩の月",
+                image: foodPhotos.hagiNoTsuki,
                 order: "要買",
                 shop: { href: foodPlaces.sanzenOmayage1.mapsHref, label: "菓匠三全 おみやげ処せんだい1號店" },
                 address: foodPlaces.sanzenOmayage1.address,
                 walk: "酒店西口徒歩約 3 分入站，2F",
                 hours: "8:00–21:00",
-                price: "通販 6個 ¥1,590／8個 ¥2,120；店頭價出發前再對",
+                price: "通販 6個 ¥1,590／8個 ¥2,120",
                 share: [{ href: refs.hagiNoTsukiReview.href, label: refs.hagiNoTsukiReview.title }],
               },
             ]}

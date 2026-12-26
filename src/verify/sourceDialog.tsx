@@ -58,9 +58,9 @@ function expect(failures: string[], condition: boolean, message: string) {
 const DAYS: { name: string; node: ReactElement; sampleTitle: string; sampleHref: string }[] = [
   { name: "Arrive", node: <ArriveDay />, sampleTitle: refs.hkexpressCheckin.title, sampleHref: refs.hkexpressCheckin.href },
   { name: "Ginzan", node: <GinzanDay />, sampleTitle: refs.kkday.title, sampleHref: refs.kkday.href },
-  { name: "Fox", node: <FoxDay />, sampleTitle: refs.foxHome.title, sampleHref: refs.foxHome.href },
+  { name: "Fox", node: <FoxDay />, sampleTitle: refs.koha.title, sampleHref: refs.koha.href },
   { name: "Juhyo", node: <JuhyoDay />, sampleTitle: refs.juhyo.title, sampleHref: refs.juhyo.href },
-  { name: "Donto", node: <DontoDay />, sampleTitle: refs.koha.title, sampleHref: refs.koha.href },
+  { name: "Donto", node: <DontoDay />, sampleTitle: refs.foxHome.title, sampleHref: refs.foxHome.href },
   { name: "Tokyo", node: <TokyoDay />, sampleTitle: refs.ekiTicket.title, sampleHref: refs.ekiTicket.href },
   { name: "Harry", node: <HarryDay />, sampleTitle: refs.studioTickets.title, sampleHref: refs.studioTickets.href },
   { name: "Kawagoe", node: <KawagoeDay />, sampleTitle: refs.tojoLine.title, sampleHref: refs.tojoLine.href },

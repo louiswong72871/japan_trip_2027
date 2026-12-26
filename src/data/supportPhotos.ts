@@ -83,7 +83,14 @@ export const supportPhotos = {
     license: "CC BY 2.0",
     href: "https://commons.wikimedia.org/wiki/File:KITTE_Garden,_Tokyo;_September_2022_(02).jpg",
   } satisfies TimelinePhoto,
-  dontosai: fromExisting(dayPhotos.donto, "大崎八幡宮松焚祭"),
+  dontosai: {
+    src: "/days/osaki-dontosai.jpg",
+    srcSet: "/days/osaki-dontosai.webp",
+    alt: "大崎八幡宮松焚祭",
+    credit: "allegro Takahi",
+    license: "CC BY 2.0",
+    href: "https://commons.wikimedia.org/wiki/File:Dontosai_Festival_at_Osaki_Hachimangu_Shrine.jpg",
+  } satisfies TimelinePhoto,
   kitain: local(
     "kitain-main-hall",
     "川越喜多院本堂",

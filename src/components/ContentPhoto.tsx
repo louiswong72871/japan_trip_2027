@@ -31,3 +31,26 @@ export function ContentPhoto({ image }: { image: TimelinePhoto }) {
     </figure>
   );
 }
+
+/**
+ * Food / shop photo slot. Always renders the photo container; when no photo was
+ * found, shows the shop or place name as plain text so it can be searched.
+ */
+export function FoodPhotoSlot({
+  image,
+  placeholder,
+}: {
+  image?: TimelinePhoto;
+  placeholder: string;
+}) {
+  if (image) {
+    return <ContentPhoto image={image} />;
+  }
+  return (
+    <figure className="content-photo content-photo--placeholder" data-photo-placeholder="true">
+      <div className="content-photo-frame food-photo-placeholder">
+        <span className="food-photo-placeholder-text">{placeholder}</span>
+      </div>
+    </figure>
+  );
+}

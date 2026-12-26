@@ -26,7 +26,7 @@ export function AmountView({
   showHkd?: boolean;
 }) {
   if (amount.kind === "tba") {
-    return <span className="day-must-pay-tba">未知</span>;
+    return <span className="day-must-pay-tba">$~</span>;
   }
   if (amount.kind === "range") {
     return (
@@ -48,7 +48,7 @@ function TotalAmount({
   hasTba?: boolean;
 }) {
   if (!amount || amount.kind === "tba") {
-    return <span className="day-must-pay-tba">未知</span>;
+    return <span className="day-must-pay-tba">$~</span>;
   }
   if (hasTba) {
     if (amount.kind === "yen") {
@@ -259,7 +259,7 @@ export function DayMoneySection() {
         onClick={() => record.openDay(day.id)}
       >
         <span id={`money-${day.id}`} className="day-must-pay-trigger-label">
-          當日必付
+          本日結算
         </span>
         <span className="day-must-pay-value">
           {view.isEmpty ? null : <TotalAmount amount={view.total} hasTba={view.hasTba} />}
@@ -359,7 +359,7 @@ export function MoneyRecordDialog({
 }) {
   const record = useMoneyRecord();
   const title = record.focusDay
-    ? `${dayLabel(record.focusDay)} · 當日必付 · 每人（大人）`
+    ? `${dayLabel(record.focusDay)} · 本日結算 · 每人（大人）`
     : "費用紀錄 · 每人（大人）";
 
   return (

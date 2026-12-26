@@ -185,14 +185,14 @@ export function runStationMarkChecks(): string[] {
   expect(failures, hasStationMark(kawagoeForest, "森林公園駅"), "Kawagoe forest-park option marks 森林公園駅");
 
   const fox = renderDay(<FoxDay />);
-  expect(failures, hasStationMark(fox, "白石蔵王駅"), "Fox day marks 白石蔵王駅");
+  expect(failures, hasStationMark(fox, "松島海岸駅"), "Fox day marks 松島海岸駅 after oyster swap");
 
   const donto = renderDay(<DontoDay />);
-  expect(failures, hasStationMark(donto, "松島海岸駅"), "Donto day marks 松島海岸駅");
+  expect(failures, hasStationMark(donto, "白石蔵王駅"), "Donto day marks 白石蔵王駅 after fox swap");
   expect(
     failures,
-    donto.includes("ずんだ茶寮 松島海岸駅店"),
-    "Donto day leaves ずんだ茶寮 松島海岸駅店 unmarked",
+    fox.includes("ずんだ茶寮 松島海岸駅店"),
+    "Fox day leaves ずんだ茶寮 松島海岸駅店 unmarked",
   );
 
   const depart = renderDay(<DepartDay />);

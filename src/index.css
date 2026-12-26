@@ -3530,3 +3530,3281 @@ aside[data-day-nav] .day-menu-action-btn:active:not(:disabled) {
     width: 8.5rem;
   }
 }
+
+/* =====================================================================
+   t381 · Claymorphism skin + sticky day bar + bottom-right floating menu
+   Aesthetic layer only: colours, shadows, gradients, radii, surfaces.
+   No inset shadows, no blur, no translucent surfaces.
+   ===================================================================== */
+:root {
+  --bg: #ffe7d6;
+  --fg: #241a3a;
+  --card: #fff8f1;
+  --card-fg: #241a3a;
+  --muted: #ffe0ee;
+  --muted-fg: #4a3a63;
+  --border: #f3c9b4;
+  --primary: #ffd23f;
+  --on-primary: #241a3a;
+  --secondary: #8fdcf5;
+  --pink: #ff7aa8;
+  --coral: #ff8a6b;
+  --cyan: #8fdcf5;
+  --lime: #7fdcb0;
+  --yellow: #ffd23f;
+  --orange: #ffb15c;
+  --link: #8a4b00;
+  --cream: #fff8f1;
+  --ink: #241a3a;
+  --teal: #5fd3a8;
+  --sky: #6fc9f2;
+  --light-blue: #9adcf7;
+  --brand: #7a2f8f;
+  --blue: #1f3f8f;
+  --money: #1f3f8f;
+  --station: #0b5d52;
+  --warning-bg: #ffd84d;
+  --success-bg: #7fdcb0;
+  --info-bg: #9adcf7;
+  --ring: #8a4bd6;
+  --clay-ink: #241a3a;
+  --clay-shadow: #d99a78;
+  --clay-shadow-deep: #b86f93;
+  --clay-cream: #fff8f1;
+  --clay-cream-2: #ffeede;
+  --clay-pink: #ffc2dc;
+  --clay-pink-2: #ffa6cb;
+  --clay-yellow: #ffe07a;
+  --clay-yellow-2: #ffd23f;
+  --clay-mint: #b5efd6;
+  --clay-mint-2: #86e0bb;
+  --clay-sky: #bfe9fb;
+  --clay-sky-2: #8fdcf5;
+  --clay-lilac: #dcc9ff;
+  --clay-lilac-2: #c3a6fb;
+  --clay-peach: #ffd0b0;
+  --clay-peach-2: #ffb98c;
+  --clay-drop: 0 6px 0 var(--clay-shadow);
+  --clay-drop-sm: 0 4px 0 var(--clay-shadow);
+  --nb-radius: 24px;
+  --nb-radius-sm: 20px;
+  --nb-radius-xl: 28px;
+}
+
+body {
+  background: #ffe7d6;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.snow-paper {
+  background-color: #ffe7d6;
+  background-image: linear-gradient(180deg, #ffeede 0%, #ffe1ee 55%, #e6e2ff 100%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 20px;
+}
+
+/* ---------- Clay surfaces ---------- */
+.nb-card,
+.confirm-card,
+.callout,
+.alt-option-card,
+.food-banner,
+.period-block,
+.time-notice,
+.time-list-box,
+.tax-refund-step,
+.tax-refund-bring,
+.food-overview-link,
+.day-must-pay-trigger,
+.alt-tab-list,
+.period-trip-panel,
+.visit-mode-panel,
+.table-scroller.nb-card,
+.day-guide-compare > article {
+  border: 0;
+  border-radius: 28px;
+  background-color: var(--clay-cream);
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--clay-cream) 42%, var(--clay-cream-2) 100%);
+  box-shadow: var(--clay-drop);
+}
+
+.callout {
+  background-color: var(--clay-yellow-2);
+  background-image: linear-gradient(180deg, #fff1b8 0%, var(--clay-yellow) 45%, var(--clay-yellow-2) 100%);
+  box-shadow: 0 6px 0 #d9a21c;
+  color: var(--clay-ink);
+}
+
+.confirm-card[data-status="confirmed"] {
+  background-image: linear-gradient(180deg, #e6fbf1 0%, var(--clay-mint) 100%);
+  box-shadow: 0 6px 0 #55b98e;
+}
+
+.time-notice,
+.time-list-box {
+  border-radius: 22px;
+  background-image: linear-gradient(180deg, #ffffff 0%, #eaf7ff 100%);
+  box-shadow: 0 4px 0 #9cc7e6;
+}
+
+.tax-refund-step,
+.tax-refund-bring {
+  border-radius: 22px;
+  box-shadow: var(--clay-drop-sm);
+}
+
+.photo-frame,
+.content-photo-frame {
+  border-radius: 24px;
+}
+
+.day-hero-frame,
+.day-hero .photo-frame {
+  border-radius: 0 0 32px 32px;
+  box-shadow: 0 6px 0 #e2a58a;
+}
+
+/* ---------- Clay buttons ---------- */
+.ui-btn,
+.nb-press,
+.period-alt-toggle,
+.day-menu-action-btn,
+.ticket-day-jump,
+.visit-mode-tab,
+.period-trip-tab,
+.day-tab,
+.day-money-trip-btn {
+  border: 0;
+  border-radius: 22px;
+}
+
+.ui-btn,
+.nb-press {
+  background-image: linear-gradient(180deg, #ffffff 0%, #fff1e6 100%);
+  box-shadow: var(--clay-drop-sm);
+  font-weight: 700;
+  color: var(--clay-ink);
+}
+
+.ui-btn.bg-yellow,
+.ui-btn.bg-coral,
+.nb-press.bg-yellow {
+  background-image: linear-gradient(180deg, #fff1a8 0%, #ffd23f 100%);
+  box-shadow: 0 4px 0 #d9a21c;
+}
+
+.ui-btn:hover:not(:disabled),
+.nb-press:hover:not(:disabled) {
+  box-shadow: var(--clay-drop-sm);
+}
+
+.ui-btn:active:not(:disabled),
+.nb-press:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--clay-shadow);
+}
+
+.ui-btn:disabled {
+  opacity: 1;
+  background-image: linear-gradient(180deg, #fff3ea 0%, #f6dccb 100%);
+  color: #6b5a7d;
+  box-shadow: 0 3px 0 #e3bca6;
+}
+
+.pix-input,
+.nb-input {
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 0 #e7b99f;
+  color: var(--clay-ink);
+  font-weight: 600;
+}
+
+input[type="checkbox"] {
+  border: 0;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 #d9a98f;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--clay-mint-2);
+  box-shadow: 0 3px 0 #3f9f76;
+}
+
+.text-link,
+.map-text-link .map-place-name,
+.cta-pill {
+  color: var(--link);
+}
+
+.text-muted-fg,
+.period-trip-tab-detail,
+.stop-sequence-arrow,
+.day-must-pay-lede,
+.day-must-pay-fx,
+.day-must-pay-note,
+.day-must-pay-tba,
+.day-top-alerts-note,
+.must-buy-support,
+.confirm-card-note,
+.ticket-reminder-note,
+.time-notice-role,
+.time-notice-note {
+  color: #4a3a63;
+}
+
+/* ---------- Periods: each time of day gets its own clay colour ---------- */
+.period-block {
+  --period-head-1: #fff1b8;
+  --period-head-2: #ffd23f;
+  --period-shadow: #d9a21c;
+  --period-node: #f2a900;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
+  box-shadow: 0 6px 0 var(--period-shadow);
+  padding-top: 0.75rem;
+}
+
+.period-block[data-period="早上"] {
+  --period-color: #ffd23f;
+  --period-head-1: #fff1b8;
+  --period-head-2: #ffd23f;
+  --period-shadow: #d9a21c;
+  --period-node: #f2a900;
+}
+
+.period-block[data-period="下午"] {
+  --period-color: #86e0bb;
+  --period-head-1: #d4f7e7;
+  --period-head-2: #86e0bb;
+  --period-shadow: #4fb38a;
+  --period-node: #2fa978;
+}
+
+.period-block[data-period="晚上"] {
+  --period-color: #c3a6fb;
+  --period-head-1: #e6dbff;
+  --period-head-2: #c3a6fb;
+  --period-shadow: #8d6fd6;
+  --period-node: #7b55d6;
+}
+
+.period-heading-row {
+  align-items: center;
+  margin: 0 0 0.25rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 22px;
+  background-color: var(--period-head-2);
+  background-image: linear-gradient(180deg, var(--period-head-1) 0%, var(--period-head-2) 100%);
+  box-shadow: 0 5px 0 var(--period-shadow);
+}
+
+.period-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--clay-ink);
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+
+.period-heading::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--period-node);
+  box-shadow: 0 3px 0 var(--period-shadow);
+}
+
+.period-heading-route {
+  color: var(--clay-ink);
+  font-weight: 700;
+}
+
+.timeline-rail-line {
+  width: 4px;
+  border-radius: 999px;
+  background: var(--period-node);
+}
+
+.timeline-node,
+.timeline-node.is-active,
+.period-block[data-period="下午"] .timeline-node,
+.period-block[data-period="下午"] .timeline-node.is-active {
+  background: var(--period-node);
+  box-shadow: 0 3px 0 var(--period-shadow), 0 0 0 4px #fffaf2;
+}
+
+.period-trip-panel .timeline-node,
+.visit-mode-panel .timeline-node {
+  box-shadow: 0 3px 0 var(--period-shadow), 0 0 0 4px #fffaf2;
+}
+
+.timeline-step-time-text {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--period-shadow, var(--clay-shadow));
+  color: var(--clay-ink);
+  font-weight: 800;
+}
+
+.period-trip-panel,
+.visit-mode-panel {
+  border-radius: 24px;
+}
+
+/* trip / visit tabs */
+.visit-mode-tab,
+.period-trip-tab {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fff1e6 100%);
+  box-shadow: 0 4px 0 #e2b096;
+  color: var(--clay-ink);
+  font-weight: 700;
+}
+
+.visit-mode-tab[aria-selected="true"],
+.visit-mode-tab[data-selected="true"],
+.period-trip-tab[aria-selected="true"],
+.period-trip-tab[data-selected="true"] {
+  background-color: var(--period-head-2, var(--clay-yellow-2));
+  background-image: linear-gradient(180deg, var(--period-head-1, #fff1b8) 0%, var(--period-head-2, #ffd23f) 100%);
+  box-shadow: 0 4px 0 var(--period-shadow, #d9a21c);
+  color: var(--clay-ink);
+}
+
+/* ---------- Stations: board / pass / alight ---------- */
+.station-name {
+  display: inline;
+  padding: 0.02em 0.38em;
+  border-radius: 0.6em;
+  background: #c9f3e2;
+  box-shadow: 0 2px 0 #6cc7a4;
+  color: #06493f;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.stop-sequence {
+  gap: 0.45rem 0.35rem;
+  align-items: center;
+}
+
+.stop-sequence-item {
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem 0.25rem 0.3rem;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 #d9a98f;
+}
+
+.stop-sequence-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-weight: 800;
+  color: var(--clay-ink);
+}
+
+.stop-sequence-item[data-stop-role="上車"] .stop-sequence-role {
+  background: #7fdcb0;
+  box-shadow: 0 2px 0 #3f9f76;
+}
+
+.stop-sequence-item[data-stop-role="途經"] .stop-sequence-role {
+  background: #c3a6fb;
+  box-shadow: 0 2px 0 #8d6fd6;
+}
+
+.stop-sequence-item[data-stop-role="落車"] .stop-sequence-role {
+  background: #ffa6cb;
+  box-shadow: 0 2px 0 #d4658f;
+}
+
+.stop-sequence-arrow {
+  font-weight: 800;
+  color: var(--clay-ink);
+}
+
+/* time notices: role labels (上車 / 到 / 發車 …) as small clay chips */
+.time-notice-role {
+  display: inline-flex;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #ffe0ee;
+  box-shadow: 0 2px 0 #e7a9c6;
+  color: #4a1f3d;
+  font-weight: 800;
+}
+
+/* ---------- Sticky day bar ---------- */
+.day-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: max(0.55rem, env(safe-area-inset-top)) var(--container-pad) 0.7rem;
+  background-color: #ffd9ea;
+  background-image: linear-gradient(180deg, #ffe8f3 0%, #ffd0e6 100%);
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 6px 0 #e29ab9;
+}
+
+.day-sticky-arrow {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #ffd23f;
+  background-image: linear-gradient(180deg, #fff1a8 0%, #ffd23f 100%);
+  box-shadow: 0 4px 0 #d9a21c;
+  color: var(--clay-ink);
+  cursor: pointer;
+}
+
+.day-sticky-arrow:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #d9a21c;
+}
+
+.day-sticky-arrow:disabled {
+  background-color: #f6dccb;
+  background-image: linear-gradient(180deg, #fff3ea 0%, #f3d6c4 100%);
+  box-shadow: 0 3px 0 #e0b69e;
+  color: #8a7596;
+  cursor: default;
+}
+
+.day-sticky-arrow:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.day-sticky-current {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15rem 0.6rem;
+  min-width: 0;
+  max-width: 26rem;
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border-radius: 22px;
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fff4ea 100%);
+  box-shadow: 0 4px 0 #e29ab9;
+  color: var(--clay-ink);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.day-sticky-date {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.day-sticky-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* ---------- Floating menu button, bottom right ---------- */
+.day-menu-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #ff8fc0;
+  background-image: linear-gradient(180deg, #ffc2dc 0%, #ff8fc0 100%);
+  box-shadow: 0 6px 0 #d4658f;
+  color: var(--clay-ink);
+  cursor: pointer;
+}
+
+.day-menu-fab:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 #d4658f;
+}
+
+.day-menu-fab:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Back to top sits above the floating menu button so they never overlap. */
+button.fixed.bottom-4 {
+  position: fixed;
+  right: auto;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 44;
+  border-radius: 999px;
+}
+
+main .page-column.pb-10 {
+  padding-bottom: 7rem;
+}
+
+/* ---------- Menu panel: pops up from the bottom-right button ---------- */
+.day-menu-backdrop {
+  background: #5b3a6b;
+}
+
+.day-nav,
+.day-nav[data-open="true"],
+.day-nav:not([data-open="true"]) {
+  --day-nav-drag-x: 0%;
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.6rem);
+  z-index: 46;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(21rem, calc(100vw - 1.5rem));
+  height: auto;
+  max-height: calc(100dvh - 7.5rem);
+  padding: 1rem 0.9rem 1rem;
+  overflow: hidden;
+  border-radius: 30px;
+  background-color: #fff6ee;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+  box-shadow: 0 8px 0 #d99a78;
+  transform: none;
+  transition: none;
+}
+
+.day-nav:not([data-open="true"]) {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.day-nav[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.day-nav[data-dragging="true"] {
+  display: flex;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.day-menu-header {
+  margin: 0 0 0.8rem;
+}
+
+.day-menu-title {
+  color: #7a2f8f;
+  font-weight: 800;
+}
+
+.day-menu-kicker {
+  color: #4a3a63;
+  font-weight: 700;
+}
+
+.day-menu-close,
+.todo-remove {
+  border: 0;
+  border-radius: 50%;
+  background-color: #ffd6e8;
+  background-image: linear-gradient(180deg, #ffe8f3 0%, #ffc2dc 100%);
+  box-shadow: 0 4px 0 #d98aab;
+  color: var(--clay-ink);
+}
+
+.day-tab {
+  border-radius: 20px;
+  color: #3b2d55;
+  background: #ffffff;
+  box-shadow: 0 3px 0 #ecc3ab;
+  margin-bottom: 0.15rem;
+}
+
+.day-tab.is-current {
+  color: var(--clay-ink);
+}
+
+.day-tab-slider {
+  border-radius: 20px;
+  background-color: #ffd23f;
+  background-image: linear-gradient(180deg, #fff1a8 0%, #ffd23f 100%);
+  box-shadow: 0 4px 0 #d9a21c;
+}
+
+.day-tab-city {
+  color: #7a2f8f;
+  font-weight: 800;
+}
+
+.day-menu-actions {
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+}
+
+aside[data-day-nav] .day-menu-action-btn,
+aside[data-day-nav] .day-menu-action-btn:hover:not(:disabled),
+aside[data-day-nav] .day-menu-action-btn:active:not(:disabled),
+.day-menu-action-btn {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 1rem;
+  border-radius: 20px;
+  background-color: #bfe9fb;
+  background-image: linear-gradient(180deg, #e3f6ff 0%, #a9e2f8 100%);
+  box-shadow: 0 4px 0 #6fb6d6;
+  color: var(--clay-ink);
+  font-weight: 800;
+  text-align: left;
+}
+
+aside[data-day-nav] .day-menu-action-btn:nth-child(2),
+.day-menu-action-btn:nth-child(2) {
+  background-image: linear-gradient(180deg, #e6fbf1 0%, #a9ebd0 100%);
+  box-shadow: 0 4px 0 #5cb894;
+}
+
+aside[data-day-nav] .day-menu-action-btn:nth-child(3),
+.day-menu-action-btn:nth-child(3) {
+  background-image: linear-gradient(180deg, #f1e9ff 0%, #d3bcff 100%);
+  box-shadow: 0 4px 0 #9a7fdc;
+}
+
+aside[data-day-nav] .day-menu-action-btn:nth-child(4),
+.day-menu-action-btn:nth-child(4) {
+  background-image: linear-gradient(180deg, #fff1b8 0%, #ffd766 100%);
+  box-shadow: 0 4px 0 #d9a21c;
+}
+
+@media (min-width: 64rem) {
+  .day-sticky-bar {
+    gap: 1rem;
+  }
+
+  .day-sticky-date {
+    font-size: 1.45rem;
+  }
+
+  .day-sticky-name {
+    font-size: 1.2rem;
+  }
+}
+
+/* ---------- Dialogs ---------- */
+dialog::backdrop {
+  background: #5b3a6b;
+}
+
+dialog.nb-modal {
+  border: 0;
+  border-radius: 30px;
+  background-color: #fff6ee;
+  background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+  box-shadow: 0 8px 0 #c98a6c;
+}
+
+.nb-modal-header h2 {
+  color: #7a2f8f;
+  font-weight: 800;
+}
+
+.food-overview-link {
+  border-radius: 24px;
+  box-shadow: 0 5px 0 #e2b096;
+}
+
+.food-overview-location,
+.food-overview-days {
+  color: #4a3a63;
+}
+
+/* t381: the menu is a bottom-right popup on every width, so its backdrop shows on desktop too. */
+@media (min-width: 64rem) {
+  .day-menu-backdrop {
+    display: block !important;
+  }
+}
+
+/* =====================================================================
+   t381 fix · floating buttons live in a bottom dock outside the scrolling
+   content, so they never sit on itinerary text (narrow and wide screens).
+   ===================================================================== */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+.snow-paper {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.snow-paper > [data-day-layout] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+}
+
+.snow-paper > [data-day-layout] .day-sticky-bar {
+  top: 0;
+}
+
+.snow-paper::before {
+  content: "";
+  order: 2;
+  flex: 0 0 auto;
+  display: block;
+  height: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+  background-color: #ffe1d2;
+  background-image: linear-gradient(180deg, #ffe8da 0%, #ffd9c6 100%);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -5px 0 #e7a98c;
+  position: relative;
+  z-index: 2;
+}
+
+.day-menu-fab {
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+}
+
+button.fixed.bottom-4 {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.day-nav,
+.day-nav[data-open="true"],
+.day-nav:not([data-open="true"]) {
+  bottom: calc(5.3rem + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 8.5rem);
+}
+
+main .page-column.pb-10 {
+  padding-bottom: 2.5rem;
+}
+
+/* The fab now sits directly under .snow-paper, whose child rule sets position: relative. */
+.snow-paper > .day-menu-fab {
+  position: fixed;
+  z-index: 45;
+}
+
+.snow-paper > button.fixed.bottom-4 {
+  z-index: 44;
+}
+
+/* t381 fix: day layout is the scroller; keep day switches anchored to the top. */
+[data-day-layout] {
+  overflow-anchor: none;
+}
+
+/* =====================================================================
+   t382 · suitable-time reminders, platform badges, route links,
+   mobile timeline to the left, bigger coloured checkpoint titles,
+   small grey opening hours / location under place names.
+   ===================================================================== */
+
+/* Platform / boarding bay badge */
+.platform-badge {
+  display: inline;
+  padding: 0.02em 0.42em;
+  border-radius: 0.6em;
+  background: #ffe07a;
+  box-shadow: 0 2px 0 #d9a21c;
+  color: #3d2600;
+  font-weight: 800;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.platform-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  margin: 0;
+  color: var(--clay-ink);
+  font-weight: 600;
+}
+
+.platform-line-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  padding: 0.08rem 0.6rem;
+  border-radius: 999px;
+  background: #ffd23f;
+  box-shadow: 0 3px 0 #d9a21c;
+  color: #3d2600;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.platform-line-text {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+/* Suitable-time reminder */
+.ride-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ride-note-before {
+  margin: 0;
+  color: #4a3a63;
+}
+
+.suitable-time {
+  padding: 0.65rem 0.9rem 0.75rem;
+  border-radius: 22px;
+  background-color: #ffd23f;
+  background-image: linear-gradient(180deg, #fff1b8 0%, #ffe07a 55%, #ffd23f 100%);
+  box-shadow: 0 5px 0 #d9a21c;
+  color: #2b1d00;
+}
+
+.suitable-time-label {
+  display: inline-flex;
+  margin: 0 0 0.2rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 0 #d9a21c;
+  color: #7a3e00;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.suitable-time-text {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #2b1d00;
+}
+
+.suitable-time-chip {
+  display: inline-flex;
+  margin-inline-start: 0.45rem;
+  padding: 0.02rem 0.55rem;
+  border-radius: 999px;
+  background: #ffd23f;
+  box-shadow: 0 2px 0 #d9a21c;
+  color: #3d2600;
+  font-size: 0.82rem;
+  font-weight: 800;
+  vertical-align: 0.1em;
+  white-space: nowrap;
+}
+
+.time-list li[data-recommended="true"] {
+  border-radius: 16px;
+  background: #fff3c4;
+  box-shadow: 0 3px 0 #e2b53a;
+  padding-inline: 0.5rem;
+  margin-block: 0.2rem;
+}
+
+.time-list li.time-list-item[data-recommended="true"] {
+  padding-inline-start: 1.4rem;
+}
+
+.timeline-step-time-text--suitable {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  background: #fff3c4;
+  box-shadow: 0 3px 0 #d9a21c;
+}
+
+.timeline-step-time-text--suitable .suitable-time-label {
+  margin: 0;
+}
+
+/* Timetable links and station-map links as clay buttons */
+.text-link.timetable-link,
+.text-link.station-map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  background-color: #bfe9fb;
+  background-image: linear-gradient(180deg, #e6f7ff 0%, #a9e2f8 100%);
+  box-shadow: 0 4px 0 #6fb6d6;
+  color: #0d2f66;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.text-link.timetable-link::before,
+.text-link.station-map-link::before {
+  content: "🕒";
+  font-size: 0.95em;
+}
+
+.text-link.station-map-link::before {
+  content: "🗺";
+}
+
+.station-map-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  color: var(--clay-ink);
+  font-weight: 700;
+}
+
+/* Route map link beside a train step title: labelled chip */
+.map-icon-link.route-map-chip {
+  min-width: 0;
+  min-height: 2.2rem;
+  margin-block: 0;
+  margin-inline-start: 0;
+  gap: 0.3rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: #bfe9fb;
+  background-image: linear-gradient(180deg, #e6f7ff 0%, #a9e2f8 100%);
+  box-shadow: 0 4px 0 #6fb6d6;
+  color: #0d2f66;
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  max-width: 100%;
+}
+
+.route-map-chip svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+}
+
+.route-map-chip-text {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.map-icon-link.route-map-chip {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+@media (max-width: 39.999rem) {
+  .route-map-chip-text {
+    white-space: normal;
+  }
+}
+
+/* Checkpoint title: bigger, coloured by time of day */
+.timeline-step-title {
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: #8a4b00;
+}
+
+.period-block[data-period="下午"] .timeline-step-title {
+  color: #0a6b4c;
+}
+
+.period-block[data-period="晚上"] .timeline-step-title {
+  color: #5a33b5;
+}
+
+@media (min-width: 40rem) {
+  .timeline-step-title {
+    font-size: 1.65rem;
+  }
+}
+
+/* Opening hours / location under a place name: small, support grey */
+.step-support-meta,
+.place-support-meta {
+  flex: 1 0 100%;
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #6b6580;
+}
+
+.food-address,
+.food-address .map-text-link,
+.food-address .map-text-link .map-place-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6b6580;
+}
+
+.food-address .map-text-link {
+  color: #6b6580;
+}
+
+/* Mobile: timeline further left */
+@media (max-width: 39.999rem) {
+  .page-column {
+    padding-inline: 0.6rem;
+  }
+
+  .period-block {
+    --period-pad: 0.45rem;
+  }
+
+  .period-trip-panel,
+  .visit-mode-panel {
+    padding-left: 0.35rem;
+    padding-right: 0.5rem;
+  }
+
+  .timeline-list {
+    padding-left: 0.3rem;
+    padding-right: 0.6rem;
+  }
+
+  .timeline-step {
+    column-gap: 0.5rem;
+  }
+}
+
+/* t382: route chip drops under the title instead of squeezing it */
+.timeline-step-heading > .item-title-row:has(> .route-map-chip) > .timeline-step-title {
+  flex: 1 1 auto;
+}
+
+.timeline-step-heading > .item-title-row > .route-map-chip {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 39.999rem) {
+  .timeline-step-heading > .item-title-row:has(> .route-map-chip) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* t382: narrow screens — the time chip goes on its own line, title gets the full width */
+@media (max-width: 39.999rem) {
+  .timeline-step-header {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 0.35rem;
+  }
+
+  .timeline-step-heading {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+
+  .timeline-step-heading > .item-title-row {
+    width: 100%;
+  }
+
+  .timeline-step-title {
+    max-width: 100%;
+  }
+}
+
+/* =====================================================================
+   t383 · Digital Bauhaus restyle + desktop left sidebar restored
+   Aesthetic layer only (colours, shadows, gradients, radii, surfaces,
+   typography tone) plus CSS-only layout fix for the desktop sidebar.
+   Palette: yellow #FACC15 / #FCD34D · blue #1D4ED8 / #2563EB ·
+   red #E63946 / #DC2626 · black #000 · white #FFF · inner grey #F8F8F8
+   ===================================================================== */
+:root {
+  --bg: #facc15;
+  --fg: #000000;
+  --card: #ffffff;
+  --card-fg: #000000;
+  --muted: #f8f8f8;
+  --muted-fg: #3f3f46;
+  --border: #000000;
+  --primary: #facc15;
+  --on-primary: #000000;
+  --secondary: #2563eb;
+  --accent: #facc15;
+  --accent-text: #1d4ed8;
+  --destructive: #dc2626;
+  --ring: #1d4ed8;
+  --pink: #e63946;
+  --coral: #e63946;
+  --cyan: #2563eb;
+  --lime: #2563eb;
+  --yellow: #facc15;
+  --orange: #fcd34d;
+  --link: #1d4ed8;
+  --cream: #ffffff;
+  --ink: #000000;
+  --teal: #2563eb;
+  --sky: #2563eb;
+  --light-blue: #2563eb;
+  --brand: #1d4ed8;
+  --blue: #1d4ed8;
+  --money: #1d4ed8;
+  --station: #1d4ed8;
+  --warning-bg: #facc15;
+  --warning-fg: #000000;
+  --success-bg: #2563eb;
+  --info-bg: #2563eb;
+  --status-pending: #000000;
+  --status-confirmed: #1d4ed8;
+  --status-info: #1d4ed8;
+  --clay-ink: #000000;
+  --clay-shadow: transparent;
+  --clay-cream: #ffffff;
+  --clay-cream-2: #ffffff;
+  --clay-drop: none;
+  --clay-drop-sm: none;
+  --bau-yellow: #facc15;
+  --bau-yellow-2: #fcd34d;
+  --bau-blue: #1d4ed8;
+  --bau-blue-2: #2563eb;
+  --bau-red: #e63946;
+  --bau-red-2: #dc2626;
+  --bau-serif: Georgia, "Noto Serif TC", "Noto Serif CJK TC", "Times New Roman", Times, serif;
+  --nb-radius: 18px;
+  --nb-radius-sm: 14px;
+  --nb-radius-xl: 20px;
+}
+
+/* ---------- No shadows anywhere, including hover / active ---------- */
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html,
+body {
+  background: var(--bau-yellow);
+  color: #000000;
+}
+
+.snow-paper,
+.snow-paper.min-h-dvh {
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+
+/* ---------- Typography: serif bold headings, sans body ---------- */
+h1, h2, h3, h4,
+.day-menu-title,
+.day-sticky-date,
+.day-sticky-name,
+.period-heading,
+.timeline-step-title,
+.alt-activity-title,
+.nb-modal-header h2,
+.day-hero .day-name,
+[data-day-heading] .day-date,
+[data-day-heading] .day-name {
+  font-family: var(--bau-serif);
+  font-weight: 800;
+  text-shadow: none;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
+/* ---------- Cards: white, rounded 18px, thin black outline, flat ---------- */
+.nb-card,
+.confirm-card,
+.callout,
+.alt-option-card,
+.food-banner,
+.period-block,
+.time-notice,
+.time-list-box,
+.tax-refund-step,
+.tax-refund-bring,
+.food-overview-link,
+.day-must-pay-trigger,
+.alt-tab-list,
+.period-trip-panel,
+.visit-mode-panel,
+.table-scroller.nb-card,
+.day-guide-compare > article,
+.restaurant-option-card,
+.timeline-list.nb-card {
+  border: 2px solid #000000;
+  border-radius: 18px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+}
+
+.confirm-card[data-status="confirmed"] {
+  background-color: #ffffff;
+  background-image: none;
+  border-color: var(--bau-blue);
+}
+
+/* Callouts / warnings stay visible: yellow block with black outline */
+.callout {
+  background-color: var(--bau-yellow);
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.time-notice,
+.time-list-box {
+  background-color: #f8f8f8;
+  border: 2px solid #000000;
+  border-radius: 16px;
+}
+
+.photo-frame,
+.content-photo-frame {
+  border-radius: 18px;
+}
+
+/* Period blocks: white card; header band carries the period colour */
+.period-block {
+  position: relative;
+  --period-color: var(--bau-yellow);
+  --period-node: #000000;
+  --period-head-1: var(--bau-yellow);
+  --period-head-2: var(--bau-yellow);
+  background-color: #ffffff;
+  background-image: none;
+}
+
+.period-block[data-period="早上"] { --period-color: var(--bau-yellow); --period-node: #000000; }
+.period-block[data-period="下午"] { --period-color: var(--bau-blue); --period-node: var(--bau-blue); }
+.period-block[data-period="晚上"] { --period-color: var(--bau-red); --period-node: var(--bau-red); }
+
+.period-heading-row {
+  border-radius: 14px;
+  border: 2px solid #000000;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+
+.period-block[data-period="下午"] .period-heading-row {
+  background-color: var(--bau-blue);
+  color: #ffffff;
+}
+
+.period-block[data-period="晚上"] .period-heading-row {
+  background-color: var(--bau-red);
+  color: #ffffff;
+}
+
+.period-heading,
+.period-heading-route {
+  color: inherit;
+}
+
+.period-block[data-period="下午"] .period-heading,
+.period-block[data-period="晚上"] .period-heading,
+.period-block[data-period="下午"] .period-heading-route,
+.period-block[data-period="晚上"] .period-heading-route {
+  color: #ffffff;
+}
+
+/* geometric dot before the period name */
+.period-heading::before {
+  border-radius: 50%;
+  background: #000000;
+  border: 2px solid #000000;
+}
+.period-block[data-period="下午"] .period-heading::before,
+.period-block[data-period="晚上"] .period-heading::before {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Timeline rail + nodes as flat geometric circles */
+.timeline-rail-line {
+  background: #000000;
+}
+.period-block[data-period="下午"] .timeline-rail-line { background: var(--bau-blue); }
+.period-block[data-period="晚上"] .timeline-rail-line { background: var(--bau-red); }
+
+.timeline-node,
+.timeline-node.is-active,
+.period-trip-panel .timeline-node,
+.visit-mode-panel .timeline-node {
+  border-radius: 50%;
+  background: var(--bau-yellow);
+  border: 3px solid #000000;
+}
+.period-block[data-period="下午"] .timeline-node,
+.period-block[data-period="下午"] .timeline-node.is-active {
+  background: #ffffff;
+  border-color: var(--bau-blue);
+}
+.period-block[data-period="晚上"] .timeline-node,
+.period-block[data-period="晚上"] .timeline-node.is-active {
+  background: #ffffff;
+  border-color: var(--bau-red);
+}
+
+.timeline-step-time-text {
+  border-radius: 999px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Checkpoint titles: keep t382 size, recolour by period with Bauhaus colours */
+.timeline-step-title {
+  color: #000000;
+}
+.period-block[data-period="下午"] .timeline-step-title {
+  color: var(--bau-blue);
+}
+.period-block[data-period="晚上"] .timeline-step-title {
+  color: var(--bau-red-2);
+}
+
+/* Support line under place names: small, dark grey */
+.step-support-meta,
+.place-support-meta,
+.food-address,
+.food-address .map-text-link,
+.food-address .map-text-link .map-place-name {
+  color: #3f3f46;
+}
+
+.text-muted-fg,
+.period-trip-tab-detail,
+.stop-sequence-arrow,
+.day-must-pay-lede,
+.day-must-pay-fx,
+.day-must-pay-note,
+.day-must-pay-tba,
+.day-top-alerts-note,
+.must-buy-support,
+.confirm-card-note,
+.ticket-reminder-note,
+.time-notice-role,
+.time-notice-note,
+.food-overview-location,
+.food-overview-days {
+  color: #3f3f46;
+}
+
+/* ---------- Buttons: yellow pills, black text, black outline, flat ---------- */
+.ui-btn,
+.nb-press,
+.period-alt-toggle,
+.ticket-day-jump,
+.visit-mode-tab,
+.period-trip-tab,
+.day-money-trip-btn,
+.cta-pill {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+  font-weight: 800;
+}
+
+.ui-btn,
+.nb-press {
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+
+.ui-btn:hover:not(:disabled),
+.nb-press:hover:not(:disabled) {
+  background-color: var(--bau-yellow-2);
+}
+
+.ui-btn:active:not(:disabled),
+.nb-press:active:not(:disabled) {
+  transform: none;
+  background-color: var(--bau-yellow-2);
+}
+
+.ui-btn:disabled,
+.day-sticky-arrow:disabled {
+  background-color: #ffffff;
+  background-image: none;
+  color: #3f3f46;
+  border: 2px solid #000000;
+}
+
+.visit-mode-tab,
+.period-trip-tab {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.visit-mode-tab[aria-selected="true"],
+.visit-mode-tab[data-selected="true"],
+.period-trip-tab[aria-selected="true"],
+.period-trip-tab[data-selected="true"] {
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+.period-block[data-period="下午"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="下午"] .visit-mode-tab[aria-selected="true"] {
+  background-color: var(--bau-blue);
+  color: #ffffff;
+}
+.period-block[data-period="晚上"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="晚上"] .visit-mode-tab[aria-selected="true"] {
+  background-color: var(--bau-red);
+  color: #ffffff;
+}
+
+/* edge fades on scrollable tab strips: flat, no gradient */
+.period-trip-tabs-wrap::before,
+.period-trip-tabs-wrap::after {
+  background: none;
+}
+
+/* Inputs */
+.pix-input,
+.nb-input {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000000;
+}
+
+input[type="checkbox"] {
+  border: 2px solid #000000;
+  border-radius: 50%;
+  background: #ffffff;
+}
+input[type="checkbox"]:checked {
+  background: var(--bau-blue);
+}
+
+/* Links */
+.text-link,
+.map-text-link .map-place-name,
+.cta-pill {
+  color: var(--bau-blue);
+}
+.text-link.day-tab-guide { color: var(--bau-blue); }
+
+/* Money: Bauhaus blue, still bold and readable */
+.money,
+.money-amount,
+.money-hkd,
+.money-mark,
+a.text-link.text-link-review {
+  color: var(--bau-blue);
+}
+
+/* Station names: blue pill on white with outline */
+.station-name {
+  background: #ffffff;
+  border: 2px solid var(--bau-blue);
+  border-radius: 999px;
+  color: var(--bau-blue);
+}
+
+.stop-sequence-item {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background: #ffffff;
+}
+.stop-sequence-role {
+  border-radius: 999px;
+  color: #000000;
+}
+.stop-sequence-item[data-stop-role="上車"] .stop-sequence-role { background: var(--bau-yellow); color: #000000; }
+.stop-sequence-item[data-stop-role="途經"] .stop-sequence-role { background: #ffffff; color: var(--bau-blue); border: 2px solid var(--bau-blue); }
+.stop-sequence-item[data-stop-role="落車"] .stop-sequence-role { background: var(--bau-red); color: #ffffff; }
+
+.time-notice-role {
+  border-radius: 999px;
+  background: var(--bau-yellow);
+  color: #000000;
+}
+
+.time-list-item::before {
+  border-radius: 50%;
+  background: var(--bau-red);
+}
+
+.tax-refund-step-num {
+  background: var(--bau-blue);
+  color: #ffffff;
+  border-radius: 50%;
+}
+
+h1.day-menu-title,
+p.day-tab-city,
+.order-cue-label,
+.food-overview-key,
+h2.font-serif {
+  color: #000000;
+}
+
+/* ---------- t382 elements kept, recoloured ---------- */
+.platform-badge {
+  background: var(--bau-yellow);
+  border: 2px solid #000000;
+  border-radius: 999px;
+  color: #000000;
+}
+.platform-line { color: #000000; }
+.platform-line-label {
+  background: #000000;
+  color: #ffffff;
+  border-radius: 999px;
+}
+
+.suitable-time {
+  border: 2px solid #000000;
+  border-left: 10px solid var(--bau-red);
+  border-radius: 16px;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+.suitable-time-label {
+  border-radius: 999px;
+  background: #000000;
+  color: #ffffff;
+}
+.suitable-time-text { color: #000000; }
+.suitable-time-chip {
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+.ride-note-before { color: #3f3f46; }
+
+.time-list li[data-recommended="true"],
+.timeline-step-time-text--suitable {
+  background: var(--bau-yellow-2);
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.text-link.timetable-link,
+.text-link.station-map-link,
+.map-icon-link.route-map-chip {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-color: var(--bau-blue);
+  background-image: none;
+  color: #ffffff;
+}
+.text-link.timetable-link svg,
+.text-link.station-map-link svg,
+.map-icon-link.route-map-chip svg {
+  color: #ffffff;
+}
+
+/* ---------- Sticky day bar: blue band, white pill, yellow arrows ---------- */
+.day-sticky-bar {
+  background-color: var(--bau-blue);
+  background-image: none;
+  border-radius: 0 0 20px 20px;
+  border-bottom: 3px solid #000000;
+}
+
+.day-sticky-arrow {
+  border: 2px solid #000000;
+  border-radius: 50%;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+.day-sticky-arrow:active:not(:disabled) {
+  transform: none;
+  background-color: var(--bau-yellow-2);
+}
+
+.day-sticky-current {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+}
+
+/* ---------- Hero: solid plate instead of shadow / fade overlays ---------- */
+.day-hero-frame .bg-gradient-to-t,
+.day-hero-frame > .bg-black\/20 {
+  background: none;
+  background-image: none;
+}
+.day-hero-title {
+  text-shadow: none;
+}
+.day-hero-meta {
+  display: inline-flex;
+  padding: 0.55rem 1rem 0.7rem;
+  border: 3px solid #000000;
+  border-radius: 18px;
+  background: var(--bau-yellow);
+}
+.day-hero .day-name,
+[data-day-heading] .day-date,
+[data-day-heading] .day-name {
+  color: #000000;
+}
+.day-hero-frame,
+.day-hero .photo-frame {
+  border-radius: 0 0 20px 20px;
+  border-bottom: 3px solid #000000;
+}
+
+/* ---------- Bottom dock ---------- */
+.snow-paper::before {
+  background-color: var(--bau-yellow);
+  background-image: none;
+  border-top: 3px solid #000000;
+  border-radius: 20px 20px 0 0;
+}
+
+/* Floating menu button: red circle with black outline */
+.day-menu-fab,
+.snow-paper > .day-menu-fab {
+  border: 3px solid #000000;
+  border-radius: 50%;
+  background-color: var(--bau-red);
+  background-image: none;
+  color: #ffffff;
+}
+.day-menu-fab:active { transform: none; }
+
+button.fixed.bottom-4 {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+}
+
+/* ---------- Menu panel (mobile popup) ---------- */
+.day-menu-backdrop {
+  background: #000000;
+}
+
+.day-nav,
+.day-nav[data-open="true"],
+.day-nav:not([data-open="true"]) {
+  border: 3px solid #000000;
+  border-radius: 20px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+}
+
+.day-menu-title { color: #000000; }
+.day-menu-kicker { color: #3f3f46; font-style: italic; }
+
+.day-menu-close,
+.todo-remove {
+  border: 2px solid #000000;
+  border-radius: 50%;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+}
+
+.day-tab {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  color: #000000;
+  background: #ffffff;
+}
+.day-tab.is-current { color: #000000; }
+.day-tab-slider {
+  border-radius: 999px;
+  border: 2px solid #000000;
+  background-color: var(--bau-yellow);
+  background-image: none;
+}
+.day-tab-city { color: var(--bau-blue); }
+
+aside[data-day-nav] .day-menu-action-btn,
+aside[data-day-nav] .day-menu-action-btn:hover:not(:disabled),
+aside[data-day-nav] .day-menu-action-btn:active:not(:disabled),
+.day-menu-action-btn,
+aside[data-day-nav] .day-menu-action-btn:nth-child(2),
+.day-menu-action-btn:nth-child(2),
+aside[data-day-nav] .day-menu-action-btn:nth-child(3),
+.day-menu-action-btn:nth-child(3),
+aside[data-day-nav] .day-menu-action-btn:nth-child(4),
+.day-menu-action-btn:nth-child(4) {
+  border: 2px solid #000000;
+  border-radius: 999px;
+  background-color: var(--bau-yellow);
+  background-image: none;
+  color: #000000;
+  text-align: center;
+}
+aside[data-day-nav] .day-menu-action-btn:nth-child(2),
+.day-menu-action-btn:nth-child(2) { background-color: #ffffff; }
+aside[data-day-nav] .day-menu-action-btn:nth-child(3),
+.day-menu-action-btn:nth-child(3) { background-color: var(--bau-yellow-2); }
+aside[data-day-nav] .day-menu-action-btn:nth-child(4),
+.day-menu-action-btn:nth-child(4) { background-color: #ffffff; }
+
+/* ---------- Dialogs ---------- */
+dialog::backdrop {
+  background: #000000;
+}
+dialog.nb-modal {
+  border: 3px solid #000000;
+  border-radius: 20px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+}
+.nb-modal-header h2 { color: #000000; }
+.food-overview-link { border-radius: 18px; }
+
+.ornament-dots {
+  background-image: radial-gradient(circle, var(--bau-red) 1.6px, transparent 1.8px);
+}
+
+/* ---------- Geometric poster accents (decorative, never interactive) ---------- */
+.period-block::after {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  right: 0.9rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  border: 2px solid #000000;
+  background: var(--bau-red);
+  pointer-events: none;
+  z-index: 1;
+}
+.period-block[data-period="下午"]::after {
+  background: repeating-linear-gradient(90deg, var(--bau-yellow) 0 4px, #000000 4px 6px);
+}
+.period-block[data-period="晚上"]::after {
+  background: linear-gradient(90deg, var(--bau-blue) 0 50%, var(--bau-yellow) 50% 100%);
+}
+
+.day-sticky-bar::after {
+  content: "";
+  position: absolute;
+  right: 0.6rem;
+  bottom: -0.55rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid #000000;
+  background: var(--bau-red);
+  pointer-events: none;
+}
+.day-sticky-bar { position: sticky; }
+
+/* ---------- Desktop (>=64rem): restore the left day sidebar in the layout ---------- */
+@media (min-width: 64rem) {
+  .snow-paper > [data-day-layout] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .day-menu-backdrop {
+    display: none !important;
+  }
+
+  .snow-paper > .day-menu-fab {
+    display: none;
+  }
+
+  .day-nav,
+  .day-nav[data-open="true"],
+  .day-nav:not([data-open="true"]),
+  .day-nav[data-dragging="true"] {
+    --day-nav-drag-x: 0%;
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 20;
+    display: flex;
+    flex: 0 0 17rem;
+    flex-direction: column;
+    width: 17rem;
+    height: calc(100dvh - 4.9rem - env(safe-area-inset-bottom, 0px));
+    max-height: none;
+    padding: 1.15rem 1rem 1.2rem;
+    overflow: hidden;
+    border: 0;
+    border-right: 3px solid #000000;
+    border-radius: 0;
+    background-color: #ffffff;
+    background-image: none;
+    transform: none;
+    transition: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .day-nav .day-menu-close {
+    display: none;
+  }
+
+  .day-nav .day-menu-header {
+    position: relative;
+    margin: 0 0 1.1rem;
+    padding: 0.9rem 0.9rem 1rem;
+    border: 2px solid #000000;
+    border-radius: 18px;
+    background: var(--bau-yellow);
+    overflow: hidden;
+  }
+
+  .day-nav .day-menu-title {
+    font-size: var(--text-title-sm);
+    line-height: 1.4;
+  }
+}
+
+
+/* t383: divider line solid instead of translucent */
+.day-tab-list > [role="presentation"] {
+  background-color: #000000;
+}
+
+/* t383: selected afternoon / evening tabs — white text on blue / red, including inner labels */
+.period-block[data-period="下午"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="下午"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="下午"] .period-trip-tab[data-selected="true"] *,
+.period-block[data-period="晚上"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="晚上"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="晚上"] .period-trip-tab[data-selected="true"] * {
+  color: #ffffff;
+}
+
+
+/* =====================================================================
+   t384 · Hyperflat / Flat 3.0 restyle (simplify)
+   Aesthetic layer only, appended after t383 Bauhaus so it overrides it.
+   Palette: blue #1A73E8 · green #00C853 · red #FF5A5F · yellow #FFB800 ·
+   purple #7B61FF · black #111111 · grey #666666 · light grey #F5F5F5 /
+   #F8F9FA · white #FFFFFF. Radius 6px; circles 50%. No shadows, no
+   gradients, no decorations.
+   ===================================================================== */
+:root {
+  --bg: #f5f5f5;
+  --fg: #111111;
+  --card: #ffffff;
+  --card-fg: #111111;
+  --muted: #f8f9fa;
+  --muted-fg: #666666;
+  --border: #111111;
+  --primary: #111111;
+  --on-primary: #ffffff;
+  --secondary: #1a73e8;
+  --accent: #1a73e8;
+  --accent-text: #1a73e8;
+  --destructive: #ff5a5f;
+  --ring: #1a73e8;
+  --pink: #ff5a5f;
+  --coral: #ff5a5f;
+  --cyan: #1a73e8;
+  --lime: #00c853;
+  --yellow: #ffb800;
+  --orange: #ffb800;
+  --link: #1a73e8;
+  --cream: #ffffff;
+  --ink: #111111;
+  --teal: #1a73e8;
+  --sky: #1a73e8;
+  --light-blue: #1a73e8;
+  --brand: #1a73e8;
+  --blue: #1a73e8;
+  --money: #1a73e8;
+  --station: #1a73e8;
+  --warning-bg: #ffb800;
+  --warning-fg: #111111;
+  --success-bg: #00c853;
+  --info-bg: #1a73e8;
+  --status-pending: #111111;
+  --status-confirmed: #1a73e8;
+  --status-info: #1a73e8;
+  --clay-ink: #111111;
+  --clay-cream: #ffffff;
+  --clay-cream-2: #f8f9fa;
+  --bau-yellow: #ffb800;
+  --bau-yellow-2: #ffb800;
+  --bau-blue: #1a73e8;
+  --bau-blue-2: #1a73e8;
+  --bau-red: #ff5a5f;
+  --bau-red-2: #ff5a5f;
+  --bau-serif: var(--font-sans);
+  --nb-radius: 6px;
+  --nb-radius-sm: 6px;
+  --nb-radius-xl: 6px;
+  --hf-blue: #1a73e8;
+  --hf-green: #00c853;
+  --hf-red: #ff5a5f;
+  --hf-yellow: #ffb800;
+  --hf-purple: #7b61ff;
+}
+
+/* ---------- Flat: no shadows, no depth ---------- */
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html,
+body,
+.snow-paper,
+.snow-paper.min-h-dvh {
+  background: #f5f5f5;
+  background-color: #f5f5f5;
+  background-image: none;
+  color: #111111;
+}
+
+/* ---------- Typography: clean bold sans ---------- */
+h1, h2, h3, h4,
+.day-menu-title,
+.day-sticky-date,
+.day-sticky-name,
+.period-heading,
+.timeline-step-title,
+.alt-activity-title,
+.nb-modal-header h2,
+.day-hero .day-name,
+[data-day-heading] .day-date,
+[data-day-heading] .day-name {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-style: normal;
+  text-shadow: none;
+}
+
+/* ---------- Remove Bauhaus decorations ---------- */
+.period-block::after,
+.day-sticky-bar::after {
+  content: none;
+  display: none;
+}
+.ornament-dots {
+  background-image: none;
+}
+.day-menu-kicker { font-style: normal; }
+
+/* ---------- Cards: white, 6px, thin neutral outline ---------- */
+.nb-card,
+.confirm-card,
+.callout,
+.alt-option-card,
+.food-banner,
+.period-block,
+.time-notice,
+.time-list-box,
+.tax-refund-step,
+.tax-refund-bring,
+.food-overview-link,
+.day-must-pay-trigger,
+.alt-tab-list,
+.period-trip-panel,
+.visit-mode-panel,
+.table-scroller.nb-card,
+.day-guide-compare > article,
+.restaurant-option-card,
+.timeline-list.nb-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #111111;
+}
+
+.confirm-card[data-status="confirmed"] {
+  background-color: #ffffff;
+  border-color: var(--hf-blue);
+}
+
+.callout {
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid var(--hf-yellow);
+  color: #111111;
+}
+
+.time-notice,
+.time-list-box {
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+}
+
+.photo-frame,
+.content-photo-frame {
+  border-radius: 6px;
+}
+
+/* Period blocks: white card; header band = period colour block */
+.period-block {
+  --period-color: var(--hf-yellow);
+  --period-node: #111111;
+  --period-head-1: var(--hf-yellow);
+  --period-head-2: var(--hf-yellow);
+  background-color: #ffffff;
+}
+.period-block[data-period="早上"] { --period-color: var(--hf-yellow); --period-node: #111111; }
+.period-block[data-period="下午"] { --period-color: var(--hf-blue); --period-node: var(--hf-blue); }
+.period-block[data-period="晚上"] { --period-color: var(--hf-purple); --period-node: var(--hf-purple); }
+
+.period-heading-row {
+  border-radius: 6px;
+  border: 0;
+  background-color: var(--hf-yellow);
+  background-image: none;
+  color: #111111;
+}
+.period-block[data-period="下午"] .period-heading-row {
+  background-color: var(--hf-blue);
+  color: #ffffff;
+}
+.period-block[data-period="晚上"] .period-heading-row {
+  background-color: var(--hf-purple);
+  color: #ffffff;
+}
+.period-heading,
+.period-heading-route { color: inherit; }
+.period-block[data-period="下午"] .period-heading,
+.period-block[data-period="晚上"] .period-heading,
+.period-block[data-period="下午"] .period-heading-route,
+.period-block[data-period="晚上"] .period-heading-route { color: #ffffff; }
+
+.period-heading::before {
+  border-radius: 50%;
+  background: #111111;
+  border: 0;
+}
+.period-block[data-period="下午"] .period-heading::before,
+.period-block[data-period="晚上"] .period-heading::before {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Timeline rail + nodes */
+.timeline-rail-line { background: #111111; }
+.period-block[data-period="下午"] .timeline-rail-line { background: var(--hf-blue); }
+.period-block[data-period="晚上"] .timeline-rail-line { background: var(--hf-purple); }
+
+.timeline-node,
+.timeline-node.is-active,
+.period-trip-panel .timeline-node,
+.visit-mode-panel .timeline-node {
+  border-radius: 50%;
+  background: var(--hf-yellow);
+  border: 2px solid #111111;
+}
+.period-block[data-period="下午"] .timeline-node,
+.period-block[data-period="下午"] .timeline-node.is-active {
+  background: #ffffff;
+  border-color: var(--hf-blue);
+}
+.period-block[data-period="晚上"] .timeline-node,
+.period-block[data-period="晚上"] .timeline-node.is-active {
+  background: #ffffff;
+  border-color: var(--hf-purple);
+}
+
+.timeline-step-time-text {
+  border-radius: 6px;
+  border: 1px solid #111111;
+  background: #ffffff;
+  color: #111111;
+}
+
+/* Checkpoint titles: keep t382 size/weight, period colours */
+.timeline-step-title { color: #111111; }
+.period-block[data-period="下午"] .timeline-step-title { color: var(--hf-blue); }
+.period-block[data-period="晚上"] .timeline-step-title { color: var(--hf-purple); }
+
+/* Support text: secondary grey */
+.step-support-meta,
+.place-support-meta,
+.food-address,
+.food-address .map-text-link,
+.food-address .map-text-link .map-place-name,
+.text-muted-fg,
+.period-trip-tab-detail,
+.stop-sequence-arrow,
+.day-must-pay-lede,
+.day-must-pay-fx,
+.day-must-pay-note,
+.day-must-pay-tba,
+.day-top-alerts-note,
+.must-buy-support,
+.confirm-card-note,
+.ticket-reminder-note,
+.time-notice-role,
+.time-notice-note,
+.food-overview-location,
+.food-overview-days {
+  color: #666666;
+}
+
+/* ---------- Buttons: black, white text, 6px ---------- */
+.ui-btn,
+.nb-press,
+.period-alt-toggle,
+.ticket-day-jump,
+.day-money-trip-btn,
+.cta-pill {
+  border: 0;
+  border-radius: 6px;
+  background-color: #111111;
+  background-image: none;
+  color: #ffffff;
+  font-weight: 700;
+}
+.ui-btn:hover:not(:disabled),
+.nb-press:hover:not(:disabled),
+.period-alt-toggle:hover,
+.ticket-day-jump:hover,
+.day-money-trip-btn:hover {
+  background-color: #111111;
+  opacity: 0.9;
+}
+.ui-btn:active:not(:disabled),
+.nb-press:active:not(:disabled) {
+  transform: none;
+  background-color: #111111;
+  opacity: 0.9;
+}
+.ui-btn:disabled,
+.day-sticky-arrow:disabled {
+  background-color: #f8f9fa;
+  background-image: none;
+  color: #666666;
+  border: 1px solid #e0e0e0;
+}
+
+/* Tabs: white with outline; selected = solid accent */
+.visit-mode-tab,
+.period-trip-tab {
+  border: 1px solid #111111;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #111111;
+  font-weight: 700;
+}
+.visit-mode-tab[aria-selected="true"],
+.visit-mode-tab[data-selected="true"],
+.period-trip-tab[aria-selected="true"],
+.period-trip-tab[data-selected="true"] {
+  background-color: #111111;
+  border-color: #111111;
+  color: #ffffff;
+}
+.period-block[data-period="下午"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="下午"] .visit-mode-tab[aria-selected="true"] {
+  background-color: var(--hf-blue);
+  border-color: var(--hf-blue);
+  color: #ffffff;
+}
+.period-block[data-period="晚上"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="晚上"] .visit-mode-tab[aria-selected="true"] {
+  background-color: var(--hf-purple);
+  border-color: var(--hf-purple);
+  color: #ffffff;
+}
+.period-block[data-period="早上"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="早上"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="早上"] .period-trip-tab[data-selected="true"] *,
+.period-block[data-period="早上"] .visit-mode-tab[data-selected="true"] * {
+  color: #ffffff;
+}
+.period-block[data-period="下午"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="下午"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="下午"] .period-trip-tab[data-selected="true"] *,
+.period-block[data-period="晚上"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="晚上"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="晚上"] .period-trip-tab[data-selected="true"] * {
+  color: #ffffff;
+}
+
+.period-trip-tabs-wrap::before,
+.period-trip-tabs-wrap::after {
+  background: none;
+  background-image: none;
+}
+
+/* Inputs */
+.pix-input,
+.nb-input {
+  border: 1px solid #111111;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+}
+input[type="checkbox"] {
+  border: 2px solid #111111;
+  border-radius: 50%;
+  background: #ffffff;
+}
+input[type="checkbox"]:checked { background: var(--hf-blue); }
+
+/* Links */
+.text-link,
+.map-text-link .map-place-name,
+.cta-pill { color: var(--hf-blue); }
+.text-link.day-tab-guide { color: var(--hf-blue); }
+.cta-pill { color: #ffffff; }
+
+/* Money: blue, bold, readable */
+.money,
+.money-amount,
+.money-hkd,
+.money-mark,
+a.text-link.text-link-review {
+  color: var(--hf-blue);
+  font-weight: 600;
+}
+.money, .money-amount { font-weight: 700; }
+
+/* Station names */
+.station-name {
+  background: #ffffff;
+  border: 1px solid var(--hf-blue);
+  border-radius: 6px;
+  color: var(--hf-blue);
+}
+
+.stop-sequence-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #ffffff;
+}
+.stop-sequence-role {
+  border-radius: 6px;
+  border: 0;
+  color: #111111;
+}
+.stop-sequence-item[data-stop-role="上車"] .stop-sequence-role { background: var(--hf-blue); color: #ffffff; }
+.stop-sequence-item[data-stop-role="途經"] .stop-sequence-role { background: #f8f9fa; color: #111111; border: 0; }
+.stop-sequence-item[data-stop-role="落車"] .stop-sequence-role { background: var(--hf-red); color: #ffffff; }
+
+.time-notice-role {
+  border-radius: 6px;
+  background: #f8f9fa;
+  color: #666666;
+}
+.time-list-item::before {
+  border-radius: 50%;
+  background: var(--hf-blue);
+}
+.tax-refund-step-num {
+  background: var(--hf-blue);
+  color: #ffffff;
+  border-radius: 50%;
+}
+
+h1.day-menu-title,
+p.day-tab-city,
+.order-cue-label,
+.food-overview-key,
+h2.font-serif { color: #111111; }
+
+/* ---------- t382 elements kept, recoloured ---------- */
+.platform-badge {
+  background: var(--hf-yellow);
+  border: 0;
+  border-radius: 6px;
+  color: #111111;
+}
+.platform-line { color: #111111; }
+.platform-line-label {
+  background: #111111;
+  color: #ffffff;
+  border-radius: 6px;
+}
+
+.suitable-time {
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid var(--hf-green);
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  background-image: none;
+  color: #111111;
+}
+.suitable-time-label {
+  border-radius: 6px;
+  background: var(--hf-green);
+  color: #ffffff;
+}
+.suitable-time-text { color: #111111; }
+.suitable-time-chip {
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #111111;
+  color: #111111;
+}
+.ride-note-before { color: #666666; }
+
+.time-list li[data-recommended="true"],
+.timeline-step-time-text--suitable {
+  background: var(--hf-yellow);
+  border: 1px solid var(--hf-yellow);
+  color: #111111;
+}
+
+.text-link.timetable-link,
+.text-link.station-map-link,
+.map-icon-link.route-map-chip {
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--hf-blue);
+  background-image: none;
+  color: #ffffff;
+}
+.text-link.timetable-link svg,
+.text-link.station-map-link svg,
+.map-icon-link.route-map-chip svg { color: #ffffff; }
+
+/* ---------- Sticky day bar: white, simple ---------- */
+.day-sticky-bar {
+  background-color: #ffffff;
+  background-image: none;
+  border-radius: 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+.day-sticky-arrow {
+  border: 0;
+  border-radius: 6px;
+  background-color: #111111;
+  background-image: none;
+  color: #ffffff;
+}
+.day-sticky-arrow:active:not(:disabled) {
+  transform: none;
+  background-color: #111111;
+  opacity: 0.9;
+}
+.day-sticky-current {
+  border: 0;
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  background-image: none;
+  color: #111111;
+}
+
+/* ---------- Hero ---------- */
+.day-hero-frame .bg-gradient-to-t,
+.day-hero-frame > .bg-black\/20 {
+  background: none;
+  background-image: none;
+}
+.day-hero-title { text-shadow: none; }
+.day-hero-meta {
+  border: 0;
+  border-radius: 6px;
+  background: var(--hf-blue);
+}
+.day-hero .day-name,
+[data-day-heading] .day-date,
+[data-day-heading] .day-name { color: #ffffff; }
+.day-hero-frame,
+.day-hero .photo-frame {
+  border-radius: 0;
+  border-bottom: 0;
+}
+
+/* ---------- Bottom dock ---------- */
+.snow-paper::before {
+  background-color: #f5f5f5;
+  background-image: none;
+  border-top: 1px solid #e0e0e0;
+  border-radius: 0;
+}
+
+.day-menu-fab,
+.snow-paper > .day-menu-fab {
+  border: 0;
+  border-radius: 6px;
+  background-color: #111111;
+  background-image: none;
+  color: #ffffff;
+}
+.day-menu-fab:active { transform: none; opacity: 0.9; }
+
+button.fixed.bottom-4 {
+  border: 0;
+  border-radius: 6px;
+  background-color: #111111;
+  background-image: none;
+  color: #ffffff;
+}
+
+/* ---------- Menu panel ---------- */
+.day-menu-backdrop { background: #111111; }
+
+.day-nav,
+.day-nav[data-open="true"],
+.day-nav:not([data-open="true"]) {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #111111;
+}
+.day-menu-title { color: #111111; }
+.day-menu-kicker { color: #666666; }
+
+.day-menu-close,
+.todo-remove {
+  border: 0;
+  border-radius: 6px;
+  background-color: #111111;
+  background-image: none;
+  color: #ffffff;
+}
+
+.day-tab {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  color: #111111;
+  background: #ffffff;
+}
+.day-tab.is-current { color: #111111; }
+.day-tab-slider {
+  border-radius: 6px;
+  border: 0;
+  background-color: var(--hf-blue);
+  background-image: none;
+}
+.day-tab.is-current,
+.day-tab.is-current * { color: #ffffff; }
+.day-tab-city { color: var(--hf-blue); }
+
+aside[data-day-nav] .day-menu-action-btn,
+aside[data-day-nav] .day-menu-action-btn:hover:not(:disabled),
+aside[data-day-nav] .day-menu-action-btn:active:not(:disabled),
+.day-menu-action-btn,
+aside[data-day-nav] .day-menu-action-btn:nth-child(2),
+.day-menu-action-btn:nth-child(2),
+aside[data-day-nav] .day-menu-action-btn:nth-child(3),
+.day-menu-action-btn:nth-child(3),
+aside[data-day-nav] .day-menu-action-btn:nth-child(4),
+.day-menu-action-btn:nth-child(4) {
+  border: 1px solid #111111;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #111111;
+  text-align: center;
+  font-weight: 700;
+}
+aside[data-day-nav] .day-menu-action-btn:hover:not(:disabled),
+.day-menu-action-btn:hover:not(:disabled) { opacity: 0.9; }
+
+/* ---------- Dialogs ---------- */
+dialog::backdrop { background: #111111; }
+dialog.nb-modal {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  background-image: none;
+  color: #000000;
+  color: #111111;
+}
+.nb-modal-header h2 { color: #111111; }
+.food-overview-link { border-radius: 6px; }
+
+.day-tab-list > [role="presentation"] { background-color: #e0e0e0; }
+
+/* ---------- Desktop (>=64rem): left sidebar stays (layout unchanged) ---------- */
+@media (min-width: 64rem) {
+  .day-nav,
+  .day-nav[data-open="true"],
+  .day-nav:not([data-open="true"]),
+  .day-nav[data-dragging="true"] {
+    border: 0;
+    border-right: 1px solid #e0e0e0;
+    border-radius: 0;
+    background-color: #ffffff;
+  }
+  .day-nav .day-menu-header {
+    border: 0;
+    border-radius: 6px;
+    background: #f8f9fa;
+  }
+}
+
+/* t384 fix: current day tab — slider sits behind the opaque tab, so colour the tab itself */
+.day-tab.is-current {
+  background-color: var(--hf-blue);
+  border-color: var(--hf-blue);
+  color: #ffffff;
+}
+.day-tab.is-current,
+.day-tab.is-current * { color: #ffffff; }
+
+/* t384 fix: station chips inside a selected (dark) tab keep blue text on white */
+.period-trip-tab[aria-selected="true"] .station-name,
+.visit-mode-tab[aria-selected="true"] .station-name,
+.period-trip-tab[data-selected="true"] .station-name,
+.visit-mode-tab[data-selected="true"] .station-name {
+  background: #ffffff;
+  color: var(--hf-blue);
+}
+
+/* t384 fix (specificity): station chips inside selected tabs */
+.period-block .period-trip-tab[aria-selected="true"] .station-name,
+.period-block .visit-mode-tab[aria-selected="true"] .station-name,
+.period-block .period-trip-tab[data-selected="true"] .station-name,
+.period-block .visit-mode-tab[data-selected="true"] .station-name,
+.period-trip-tab .station-name,
+.visit-mode-tab .station-name {
+  background: #ffffff;
+  color: var(--hf-blue) !important;
+}
+
+/* t384: intro wipe curtain — solid blue instead of Bauhaus yellow */
+div.pointer-events-none.fixed.inset-0.bg-yellow { background-color: var(--hf-blue); }
+
+/* t384: leftover dark greys -> palette neutrals */
+.restaurant-option-card,
+.restaurant-option-card *,
+.record-check-item,
+.record-check-item *,
+.ticket-reminder-list,
+.ticket-reminder-list * { color: #111111; }
+.restaurant-option-card .text-muted-fg,
+.restaurant-option-card .place-support-meta,
+.restaurant-option-card .step-support-meta,
+.record-check-item .text-muted-fg { color: #666666; }
+.restaurant-option-card .money,
+.restaurant-option-card .money-amount,
+.restaurant-option-card .money-hkd,
+.restaurant-option-card .station-name,
+.restaurant-option-card .text-link,
+.restaurant-option-card .map-place-name { color: var(--hf-blue); }
+.timeline-rail-line { border-radius: 0; }
+
+/* t384 fix: white text on black buttons inside dialogs */
+.ticket-day-jump,
+.ticket-day-jump *,
+.record-check-item .ticket-day-jump,
+.record-check-item .ticket-day-jump *,
+button.ui-btn,
+button.ui-btn *,
+.day-money-add button,
+.day-money-add button * { color: #ffffff; }
+.day-money-add button.ui-btn,
+button.ui-btn.bg-coral { background-color: #111111; background-image: none; }
+.ui-btn:disabled,
+.ui-btn:disabled * { color: #666666; }
+
+/* =====================================================================
+   t385 · suggestion chips grey without border · station names plain blue
+   text · spacing between 紀錄 rows · spacing between touching containers
+   ===================================================================== */
+
+/* 1. Time / suggestion chips above timeline titles (e.g. 建議 05:30–05:40…): grey fill, no border */
+.timeline-step-time-text,
+.timeline-step-time-text--suitable,
+.time-list li[data-recommended="true"],
+.time-list li.time-list-item[data-recommended="true"] {
+  border: 0;
+  background: #eceef1;
+  background-image: none;
+  box-shadow: none;
+  color: #111111;
+}
+.timeline-step-time-text {
+  padding: 0.2rem 0.6rem;
+}
+
+/* 合適時刻 notice: grey fill, no coloured left bar */
+.suitable-time {
+  border: 0;
+  background: #eceef1;
+  background-color: #eceef1;
+  background-image: none;
+}
+
+/* 2. Station names: plain blue bold text, no chip container */
+.station-name,
+.text-link .station-name,
+.map-text-link .station-name,
+.map-place-name .station-name {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--hf-blue);
+}
+
+/* Station names inside coloured buttons keep the button's own text colour (still no chip) */
+.text-link.station-map-link .station-name,
+.text-link.timetable-link .station-name,
+.map-icon-link.route-map-chip .station-name,
+.period-trip-tab[aria-selected="true"] .station-name,
+.visit-mode-tab[aria-selected="true"] .station-name,
+.period-trip-tab[data-selected="true"] .station-name,
+.visit-mode-tab[data-selected="true"] .station-name,
+.period-block .period-trip-tab[aria-selected="true"] .station-name,
+.period-block .visit-mode-tab[aria-selected="true"] .station-name,
+.period-block .period-trip-tab[data-selected="true"] .station-name,
+.period-block .visit-mode-tab[data-selected="true"] .station-name {
+  background: transparent;
+  border: 0;
+  color: inherit !important;
+}
+
+/* Unselected (white) trip tabs: station names stay plain blue */
+.period-trip-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.visit-mode-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.period-block .period-trip-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.period-block .visit-mode-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name {
+  background: transparent;
+  border: 0;
+  color: var(--hf-blue) !important;
+}
+/* 3. 紀錄 rows: space between each record item */
+.day-stack > section[aria-labelledby^="todos-"] > ul.nb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.6rem;
+}
+.day-stack > section[aria-labelledby^="todos-"] > ul.nb-card > li {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+/* 4. Containers that touch (notice wrapper sits between them, so sibling rules missed) */
+.timeline-step-body > div:has(> .time-notice-block) + *,
+.timeline-step-body > * + div:has(> .time-notice-block),
+.step-photo-notices-cards > div:has(> .time-notice-block) + *,
+.step-photo-notices-cards > * + div:has(> .time-notice-block) {
+  margin-top: 0.75rem;
+}
+
+/* mt-2 spacing was cancelled by .time-list-box / .platform-line { margin: 0 } */
+.timeline-step .time-list-box.mt-2,
+.timeline-step .platform-line.mt-2 {
+  margin-top: 0.65rem;
+}
+.timeline-step-body {
+  padding-top: 0.6rem;
+}
+
+/* t388 · mobile menu open: keep one close control, the bottom-right button */
+@media (max-width: 63.999rem) {
+  .day-nav .day-menu-close {
+    display: none;
+  }
+}
+
+/* t389 · hide the day-page 費用紀錄 label */
+.day-money-trip-btn {
+  display: none;
+}
+
+/* t390 · from 1/12 狐狸村 onward: title sits below the time, like the stacked 1/10 pattern */
+main[data-day="fox"] .timeline-step-header,
+main[data-day="juhyo"] .timeline-step-header,
+main[data-day="donto"] .timeline-step-header,
+main[data-day="tokyo"] .timeline-step-header,
+main[data-day="harry"] .timeline-step-header,
+main[data-day="tokyo17"] .timeline-step-header,
+main[data-day="depart"] .timeline-step-header {
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.35rem;
+}
+
+main[data-day="fox"] .timeline-step-heading,
+main[data-day="juhyo"] .timeline-step-heading,
+main[data-day="donto"] .timeline-step-heading,
+main[data-day="tokyo"] .timeline-step-heading,
+main[data-day="harry"] .timeline-step-heading,
+main[data-day="tokyo17"] .timeline-step-heading,
+main[data-day="depart"] .timeline-step-heading {
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+/* t390 · from 1/12 onward: location map label is plain text, not a blue chip */
+main[data-day="fox"] .map-icon-link.route-map-chip,
+main[data-day="juhyo"] .map-icon-link.route-map-chip,
+main[data-day="donto"] .map-icon-link.route-map-chip,
+main[data-day="tokyo"] .map-icon-link.route-map-chip,
+main[data-day="harry"] .map-icon-link.route-map-chip,
+main[data-day="tokyo17"] .map-icon-link.route-map-chip,
+main[data-day="depart"] .map-icon-link.route-map-chip {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: #0f766e;
+}
+
+main[data-day="fox"] .map-icon-link.route-map-chip svg,
+main[data-day="juhyo"] .map-icon-link.route-map-chip svg,
+main[data-day="donto"] .map-icon-link.route-map-chip svg,
+main[data-day="tokyo"] .map-icon-link.route-map-chip svg,
+main[data-day="harry"] .map-icon-link.route-map-chip svg,
+main[data-day="tokyo17"] .map-icon-link.route-map-chip svg,
+main[data-day="depart"] .map-icon-link.route-map-chip svg,
+main[data-day="fox"] .map-icon-link.route-map-chip .station-name,
+main[data-day="juhyo"] .map-icon-link.route-map-chip .station-name,
+main[data-day="donto"] .map-icon-link.route-map-chip .station-name,
+main[data-day="tokyo"] .map-icon-link.route-map-chip .station-name,
+main[data-day="harry"] .map-icon-link.route-map-chip .station-name,
+main[data-day="tokyo17"] .map-icon-link.route-map-chip .station-name,
+main[data-day="depart"] .map-icon-link.route-map-chip .station-name {
+  color: #0f766e !important;
+}
+
+/* t394 · prices: readable dark yellow, not the blue amount color */
+.money,
+.money-amount,
+.money-hkd,
+.money-mark,
+.restaurant-option-card .money,
+.restaurant-option-card .money-amount,
+.restaurant-option-card .money-hkd {
+  color: #7a6200;
+}
+
+/* User-created 出發準備 bring reminders */
+.record-check-item-prep-custom {
+  grid-template-columns: minmax(0, 1fr) auto;
+  cursor: default;
+}
+
+.record-check-item-prep-custom-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.prep-bring-add {
+  margin-top: 1rem;
+}
+
+/* Delete button on user-created bring reminders: white cross on the black button */
+.record-check-item .todo-remove,
+.record-check-item .todo-remove * {
+  color: #ffffff;
+}
+
+/* t404 · space between each 出發準備 section title and the option below */
+.prep-section-list {
+  margin-top: 1rem;
+}
+
+/* t405 · 全部取消勾選 sits in the top-right, left of 關閉 */
+.nb-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.prep-clear-ticks {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.prep-clear-ticks:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* t409 · 出發準備 coupon links */
+.prep-coupon-item {
+  grid-template-columns: minmax(0, 1fr);
+  cursor: default;
+}
+
+.prep-coupon-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.prep-coupon-note {
+  color: var(--clay-ink, #111);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* t409 · different trains with different passing stations as selectable options */
+.train-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.train-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.train-option {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  cursor: pointer;
+  padding: 0.3rem 0.5rem 0.3rem 0.35rem;
+  border: 1px solid color-mix(in srgb, #000 16%, transparent);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.train-option[data-selected="true"] {
+  border-color: #1d6fe0;
+  background: #eef5ff;
+}
+
+.train-option-text {
+  min-width: 0;
+  padding-top: 0.35rem;
+  line-height: 1.6;
+}
+
+.train-option-name {
+  display: inline;
+  padding: 0.02em 0.42em;
+  border-radius: 0.6em;
+  background: #1d6fe0;
+  color: #ffffff;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.train-option-passing {
+  display: inline;
+  padding: 0.02em 0.38em;
+  border-radius: 0.6em;
+  background: #ffe07a;
+  box-shadow: 0 2px 0 #d9a21c;
+  color: #3d2600;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.train-option-passing .station-name {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  color: #3d2600;
+}
+
+
+/* t410 · station names: support text (no bold, no colour, slightly smaller) */
+.station-name,
+.text-link .station-name,
+.map-text-link .station-name,
+.map-place-name .station-name,
+.restaurant-option-card .station-name,
+.period-trip-tab .station-name,
+.visit-mode-tab .station-name,
+.period-block .period-trip-tab .station-name,
+.period-block .visit-mode-tab .station-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #666666 !important;
+}
+
+/* Station names inside timeline step titles: drop bold/colour, keep the title size */
+h3.timeline-step-title .station-name {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit !important;
+}
+
+/* Station names inside coloured buttons / chips / highlighted train passing label keep that control's own text */
+.text-link.station-map-link .station-name,
+.text-link.timetable-link .station-name,
+.map-icon-link.route-map-chip .station-name,
+.train-option-passing .station-name,
+.period-trip-tab[aria-selected="true"] .station-name,
+.visit-mode-tab[aria-selected="true"] .station-name,
+.period-trip-tab[data-selected="true"] .station-name,
+.visit-mode-tab[data-selected="true"] .station-name {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit !important;
+}
+
+/* Map text links whose label is a station name read as support text, still clickable */
+a.map-text-link:has(.station-name),
+a.map-text-link:has(.station-name) .map-place-name {
+  color: #666666;
+  font-weight: 500;
+}
+
+/* t410 · no colon between train name and passing info */
+.train-option-passing {
+  margin-inline-start: 0.4rem;
+}
+
+/* t410 · unselected trip tabs: station names follow the support grey too */
+.period-trip-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.visit-mode-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.period-block .period-trip-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name,
+.period-block .visit-mode-tab:not([aria-selected="true"]):not([data-selected="true"]) .station-name {
+  color: #666666 !important;
+}
+
+/* t413 · bottom dock behind 回到最上 and the mobile menu: no grey fill */
+.snow-paper::before {
+  background-color: #ffffff;
+  background-image: none;
+  border-top: 0;
+}
+
+/* t414 · day options: no black border; selected uses the period colour */
+.visit-mode-tab,
+.period-trip-tab {
+  border-color: transparent;
+}
+.period-block[data-period="早上"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="早上"] .period-trip-tab[data-selected="true"],
+.period-block[data-period="早上"] .visit-mode-tab[aria-selected="true"],
+.period-block[data-period="早上"] .visit-mode-tab[data-selected="true"],
+.visit-mode-tab[aria-selected="true"],
+.visit-mode-tab[data-selected="true"],
+.period-trip-tab[aria-selected="true"],
+.period-trip-tab[data-selected="true"] {
+  background-color: var(--hf-yellow);
+  border-color: transparent;
+  color: #111111;
+}
+.period-block[data-period="下午"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="下午"] .period-trip-tab[data-selected="true"],
+.period-block[data-period="下午"] .visit-mode-tab[aria-selected="true"],
+.period-block[data-period="下午"] .visit-mode-tab[data-selected="true"] {
+  background-color: var(--hf-blue);
+  border-color: transparent;
+  color: #ffffff;
+}
+.period-block[data-period="晚上"] .period-trip-tab[aria-selected="true"],
+.period-block[data-period="晚上"] .period-trip-tab[data-selected="true"],
+.period-block[data-period="晚上"] .visit-mode-tab[aria-selected="true"],
+.period-block[data-period="晚上"] .visit-mode-tab[data-selected="true"] {
+  background-color: var(--hf-purple);
+  border-color: transparent;
+  color: #ffffff;
+}
+.period-block[data-period="早上"] .period-trip-tab[aria-selected="true"] *,
+.period-block[data-period="早上"] .period-trip-tab[data-selected="true"] *,
+.period-block[data-period="早上"] .visit-mode-tab[aria-selected="true"] *,
+.period-block[data-period="早上"] .visit-mode-tab[data-selected="true"] * {
+  color: #111111;
+}
+
+/* t423: beside a photo show only name / location / time; everything else goes full width below. */
+.photo-side-row {
+  width: 100%;
+  min-width: 0;
+}
+
+.photo-below-full {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.food-banner > .photo-side-row,
+.food-banner > .photo-below-full,
+.signature-food > .photo-side-row,
+.alt-option-card > .photo-side-row {
+  width: 100%;
+  align-self: stretch;
+}
+
+.food-banner > .photo-below-full > :first-child {
+  margin-top: 0;
+}
+
+.food-overview-link > .food-overview-main {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.food-overview-below {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.timeline-step .step-photo-notices-cards.photo-below-full {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin-top: 0.85rem;
+}
+
+.timeline-step .timeline-photo-only .content-photo {
+  margin-right: auto;
+}
+
+/* t423 follow-up: timeline step photo on the right, with time + title + location beside it on the left. */
+.timeline-step .timeline-photo-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.8rem 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.timeline-step .timeline-photo-head-copy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.timeline-step .timeline-photo-head .content-photo {
+  flex: 0 0 8.75rem;
+  width: 8.75rem;
+  max-width: 46%;
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .timeline-step .timeline-photo-head .content-photo {
+    flex: 0 0 16.5rem;
+    width: 16.5rem;
+    max-width: 46%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .timeline-step .timeline-photo-head .content-photo {
+    flex-basis: 21rem;
+    width: 21rem;
+    max-width: 44%;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .timeline-step .timeline-photo-head {
+    flex-direction: column;
+  }
+
+  .timeline-step .timeline-photo-head .content-photo {
+    width: 100%;
+    max-width: 100%;
+    flex-basis: auto;
+  }
+}
+
+/* t424 · 紀錄: money-spent records + one-row create form */
+.day-record-spend {
+  margin-top: 0.75rem;
+}
+.day-record-spend-list {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.day-record-spend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+}
+.day-record-spend-row:last-child {
+  border-bottom: 0;
+}
+.day-record-spend-purpose {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.day-record-spend-amount {
+  flex: 0 0 auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.day-record-spend-add {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.day-record-spend-add .day-record-purpose-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.day-record-spend-add .day-record-yen-input {
+  flex: 0 0 7.5rem;
+  width: 7.5rem;
+  min-width: 0;
+}
+.day-record-spend-add > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .day-record-spend-add .day-record-yen-input {
+    flex-basis: 6rem;
+    width: 6rem;
+  }
+}
+
+.day-record-spend-add {
+  display: flex;
+  gap: 0.5rem;
+}
+.day-record-spend-add button,
+.day-record-spend-add button * { color: #ffffff; }
+.day-record-spend-add button.ui-btn { background-color: #111111; background-image: none; }
+
+/* t425: food / shop cards always keep the photo container; without a photo it shows the shop name. */
+.food-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 0.5rem;
+  background: color-mix(in srgb, var(--muted-fg) 10%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--muted-fg) 45%, transparent);
+  text-align: center;
+}
+
+.food-photo-placeholder-text {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--option-card-muted, var(--muted-fg));
+  overflow-wrap: anywhere;
+}
+
+/* t425: ticket purchase mark on timeline steps (merged from 購票確認). */
+.timeline-ticket-mark {
+  margin: 0 0 0.35rem;
+}
+
+.timeline-ticket-mark-main {
+  margin: 0;
+  font-weight: 700;
+}
+
+.timeline-ticket-mark-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted-fg);
+}
+
+/* t431 · 出發準備 穿着次序 */
+.prep-order-part {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.prep-order-line {
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.prep-order-steps {
+  display: flex;
+  list-style: decimal outside;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
