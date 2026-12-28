@@ -114,12 +114,6 @@ export const refs = {
     date: "2026-11-29",
     href: "https://www.google.com/maps/search/?api=1&query=%E7%99%BD%E7%9F%B3%E9%A7%85",
   },
-  mapsKoha: {
-    title: "Google 地圖：かき松島こうは 松島海岸駅前店",
-    site: "Google 地圖",
-    date: "2026-11-19",
-    href: "https://www.google.com/maps/search/?api=1&query=%E3%81%8B%E3%81%8D%E6%9D%BE%E5%B3%B6%E3%81%93%E3%81%86%E3%81%AF%20%E6%9D%BE%E5%B3%B6%E6%B5%B7%E5%B2%B8%E9%A7%85%E5%89%8D%E5%BA%97",
-  },
   mapsOsakiHachimangu: {
     title: "Google 地圖：大崎八幡宮",
     site: "Google 地圖",
@@ -558,11 +552,11 @@ export const refs = {
     date: "2026-11-14",
     href: "https://www.matsushima-kanko.com/uploads/Image/files/2026kaki%282%29.pdf",
   },
-  koha: {
-    title: "かき松島こうは 松島海岸駅前店",
+  matsu: {
+    title: "松島かき小屋 MATSU 餐牌及預約",
     site: "公式",
-    date: "2026-11-14",
-    href: "https://kakikouha.com/tenpo.html",
+    date: "2026-12-28",
+    href: "https://matsushima-matsu.com/menu/",
   },
   ekiTicket: {
     title: "新幹線eチケット 東北・北海道 はやぶさ通常期（2026-03-14 起）",
@@ -1322,10 +1316,10 @@ export const refs = {
     href: "https://www.wbstudiotour.jp/the-experience/studio-tour-shop/",
   },
   studioFacilities: {
-    title: "Warner Bros. Studio Tour Tokyo 設施 FAQ（商店）",
+    title: "影城寄物櫃與商店",
     site: "Warner Bros. Studio Tour Tokyo",
-    date: "2026-11-21",
-    href: "https://www.wbstudiotour.jp/en/faqs/facilities/",
+    date: "2026-12-27",
+    href: "https://www.wbstudiotour.jp/en/plan-your-visit/facilities/",
   },
   umonCompany: {
     title: "菓匠右門 店舗案内",
@@ -2217,10 +2211,10 @@ export const refs = {
     href: "https://www.google.com/maps/search/?api=1&query=%E4%BB%99%E5%8F%B0%E6%9C%9D%E5%B8%82",
   },
   jrAobaSensekiDownWd: {
-    title: "あおば通駅 仙石線 松島海岸・石巻方面 平日時刻表（2612）",
+    title: "あおば通駅 仙石線 松島海岸・石巻方面 平日時刻表（2701）",
     site: "JR東日本",
-    date: "2026-12-09",
-    href: "https://timetables.jreast.co.jp/2612/timetable/tt1710/1710010.html",
+    date: "2026-12-26",
+    href: "https://timetables.jreast.co.jp/2701/timetable/tt1710/1710010.html",
   },
   mopSendaiHours: {
     title: "三井アウトレットパーク 仙台港 営業時間",
@@ -2247,10 +2241,10 @@ export const refs = {
     href: "https://mitsui-shopping-park.com/mop/sendai/information/#3706529",
   },
   jrNakanosakaeUpWd: {
-    title: "中野栄駅 仙石線 仙台・あおば通方面 平日時刻表（2612）",
+    title: "中野栄駅 仙石線 仙台・あおば通方面 平日時刻表（2701）",
     site: "JR東日本",
-    date: "2026-12-15",
-    href: "https://timetables.jreast.co.jp/2612/timetable/tt1106/1106020.html",
+    date: "2026-12-26",
+    href: "https://timetables.jreast.co.jp/2701/timetable/tt1106/1106020.html",
   },
   miyagiBusSendaiPortWd: {
     title: "宮城交通 仙台駅前50番のりば 仙台港線 發車時刻（令和8年4月1日改正）",
@@ -2314,10 +2308,10 @@ export const refs = {
     href: "https://www.jrbutsuryu.jregroup.ne.jp/business/baggage.html",
   },
   hayabusa16: {
-    title: "はやぶさ16號 停車站時刻（2612）",
+    title: "はやぶさ16號 停車站時刻（2027 年 1 月）",
     site: "JR東日本",
-    date: "2026-12-15",
-    href: "https://timetables.jreast.co.jp/2612/train/030/033691.html",
+    date: "2026-12-26",
+    href: "https://timetables.jreast.co.jp/2701/train/030/033631.html",
   },
   mapsNakanosakaeOutletWalk: {
     title: "Google 地圖：中野栄駅步行至三井アウトレットパーク 仙台港",

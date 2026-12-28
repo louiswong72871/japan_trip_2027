@@ -1,0 +1,367 @@
+/* The day view shares one set of controls across the drawer and rail. */
+.winter-trip {
+  --ink: #172b3a;
+  --sea: #006660;
+  --line: #d9e3e6;
+  --hf-blue: #185987;
+  --hf-purple: #51477b;
+  --container-pad: clamp(.85rem, 4vw, 1.5rem);
+  color: var(--ink);
+  background: #f6f8fa;
+  font-variant-numeric: tabular-nums;
+}
+.winter-trip::before { display:none }
+.winter-trip :focus-visible { outline: 3px solid #bf5918; outline-offset: 2px }
+.winter-trip button { cursor:pointer }
+.winter-trip button:disabled { cursor:default }
+.trip-dock, .guide-shortcuts {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem;
+}
+.trip-dock {
+  flex:none; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0; background:white;
+  padding: .3rem .25rem calc(.3rem + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+}
+.trip-dock button, .guide-shortcuts button {
+  display:flex; align-items:center; justify-content:center; gap:.45rem;
+  min-height:46px; border-radius:.75rem;
+  color:var(--ink); font-weight:700; font-size:.95rem;
+}
+.trip-dock button { padding:0; min-width:0; font-size:.9rem; color:var(--sea) }
+.winter-trip .day-nav .day-tab-date { white-space:nowrap; flex:none }
+.winter-trip .day-nav .day-tab-label { gap:.45rem; word-break:normal; overflow-wrap:anywhere }
+.guide-shortcuts button, .trip-dock button:hover { background:#e7f3f1; color:var(--sea) }
+.guide-shortcuts { padding-bottom:.75rem }
+.winter-trip.snow-paper > button.fixed.bottom-4 {
+  position:fixed;
+  bottom:calc(4.6rem + env(safe-area-inset-bottom,0px));
+  width:44px; height:44px; padding:0; justify-content:center; border-radius:50%;
+  background:var(--ink); color:white; z-index:29;
+}
+.winter-trip .day-nav .day-menu-header { margin-bottom:.6rem; padding:.5rem; background:transparent }
+.winter-trip .day-menu-header::before,.winter-trip .day-menu-header::after,
+.winter-trip .day-sticky-bar::after, .winter-trip .day-tab-slider { display:none }
+.winter-trip .day-menu-title { font-size:1.25rem; color:var(--ink) }
+.winter-trip .day-menu-kicker { color:var(--sea); font-size:.85rem }
+.winter-trip .day-menu-days { flex:1 1 auto; min-height:0; overflow:auto }
+.winter-trip .day-nav .day-tab { min-height:45px; border-radius:.6rem; padding:.45rem .6rem; color:var(--ink) }
+.winter-trip .day-nav .day-tab.is-current { background:var(--ink); color:white }
+.winter-trip .day-nav .day-tab.is-current * { color:white }
+.winter-trip .day-nav .day-menu-actions {
+  display:grid; grid-template-columns:1fr 1fr; gap:.4rem; padding:.65rem 0 0;
+}
+.winter-trip aside.day-nav[data-day-nav] .day-menu-action-btn:nth-child(n) {
+  padding:.45rem .25rem; min-height:44px; font-size:.9rem; color:var(--ink);
+  background:#f2f5f7; border-radius:.55rem;
+}
+.winter-trip .day-sticky-bar {
+  padding:max(.3rem,env(safe-area-inset-top)) .75rem .3rem;
+  justify-content:space-between; gap:.35rem; background:white; border-bottom:1px solid var(--line);
+}
+.winter-trip .day-sticky-current { background:transparent; padding:0; gap:.35rem; min-width:0; color:var(--ink) }
+.winter-trip .day-sticky-date { color:var(--sea); font-size:.9rem; white-space:nowrap }
+.winter-trip .day-sticky-name { font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.winter-trip .day-sticky-arrow { width:44px; height:44px; background:#edf3f5; color:var(--ink); border-radius:50% }
+.winter-trip .day-sticky-arrow:disabled { opacity:.3 }
+.winter-trip .page-column, .winter-trip .day-hero { max-width:64rem; margin-inline:auto }
+.winter-trip .day-hero-frame { overflow:hidden; aspect-ratio:auto }
+.winter-trip .day-hero-frame img { width:100%; height:clamp(6rem,25vw,10rem); object-fit:cover; filter:none }
+.winter-trip .day-hero-title { left:0; right:auto; text-align:left; padding:1.2rem var(--container-pad); max-width:100% }
+.winter-trip .day-hero-meta { background:transparent; align-items:flex-start; text-align:left; gap:.4rem; padding:0 }
+.winter-trip .day-hero .day-date { font:600 .9rem/1.4 system-ui; letter-spacing:.05em; color:white }
+.winter-trip .day-hero .day-name { font-size:clamp(1.35rem,5vw,2rem); color:white }
+.winter-trip article > .page-column { padding-top:.65rem }
+.winter-trip .day-stack { gap:.85rem }
+.day-ledger { border-bottom:1px solid var(--line); padding-bottom:.35rem }
+.day-ledger > h3 { padding:.75rem 0; font-weight:700; color:var(--sea) }
+.day-ledger section { margin-block:.8rem }
+.winter-trip .period-stack { gap:1.65rem }
+.winter-trip .period-block {
+  --tone: #90500b; --wash:#fff3dd;
+  border:1px solid var(--line); border-radius:1rem; padding:clamp(.8rem,3vw,1.45rem);
+}
+.winter-trip .period-block[data-period="下午"] { --tone:#006660; --wash:#e3f3ef }
+.winter-trip .period-block[data-period="晚上"] { --tone:#51477b; --wash:#efecfa }
+.winter-trip .period-block[data-period] .period-heading-row {
+  background:transparent; margin:0 0 .85rem; padding:0; gap:.65rem; align-items:center; flex-wrap:wrap;
+}
+.winter-trip .period-block[data-period] .period-heading {
+  color:var(--tone); background:var(--wash); padding:.35rem .75rem; border-radius:.5rem;
+  line-height:1.5; font-size:1.1rem; white-space:nowrap;
+}
+.winter-trip .period-heading::before { display:none }
+.winter-trip .period-block[data-period] .period-heading-route,
+.winter-trip .period-block[data-period] .period-heading-route * { color:#435c6b; font-size:.95rem }
+.winter-trip .period-block .period-trip-tabs { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)) }
+.winter-trip .period-block .period-trip-tab {
+  min-height:48px; height:auto; padding:.7rem; gap:.18rem; text-align:left;
+  border-radius:.7rem; border:1px solid #bbcbd1; background:#fff; color:var(--ink);
+}
+.winter-trip .period-block[data-period] :is(.visit-mode-tab,.period-trip-tab)[aria-selected=true] {
+  background:var(--wash); border:1px solid var(--tone); box-shadow:inset 0 0 0 1px var(--tone);
+}
+.winter-trip .period-block[data-period] :is(.visit-mode-tab,.period-trip-tab)[aria-selected=true] * ,
+.winter-trip .period-block[data-period] :is(.visit-mode-tab,.period-trip-tab)[aria-selected=true] {
+  color:var(--tone);
+}
+.winter-trip .period-trip-tab-index { font-size:.8rem; background:none; padding:0 }
+.winter-trip .period-trip-tab-detail { font-size:.86rem; line-height:1.45; color:#48606f }
+.winter-trip .period-block .timeline-step-title { font-size:clamp(1.12rem,3vw,1.38rem); line-height:1.45; color:var(--ink) }
+.winter-trip .period-block .timeline-step-time-text {
+  background:none; border:none; padding:0; color:#48606f; font-weight:400; line-height:1.5; font-size:.9rem;
+}
+.winter-trip .period-block .timeline-rail-line { width:2px; background:var(--line) }
+.winter-trip .period-block .timeline-node { background:white; border:3px solid var(--tone); width:14px; height:14px }
+.winter-trip .timeline-step-body { line-height:1.65; color:#314657; overflow-wrap:anywhere }
+.winter-trip .time-list-box { background:#f5f8fa; border:0; border-radius:.65rem }
+.winter-trip .time-notice { background:#fff6e8; color:#713e0c; border:0; border-left:3px solid #ce8027; border-radius:.35rem }
+.winter-trip .nb-modal { border-radius:1.15rem; border:1px solid var(--line); background:white; color:var(--ink) }
+.winter-trip .nb-modal::backdrop { background-color:rgb(10 29 44 / 48%) }
+.winter-trip .nb-modal-header { background:white; border-bottom:1px solid var(--line); padding:1rem }
+.winter-trip .nb-modal-header button { min-height:44px }
+.guide-list { margin:0; list-style:none; padding:0 }
+.guide-list li + li { border-top:1px solid var(--line) }
+.guide-list button,.guide-back,.guide-detail label,.guide-jump {
+  display:flex; align-items:center; gap:.65rem; min-height:46px; text-align:left; font-weight:700;
+}
+.guide-list button { width:100%; justify-content:space-between; padding:.85rem .15rem; line-height:1.5 }
+.guide-list button:hover { background:#f1f7f8 }
+.guide-list svg { flex:none }
+.guide-list small,.guide-detail > p:first-of-type { display:block; font-size:.9rem; font-weight:400; margin-top:.2rem; color:var(--sea) }
+.guide-detail { display:grid; gap:.75rem; overflow-wrap:anywhere; line-height:1.6 }
+.guide-detail p { white-space:pre-line }
+.guide-detail h3 { font-size:1.25rem; font-weight:700 }
+.guide-detail input { width:1.3rem; height:1.3rem; accent-color:var(--sea) }
+.guide-back,.guide-detail a { color:var(--sea); font-weight:700 }
+.guide-jump { justify-content:center; background:var(--ink); color:white; border-radius:.7rem; padding:.65rem }
+@media(max-width:40rem) {
+  .winter-trip .nb-modal:has(.guide-list,.guide-detail) {
+    inset:0; width:100%; max-width:none; margin:auto 0 0; max-height:85dvh;
+    border-radius:1.2rem 1.2rem 0 0; padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .winter-trip .nb-modal-body { padding-inline:1rem }
+  .winter-trip .timeline-step .timeline-photo-head { display:flex; flex-direction:column; align-items:stretch; gap:.6rem }
+  .winter-trip .timeline-step .timeline-photo-head .content-photo { width:100%; max-width:none; flex:auto }
+  .winter-trip .timeline-photo-head img { height:8rem; object-fit:cover }
+}
+@media(min-width:64rem) {
+  .trip-dock { display:none }
+  .winter-trip .day-nav[data-day-nav] { max-height:100dvh; height:100dvh; width:18rem; flex-basis:18rem }
+  .winter-trip.snow-paper > button.fixed.bottom-4 { bottom:1rem }
+  .winter-trip .day-sticky-bar { padding-inline:2rem }
+  .winter-trip .day-hero { padding:1.25rem 2rem 0 }
+  .winter-trip .day-hero-frame { border-radius:1rem }
+  }
+@media(max-height:32rem) {
+  .winter-trip .day-nav[data-day-nav] { overflow-y:auto }
+  .winter-trip .day-menu-days { flex:none; overflow:visible }
+}
+
+/* Keep the date and jump controls together as text wraps. */
+.trip-header { position:sticky; top:0; z-index:31; background:white; border-bottom:1px solid var(--line) }
+.trip-header .day-sticky-bar { position:static; border:0 }
+.trip-header .day-sticky-current { min-height:44px; align-items:center; flex-wrap:nowrap }
+.date-caret { color:var(--sea); line-height:1; font-size:1.15rem }
+.period-nav { display:flex; max-width:36rem; margin:auto; padding-inline:.875rem }
+.period-nav button { flex:1; min-height:44px; color:#455d69; font-weight:600; border-bottom:3px solid transparent }
+.period-nav button[aria-current] { color:var(--sea); border-color:currentColor }
+.winter-trip :is(.period-block,.timeline-step,.day-guide-heading,.time-notice) { scroll-margin-top:var(--trip-offset,7rem) }
+.winter-trip .day-hero-title { padding-block:.8rem }
+.winter-trip .day-hero-frame > div:first-of-type { background:linear-gradient(80deg,#0a253dec,#0a253d85 70%,#0a253d25) }
+.winter-trip .period-block { background:white; border-radius:.75rem }
+.winter-trip .period-block[data-period] .period-heading { background:none; padding:0 }
+.winter-trip .period-block[data-period] .period-trip-tabs { gap:.5rem }
+.winter-trip .period-block[data-period] .period-trip-tab { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; white-space:normal; min-width:0 }
+.winter-trip .period-block[data-period] .period-trip-tab[aria-selected=true] { outline:2px solid var(--tone); outline-offset:-2px }
+.winter-trip .period-block[data-period] .period-trip-tab:focus-visible { outline:3px solid #bf5918; outline-offset:2px }
+.winter-trip .period-trip-tab-name { font-weight:700; font-size:1rem }
+.winter-trip .timeline-step .timeline-step-header { flex-direction:column; align-items:stretch }
+.winter-trip .timeline-step[data-transport] .timeline-step-time-text { font-variant-numeric:tabular-nums }
+.winter-trip .timeline-step .time-list li:has(input) { border-radius:.4rem; padding-inline:.35rem }
+.winter-trip .time-list li:has(input:checked) { background:#dcefea }
+.winter-trip .time-list label { min-height:44px; padding-block:.25rem }
+.winter-trip .time-list li:has(input) + li { border-top:1px solid var(--line) }
+.winter-trip .time-list input { accent-color:var(--sea) }
+.winter-trip .time-list li[data-last=true] { color:#b42318; font-weight:700 }
+.winter-trip main[data-day] .timeline-step .map-icon-link.route-map-chip { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center }
+.guide-scope { display:flex; gap:.3rem; padding:.25rem; background:#eff4f5; border-radius:.7rem; margin-block:.45rem }
+.guide-scope button { flex:1; min-height:44px; border-radius:.5rem; font-weight:650 }
+.guide-scope button[aria-pressed=true] { color:white; background:var(--sea) }
+.guide-list button span { flex:1; min-width:0; overflow-wrap:anywhere }
+.guide-list img { width:4rem; height:3.375rem; object-fit:cover; border-radius:.45rem }
+.guide-detail a { display:flex; align-items:center; min-height:44px; text-decoration:underline }
+.trip-rail { display:none }
+@media(max-width:63.999rem) {
+  .winter-trip .day-nav[data-open=true] {
+    inset:auto 0 0; width:100%; max-width:36rem; margin:auto;
+    max-height:88dvh; padding-bottom:max(.75rem,env(safe-area-inset-bottom));
+    border-radius:1.2rem 1.2rem 0 0; overscroll-behavior:contain;
+  }
+  .winter-trip .day-nav .day-menu-close { width:44px; height:44px }
+  .winter-trip .day-nav[data-open=true] .day-menu-actions { grid-template-columns:1fr 1fr }
+  .winter-trip .day-nav[data-open=true] .day-menu-action-btn { grid-column:auto }
+  .winter-trip .day-nav .day-menu-days { overscroll-behavior:contain }
+  .winter-trip .day-nav .day-menu-actions,.winter-trip .day-nav .guide-shortcuts,.winter-trip .day-nav .day-menu-header { flex-shrink:0 }
+  .winter-trip .day-menu-backdrop { background:rgb(10 29 44 / 48%) }
+  .winter-trip [data-day-layout]:has(.day-nav[data-open=true]) { overflow:hidden }
+}
+@media(max-width:40rem) {
+  .winter-trip .period-block[data-period] .period-trip-tabs { display:flex; flex-direction:column }
+  .winter-trip .period-block[data-period] .period-trip-tab { display:grid; grid-template-columns:1fr auto; width:100%; gap:.15rem .5rem; padding:.6rem .8rem }
+  .winter-trip .period-trip-tab-index { grid-column:2; grid-row:1; align-self:center }
+  .winter-trip .period-trip-tab-top { grid-column:1; grid-row:1 }
+  .winter-trip .period-trip-tab-detail { grid-column:1/-1 }
+  .winter-trip .period-stack { gap:1rem }
+  .winter-trip .day-guide { padding:.85rem; border-radius:.75rem }
+  .winter-trip .timeline-step-body { font-size:1rem }
+}
+@media(min-width:64rem) {
+  .date-caret { display:none }
+  .guide-shortcuts { grid-template-columns:minmax(0,1fr) }
+  .header-highlights { flex:none; margin-left:.75rem; padding:0 }
+  .header-highlights button { padding-inline:.85rem }
+  .winter-trip .trip-header { display:flex; align-items:center; padding-inline:1rem }
+  .winter-trip .trip-header .day-sticky-bar { padding-inline:0; flex:1 }
+
+}
+@media(min-width:83rem) {
+  .header-highlights { display:none }
+  .trip-rail { display:flex; flex-direction:column; position:sticky; top:0; height:100dvh; flex:0 0 17rem; overflow:auto; padding:1.25rem; background:white; border-left:1px solid var(--line) }
+  .trip-rail button { display:flex; flex:none; align-items:baseline; gap:.55rem; min-height:44px; padding-block:.75rem; line-height:1.55; text-align:left; overflow-wrap:anywhere }
+  .trip-rail button { color:var(--sea); font-weight:700; border-bottom:1px solid var(--line) }
+  .trip-rail button.rail-stop { color:var(--ink); font-weight:500 }
+  .trip-rail button:hover { text-decoration:underline }
+}
+
+.winter-trip .food-gloss { font-size:.9rem; color:#48606f; font-weight:400; margin-inline-start:.45em; line-height:1.5 }
+.winter-trip .period-supplements > h4 { margin-bottom:.75rem }
+.winter-trip .timeline-step-time:empty { display:none }
+
+/* One reading surface. Only selectable options and warnings need emphasis. */
+.winter-trip .period-stack { min-width:0; gap:1.5rem; overflow-wrap:anywhere }
+.winter-trip .period-stack .period-block,
+.winter-trip .period-block :is(.period-trip-panel,.visit-mode-panel,.timeline-list.nb-card,.trip-options-stack .alt-option-card:where(:not(.food-banner,.restaurant-option-card))) {
+  min-width:0; max-width:100%; margin:0; padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; overflow:visible;
+}
+.winter-trip .period-stack .period-block { gap:1rem }
+.winter-trip .period-block[hidden] { display:none }
+.winter-trip .period-block[data-period] .period-heading-row { margin:0 }
+.winter-trip .timeline-step .timeline-step-heading { flex:0 1 auto; width:100% }
+.winter-trip .timeline-step .timeline-step-header { flex-wrap:nowrap; gap:.2rem }
+.winter-trip .timeline-step .item-title-row { min-width:0; max-width:100%; overflow-wrap:anywhere }
+.winter-trip .period-block :is(.timeline-step-time-text,.step-support-meta) {
+  white-space:normal; overflow-wrap:anywhere; font-size:.9rem; font-weight:400;
+}
+.winter-trip .period-block .time-list-box { padding:.25rem 0; background:none }
+.winter-trip .period-block .table-scroller.nb-card { max-width:100%; overflow-x:auto }
+.winter-trip .period-block :is(.content-photo-row,.time-list label,.period-heading-route,.period-trip-tab-top) { min-width:0; max-width:100%; white-space:normal }
+.winter-trip .period-block :is(img,video) { max-width:100% }
+.winter-trip main { padding-bottom:2rem }
+@media (width < 64rem) {
+  .winter-trip [data-day-layout] > section { width:100%; flex:1 0 auto; background:white }
+  .winter-trip .page-column { padding: .5rem clamp(.75rem,3.6vw,1.4rem) 0 }
+  .winter-trip .period-block + .period-block { border-top:1px solid var(--line); padding-top:1.25rem }
+  .winter-trip .period-block .timeline-step { grid-template-columns:1rem minmax(0,1fr); column-gap:.55rem }
+  .winter-trip .period-block .day-guide {
+    padding-inline:0; border:0; border-radius:0; box-shadow:none; background:none;
+  }
+  .winter-trip .restaurant-options-grid { grid-template-columns:minmax(0,1fr) }
+  .winter-trip .restaurant-option-card + .restaurant-option-card { border-top:1px solid var(--line) }
+  .winter-trip .day-sticky-current { flex:1; overflow:hidden }
+  .winter-trip .day-sticky-arrow { flex:none }
+}
+@media (min-width:64rem) {
+  .winter-trip .period-stack { gap:0; background:white; border-radius:1rem; border:1px solid var(--line) }
+  .winter-trip .period-stack .period-block { padding:clamp(1rem,2vw,1.75rem) }
+  .winter-trip .period-block .period-heading,
+  .winter-trip .period-heading-row:not(:has(.period-heading-route)) { display:none }
+  .period-tabs { display:flex; border-bottom:1px solid var(--line); padding:0 1rem; gap:.5rem }
+  .period-tabs button { flex:1; min-height:52px; font-weight:650; color:#48606f; border-bottom:3px solid transparent }
+  .period-tabs button:hover { background:#f4f9f8 }
+  .period-tabs button[aria-selected=true] { color:var(--sea); border-color:currentColor }
+  .winter-trip .period-block { scroll-margin-top:5rem }
+}
+
+.period-todos { margin-block:.75rem 1rem; border-bottom:1px solid var(--line) }
+.period-todos h4 { color:var(--sea); font-weight:700 }
+.period-todos label { min-height:44px; padding:.6rem 0; overflow-wrap:anywhere }
+.period-todos input { accent-color:var(--sea) }
+.trip-rail button.rail-stop { display:grid; grid-template-columns:4.6rem minmax(0,1fr) }
+.winter-trip .guide-clock { flex:0 0 4.6rem; overflow-wrap:anywhere; text-align:left; margin:0; color:var(--sea); font-weight:400; font-size:.85rem; font-variant-numeric:tabular-nums }
+@media(max-width:400px) { .guide-clock + img { display:none } }
+
+.winter-trip :is(main[data-day], .trip-rail, .nb-modal) :is(p, h2, h3, h4, li, span, small, label, td, th, div) {
+  -webkit-user-select:text;
+  user-select:text;
+}
+.winter-trip :is(.timeline-step-main, .trip-rail, .nb-modal) ::selection { background:#b7e5dd; color:#102e36 }
+.winter-trip :is(.time-list label, .train-option, .rail-stop) span { cursor:text }
+.winter-trip .arrival-delta { display:inline-block; white-space:nowrap; font-size:.86rem; margin-inline-start:.35rem; color:var(--sea); font-weight:500 }
+.winter-trip .map-icon-link, .map-caption { display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; width:auto; font-size:.875rem; font-weight:600; margin-inline:0; flex-shrink:0 }
+.winter-trip .map-icon-link { min-height:44px; padding-inline:.35rem }
+.copy-name { font:inherit; text-align:inherit; text-decoration:underline dotted; text-underline-offset:.2em; overflow-wrap:anywhere; cursor:copy; user-select:text; padding-block:.25rem }
+.copy-status { font-size:.85rem; color:var(--sea); font-weight:500 }
+
+.winter-trip .food-details { display:grid; gap:.3rem; min-width:0; line-height:1.55; overflow-wrap:anywhere }
+.winter-trip .food-details > * { margin-block:0 }
+
+.mobile-dates { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; padding:.5rem .75rem }
+.mobile-dates button, .food-overview-days button {
+  min-height:44px; padding:.25rem .4rem; font-size:.9rem; border-radius:.55rem;
+  color:var(--sea); background:white; border:1px solid var(--line); cursor:pointer;
+}
+.mobile-dates button:hover, .food-overview-days button:hover { background:#eef7f6 }
+.mobile-dates button[aria-current] { color:white; background:var(--ink); font-weight:700 }
+.food-overview-days { display:flex; gap:.4rem; flex-wrap:wrap }
+.food-overview-days button { padding-inline:.85rem }
+.winter-trip .period-block :is(.food-banner,.restaurant-option-card), .food-overview-link {
+  display:flex; flex-direction:column; align-items:stretch; gap:.65rem;
+  padding:.8rem; border:1px solid var(--line); border-radius:.8rem; box-shadow:none; min-width:0;
+}
+.winter-trip .food-details, .food-overview-below { border-top:1px solid var(--line); padding-top:.55rem }
+
+.winter-trip .ticket-confirmation {
+  background:#fff4d9; border-inline-start:4px solid #c48116; border-radius:.65rem;
+  padding:.65rem .9rem .25rem; margin-block:.65rem; color:#523709; overflow-wrap:anywhere;
+}
+.winter-trip .ticket-confirmation[data-status="confirmed"] { background:#e0f5ea; border-color:#168066; color:#12503e }
+.winter-trip .ticket-confirmation[data-status="rejected"] { background:#f1eef4; border-color:#8a7997; color:#51465e }
+.ticket-actions { display:flex; flex-wrap:wrap; gap:0 1.25rem }
+.ticket-actions label { display:flex; align-items:center; min-height:44px; gap:.4rem; cursor:pointer }
+.ticket-actions input { width:1.1rem; height:1.1rem; accent-color:var(--sea) }
+
+/* Keep meal details beside the thumbnail when there is room. */
+:is(.food-banner[data-has-photo], .restaurant-card-body, .food-overview-link) > .content-photo-row > .content-photo--placeholder {
+  display:none;
+}
+.winter-trip :is(.food-banner[data-has-photo], .restaurant-card-body, .food-overview-link) > .content-photo-row > .content-photo {
+  width:clamp(4.5rem, 27%, 10rem);
+  flex:0 0 auto;
+}
+@media (min-width: 40rem) {
+  .winter-trip :is(.food-banner, .restaurant-card-body, .food-overview-link)[data-has-photo=true]:has(> .photo-below-full) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) min(28%,10rem);
+    align-items:start;
+    gap:.45rem 1rem;
+  }
+  .winter-trip :is(.food-banner, .restaurant-card-body, .food-overview-link)[data-has-photo=true]:has(> .photo-below-full) > .content-photo-row {
+    display:contents;
+  }
+  .winter-trip :is(.food-banner[data-has-photo], .restaurant-card-body, .food-overview-link):has(> .photo-below-full) > .content-photo-row > .content-photo {
+    grid-area:1 / 2 / 3 / 3;
+    width:100%;
+    max-width:none;
+  }
+}
+
+.winter-trip :is(a.map-icon-link, a.map-text-link, .map-caption, .route-map-chip-text) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.winter-trip :is(a.map-icon-link, a.map-icon-link span, a.map-icon-link svg, .map-caption, .map-caption svg) {
+  color: #0964bd !important;
+}
+.winter-trip a.map-icon-link:hover, .winter-trip a:hover .map-caption { text-decoration: underline }

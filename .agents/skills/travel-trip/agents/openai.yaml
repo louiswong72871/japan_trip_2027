@@ -1,0 +1,4 @@
+interface:
+  display_name: "Travel Trip"
+  short_description: "Research routes and write practical day-by-day trips"
+  default_prompt: "Use $travel-trip to research and update this itinerary."

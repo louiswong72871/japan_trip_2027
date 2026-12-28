@@ -1,9 +1,11 @@
+import { useDesktopDayNav } from "./hooks/useDesktopDayNav";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BackToTop } from "./components/BackToTop";
-import { DayPager } from "./components/DayPager";
 import { DayTabs } from "./components/DayTabs";
-import { IconChevronLeft, IconChevronRight, IconClose, IconMenu } from "./components/icons";
-import { IntroWipe } from "./components/IntroWipe";
+import { IconChevronLeft, IconChevronRight, IconClose } from "./components/icons";
+import { PeriodNav } from "./components/PeriodNav";
+import { DayGuide, GuideIcon, type GuideMode } from "./components/DayGuide";
+import { TicketDialog } from "./components/TicketDialog";
 import { PrepDialog } from "./components/PrepDialog";
 import { MoneyRecordDialog } from "./components/DayMustPay";
 import { TravelogueDialog } from "./components/TravelogueDialog";
@@ -34,23 +36,6 @@ function readHash(): DayId {
   return isDayId(id) ? id : DEFAULT_DAY;
 }
 
-const DAY_NAV_DESKTOP = "(min-width: 64rem)";
-function useDesktopDayNav() {
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(DAY_NAV_DESKTOP).matches,
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia(DAY_NAV_DESKTOP);
-    const sync = () => setIsDesktop(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  return isDesktop;
-}
-
 function scrollDayLayoutToTop() {
   const layout = document.querySelector<HTMLElement>("[data-day-layout]");
   if (!layout) {
@@ -70,18 +55,30 @@ function AppShell() {
   const isDesktopNav = useDesktopDayNav();
   const menuRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
-  const restoreMenuFocusRef = useRef(true);
+  const menuOrigin = useRef<HTMLButtonElement | null>(null);
+  const restoreMenuFocusRef = useRef(false);
   const money = useMoneyRecord();
   const DayView = dayViews[page];
   const shouldScroll = useRef(false);
-  const shellRef = useRef<HTMLDivElement>(null);
+  const [guide, setGuide] = useState<GuideMode | null>(null);
+  const [tickets, setTickets] = useState(false);
+  const shortcuts = (["提醒", "重點"] as const).map(mode => (
+    <button key={mode} type="button" aria-haspopup="dialog" onClick={() => {
+      closeMenu(true);
+      setGuide(mode);
+    }}>
+      {isDesktopNav && <GuideIcon mode={mode} />}{isDesktopNav ? "行程" + mode : mode}
+    </button>
+  ));
 
   const closeMenu = useCallback((restoreFocus = true) => {
-    restoreMenuFocusRef.current = restoreFocus;
+    restoreMenuFocusRef.current = restoreFocus && menuRef.current?.dataset.open === "true";
     setMenuOpen(false);
   }, []);
 
-  const openMenu = useCallback(() => {
+  const openMenu = useCallback((origin?: HTMLButtonElement) => {
+    menuOrigin.current = origin ?? menuToggleRef.current;
+    restoreMenuFocusRef.current = true;
     setMenuOpen(true);
   }, []);
 
@@ -143,6 +140,8 @@ function AppShell() {
   useEffect(() => {
     const onHash = () => {
       shouldScroll.current = true;
+      setGuide(null);
+      setTickets(false);
       setPage(readHash());
     };
     window.addEventListener("hashchange", onHash);
@@ -153,7 +152,9 @@ function AppShell() {
     };
   }, []);
 
-  const overlayOpen = menuOpen;
+
+  const overlayOpen = menuOpen && !isDesktopNav;
+  useEffect(() => { if (isDesktopNav) setMenuOpen(false); }, [isDesktopNav]);
 
   useEffect(() => {
     if (!overlayOpen) {
@@ -196,16 +197,13 @@ function AppShell() {
 
   useLayoutEffect(() => {
     if (!overlayOpen) {
+      if (restoreMenuFocusRef.current) (menuOrigin.current ?? menuToggleRef.current)?.focus({ preventScroll: true });
+      restoreMenuFocusRef.current = false;
       return;
     }
     const root = menuRef.current;
     const selected = root?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     (selected ?? root?.querySelector<HTMLElement>("button, a[href]"))?.focus();
-    return () => {
-      if (restoreMenuFocusRef.current) {
-        menuToggleRef.current?.focus();
-      }
-    };
   }, [overlayOpen]);
 
   useEffect(() => {
@@ -367,6 +365,15 @@ function AppShell() {
     };
   }, [isDesktopNav, overlayOpen, openMenu, closeMenu]);
 
+  const tools = [
+    { label: "購票提醒", short: "購票", open: () => { closeMenu(true); setTickets(true); } },
+    { label: "食物總覽", short: "美食", open: openFoodOverview },
+    { label: "出發準備", short: "準備", open: openPrep },
+    { label: "參考遊記", short: "遊記", open: openTravelogues },
+  ].map(({ label, short, open }) => (
+    <button key={label} type="button" className="day-menu-action-btn" aria-label={label}
+      aria-haspopup="dialog" onClick={open}>{isDesktopNav ? label : short}</button>
+  ));
   const current = days.find((day) => day.id === page) ?? days[0];
   const dayIndex = days.findIndex((day) => day.id === page);
   const prevDay = dayIndex > 0 ? days[dayIndex - 1] : null;
@@ -374,8 +381,7 @@ function AppShell() {
 
   return (
     <>
-      <IntroWipe targetRef={shellRef} />
-      <div ref={shellRef} className="snow-paper min-h-dvh text-fg">
+      <div className="snow-paper winter-trip min-h-dvh text-fg">
         <a
           href="#daily-tabs"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-yellow focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
@@ -412,7 +418,7 @@ function AppShell() {
                     仙台 · 藏王 · 東京
                   </p>
                   <h1 id="day-menu-title" className="day-menu-title">
-                    2027仙台冬旅計劃（可修訂）
+                    2027 冬日行程
                   </h1>
                 </div>
                 <button
@@ -427,37 +433,10 @@ function AppShell() {
               <div className="day-menu-days">
                 <DayTabs value={page} onChange={openPage} />
               </div>
-              <div className="day-menu-actions">
-                <button
-                  type="button"
-                  className="day-menu-action-btn"
-                  aria-pressed={prepOpen}
-                  aria-haspopup="dialog"
-                  onClick={openPrep}
-                >
-                  出發準備
-                </button>
-                <button
-                  type="button"
-                  className="day-menu-action-btn"
-                  aria-pressed={traveloguesOpen}
-                  aria-haspopup="dialog"
-                  onClick={openTravelogues}
-                >
-                  參考遊記
-                </button>
-                <button
-                  type="button"
-                  className="day-menu-action-btn"
-                  aria-pressed={foodOverviewOpen}
-                  aria-haspopup="dialog"
-                  onClick={openFoodOverview}
-                >
-                  食物總覽
-                </button>
-              </div>
+              {isDesktopNav && <div className="day-menu-actions">{tools}</div>}
           </aside>
-          <section className="min-w-0 flex-1 bg-transparent">
+          <section inert={overlayOpen} className="min-w-0 flex-1 bg-transparent">
+            <div className="trip-header">
             <div className="day-sticky-bar" data-day-sticky>
               <button
                 type="button"
@@ -472,12 +451,18 @@ function AppShell() {
               >
                 <IconChevronLeft width={24} height={24} />
               </button>
-              <p className="day-sticky-current" aria-live="polite">
-                <span className="day-sticky-date font-latin">{current.label.split(" ")[0]}</span>
+              <button ref={menuToggleRef} type="button" className="day-sticky-current" aria-live="polite"
+                aria-controls="day-menu" aria-haspopup={isDesktopNav ? undefined : "dialog"}
+                onClick={event => {
+                  if (!isDesktopNav) openMenu(event.currentTarget);
+                  else document.getElementById("tab-" + page)?.focus();
+                }}>
+                <span className="day-sticky-date font-latin">{current.label.split(" ")[0]}（{current.weekday}）</span>
                 <span className="day-sticky-name">
                   {current.label.slice((current.label.split(" ")[0] ?? "").length).trim()}
                 </span>
-              </p>
+                <span aria-hidden="true" className="date-caret">⌄</span>
+              </button>
               <button
                 type="button"
                 className="day-sticky-arrow"
@@ -492,18 +477,28 @@ function AppShell() {
                 <IconChevronRight width={24} height={24} />
               </button>
             </div>
+            {isDesktopNav ? (
+              <div className="guide-shortcuts header-highlights">{shortcuts}</div>
+            ) : <PeriodNav day={page} />}
+            </div>
             <main data-day={current.id}>
               <p className="sr-only">{current.label}</p>
+              {!isDesktopNav && (
+                <nav className="mobile-dates" aria-label="切換日期">
+                  {days.map(day => (
+                    <button type="button" key={day.id} aria-current={page === day.id ? "page" : undefined}
+                      aria-label={"（" + day.weekday + "）" + day.label} onClick={() => openPage(day.id)}>
+                      {day.label.split(" ")[0]}（{day.weekday}）
+                    </button>
+                  ))}
+                </nav>
+              )}
               <DayView />
-              <div className="page-column pb-10 sm:pb-14">
-                <DayPager page={page} onChange={openPage} />
-                <p className="mt-8 text-xs text-muted-fg">
-                  尚未下訂或待確認的項目會標示；不會代為購票或改訂。
-                </p>
-              </div>
             </main>
           </section>
+          <DayGuide day={current} mode={guide} onOpen={setGuide} onClose={() => setGuide(null)} />
         </div>
+        <TicketDialog open={tickets} onClose={() => setTickets(false)} onJumpDay={openPage} />
         <MoneyRecordDialog onJumpDay={openPage} />
         <PrepDialog open={prepOpen} onClose={() => setPrepOpen(false)} />
         <TravelogueDialog
@@ -513,28 +508,14 @@ function AppShell() {
         />
         <FoodOverviewDialog
           open={foodOverviewOpen}
-          onClose={() => setFoodOverviewOpen(false)}
           onJumpDay={openPage}
+          onClose={() => setFoodOverviewOpen(false)}
         />
-        <button
-          ref={menuToggleRef}
-          type="button"
-          className="day-menu-fab"
-          aria-label="選單"
-          aria-haspopup="dialog"
-          aria-expanded={overlayOpen}
-          aria-controls="day-menu"
-          onClick={() => {
-            if (overlayOpen) {
-              closeMenu(true);
-              return;
-            }
-            openMenu();
-          }}
-        >
-          {overlayOpen ? <IconClose width={24} height={24} /> : <IconMenu width={24} height={24} />}
-        </button>
-        <BackToTop />
+        <nav className="trip-dock" aria-label="行程工具" inert={overlayOpen}>
+          {shortcuts}
+          {!isDesktopNav && tools}
+        </nav>
+        {!overlayOpen && <BackToTop />}
       </div>
     </>
   );

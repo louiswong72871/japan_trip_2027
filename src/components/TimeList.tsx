@@ -1,3 +1,4 @@
+import { selectedTextIn } from "./textSelection";
 import type { ReactNode } from "react";
 import { useSelectedTimes } from "../hooks/useSelectedTimes";
 import { moneyLabel } from "./Money";
@@ -36,6 +37,13 @@ function isTimeListItem(value: TimeListEntry): value is TimeListItem {
   );
 }
 
+function arrivalMinutes(label: ReactNode) {
+  const match = labelText(label).match(/^(\d\d):\d\d–(\d\d):(\d\d)/);
+  if (!match) return null;
+  const hour = Number(match[2]);
+  return (hour + (hour < Number(match[1]) ? 24 : 0)) * 60 + Number(match[3]);
+}
+
 export function TimeList({
   intro,
   times,
@@ -43,6 +51,7 @@ export function TimeList({
   selectable = false,
   listId,
   defaultSelectedId,
+  referenceTime = defaultSelectedId,
 }: {
   intro?: ReactNode;
   times: TimeListEntry[];
@@ -50,6 +59,8 @@ export function TimeList({
   selectable?: boolean;
   listId?: string;
   defaultSelectedId?: string;
+  /** Scheduled departure used to compare arrival times, independent of checkbox state. */
+  referenceTime?: string;
 }) {
   const selectedTimes = useSelectedTimes();
   const canSelect = Boolean(selectable && listId);
@@ -57,9 +68,12 @@ export function TimeList({
     ? selectedTimes.selectedId(listId!, defaultSelectedId)
     : null;
 
+  const reference = referenceTime && times.find(item => isTimeListItem(item)
+    ? item.id === referenceTime : labelText(item).startsWith(referenceTime + "–"));
+  const base = arrivalMinutes(isTimeListItem(reference) ? reference.label : reference);
   const list = (
     <div className="text-base">
-      {intro ? <div className="text-pretty text-fg">{labeled(intro)}</div> : null}
+      {intro ? <div className="time-list-intro text-pretty text-fg">{labeled(intro)}</div> : null}
       <div className={`time-list-box${intro ? " mt-2" : ""}`}>
       <ul className="time-list m-0 list-none p-0">
         {times.map((item, index) => {
@@ -69,12 +83,18 @@ export function TimeList({
           const showCheck = Boolean(canSelect && entry.id);
           const checked = Boolean(showCheck && selectedId === entry.id);
 
+          const arrival = arrivalMinutes(entry.label);
+          const delta = base != null && arrival != null ? arrival - base : 0;
+          const timing = delta ? <small className="arrival-delta" title="與原定班次的抵達時間差"> {delta > 0 ? "+" : "−"}{Math.abs(delta)} 分</small> : null;
+          const lastService = /末班|尾班/.test(labelText(entry.label));
           const recommended = /較穩/.test(labelText(entry.label));
           if (showCheck && entry.id) {
             const itemId = entry.id;
             return (
-              <li key={itemId} className="text-pretty text-fg" data-recommended={recommended ? "true" : undefined}>
-                <label className="flex min-w-0 cursor-pointer items-start">
+              <li key={itemId} data-last={lastService || undefined} className="text-pretty text-fg" data-recommended={recommended ? "true" : undefined}>
+                <label className="flex min-w-0 cursor-pointer items-start" onClick={event => {
+                  if (selectedTextIn(event)) event.preventDefault();
+                }}>
                   <span className="time-list-check-hit flex shrink-0 items-center justify-center">
                     <input
                       type="checkbox"
@@ -85,7 +105,7 @@ export function TimeList({
                     />
                   </span>
                   <span className="min-w-0 pt-1.5 font-medium tabular-nums tracking-tight">
-                    {labeled(entry.label)}
+                    {labeled(entry.label)}{timing}
                     {recommended ? <span className="suitable-time-chip">合適時刻</span> : null}
                   </span>
                 </label>
@@ -96,11 +116,12 @@ export function TimeList({
           return (
             <li
               key={index}
+              data-last={lastService || undefined}
               className="time-list-item relative ps-4 text-pretty text-fg"
               data-recommended={recommended ? "true" : undefined}
             >
               <span className="font-medium tabular-nums tracking-tight">
-                {labeled(entry.label)}
+                {labeled(entry.label)}{timing}
                 {recommended ? <span className="suitable-time-chip">合適時刻</span> : null}
               </span>
             </li>
@@ -111,7 +132,7 @@ export function TimeList({
       {note
         ? (renderRideNote(note) ??
           renderPlatformNote(note) ?? (
-            <p className="mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p>
+            <p className="time-list-note mt-1.5 text-pretty text-muted-fg">{labeled(note)}</p>
           ))
         : null}
     </div>

@@ -1,3 +1,5 @@
+import { CopyName } from "./CopyName";
+import { FoodGloss } from "./FoodGloss";
 import type { ReactNode } from "react";
 import type { FoodPeriodLabel } from "../data/foodPeriods";
 import { useDay } from "../hooks/useDay";
@@ -74,11 +76,11 @@ export function RestaurantCardBody({
   children?: ReactNode;
 }) {
   const placeHref = mapsHref ?? (link && isGoogleMapsUrl(link.href) ? link.href : undefined);
-  const otherLink = link && !isGoogleMapsUrl(link.href) ? link : null;
+  const otherLink = link && /預約|訂位|購票/.test(link.label) ? link : null;
   const hasBelow = Boolean(order || price || children || otherLink || share);
 
   const below = hasBelow ? (
-    <div className="photo-below-full">
+    <div className="photo-below-full food-details">
         {order ? (
           <div className="restaurant-order mt-1.5">
             <OrderCue label="要點" name={order} />
@@ -131,7 +133,7 @@ export function OrderCue({
   label?: OrderCueLabel;
   name: ReactNode;
 }) {
-  const title = <p className="must-buy-title order-cue-name">{markStationsIn(name)}</p>;
+  const title = <p className="must-buy-title order-cue-name">{typeof name === "string" ? <><CopyName name={name} /><FoodGloss name={name} /></> : markStationsIn(name)}</p>;
   if (!label) {
     return title;
   }
@@ -154,7 +156,11 @@ export function SignatureFood({
   price,
   action,
   photoPlaceholder,
+  walk,
+  children,
 }: {
+  walk?: string;
+  children?: ReactNode;
   name: ReactNode;
   image?: TimelinePhoto;
   /** @deprecated Prefer mapsHref + address; kept as place-maps fallback. */
@@ -200,7 +206,13 @@ export function SignatureFood({
       </div>
       <FoodPhotoSlot image={image} placeholder={photoPlaceholder ?? (typeof name === "string" ? name : "餐飲店")} />
       </div>
-      {priceLine ? <div className="photo-below-full">{priceLine}</div> : null}
+      {(walk || priceLine || children) && (
+        <div className="photo-below-full food-details">
+          {walk && <p className="must-buy-support">{markStations(walk)}</p>}
+          {priceLine}
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -238,7 +250,7 @@ export function foodsForPeriod(
   );
 }
 
-function FoodCard({
+export function FoodCard({
   entry,
   period,
 }: {
@@ -288,21 +300,16 @@ function FoodCard({
       </div>
       <FoodPhotoSlot image={entry.image} placeholder={entry.shop.label} />
       </div>
-      <div className="photo-below-full">{belowFoodDetails}</div>
+      <div className="photo-below-full food-details">{belowFoodDetails}</div>
     </article>
   );
 }
 
 function FoodCardDetails({ entry }: { entry: MustBuyEntry }) {
-  const shopIsMap = isGoogleMapsUrl(entry.shop.href);
   return (
     <>
         <p className="must-buy-support mt-1.5 text-pretty">
-          {shopIsMap ? (
-            markStations(entry.shop.label)
-          ) : (
-            <TextLink href={entry.shop.href}>{markStations(entry.shop.label)}</TextLink>
-          )}
+          {markStations(entry.shop.label)}
           {entry.walk ? <> · {markStations(entry.walk)}</> : null}
         </p>
         {entry.price ? (

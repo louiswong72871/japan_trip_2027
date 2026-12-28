@@ -35,36 +35,16 @@ function renderDay(node: ReactNode): string {
   return renderToStaticMarkup(providers(node));
 }
 
-function htmlOutsideDialogs(html: string): string {
-  return html.replace(/<dialog\b[\s\S]*?<\/dialog>/g, "");
-}
-
-function dialogMarkup(html: string): string {
-  const parts: string[] = [];
-  const re = /<dialog\b[\s\S]*?<\/dialog>/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(html))) {
-    parts.push(match[0]);
-  }
-  return parts.join("\n");
-}
-
-function expect(failures: string[], condition: boolean, message: string) {
-  if (!condition) {
-    failures.push(message);
-  }
-}
-
-const DAYS: { name: string; node: ReactElement; sampleTitle: string; sampleHref: string }[] = [
-  { name: "Arrive", node: <ArriveDay />, sampleTitle: refs.hkexpressCheckin.title, sampleHref: refs.hkexpressCheckin.href },
-  { name: "Ginzan", node: <GinzanDay />, sampleTitle: refs.kkday.title, sampleHref: refs.kkday.href },
-  { name: "Fox", node: <FoxDay />, sampleTitle: refs.koha.title, sampleHref: refs.koha.href },
-  { name: "Juhyo", node: <JuhyoDay />, sampleTitle: refs.juhyo.title, sampleHref: refs.juhyo.href },
-  { name: "Donto", node: <DontoDay />, sampleTitle: refs.foxHome.title, sampleHref: refs.foxHome.href },
-  { name: "Tokyo", node: <TokyoDay />, sampleTitle: refs.ekiTicket.title, sampleHref: refs.ekiTicket.href },
-  { name: "Harry", node: <HarryDay />, sampleTitle: refs.studioTickets.title, sampleHref: refs.studioTickets.href },
-  { name: "Kawagoe", node: <KawagoeDay />, sampleTitle: refs.tojoLine.title, sampleHref: refs.tojoLine.href },
-  { name: "Depart", node: <DepartDay />, sampleTitle: refs.skylinerFares.title, sampleHref: refs.skylinerFares.href },
+const DAYS: { name: string; node: ReactElement }[] = [
+  { name: "Arrive", node: <ArriveDay /> },
+  { name: "Ginzan", node: <GinzanDay /> },
+  { name: "Fox", node: <FoxDay /> },
+  { name: "Juhyo", node: <JuhyoDay /> },
+  { name: "Donto", node: <DontoDay /> },
+  { name: "Tokyo", node: <TokyoDay /> },
+  { name: "Harry", node: <HarryDay /> },
+  { name: "Kawagoe", node: <KawagoeDay /> },
+  { name: "Depart", node: <DepartDay /> },
 ];
 
 export function runSourceDialogChecks(): string[] {
@@ -72,29 +52,15 @@ export function runSourceDialogChecks(): string[] {
 
   for (const day of DAYS) {
     const html = renderDay(day.node);
-    const outside = htmlOutsideDialogs(html);
-    const dialog = dialogMarkup(html);
-
-    expect(
-      failures,
-      outside.includes("source-dialog-trigger") && outside.includes("參考來源"),
-      `${day.name} must show a compact 參考來源 control outside the dialog`,
-    );
-    expect(
-      failures,
-      !outside.includes("source-list") && !outside.includes("sources-heading"),
-      `${day.name} must not keep the 參考來源 list in the main page body`,
-    );
-    expect(
-      failures,
-      dialog.includes("nb-modal") &&
-        dialog.includes("參考來源") &&
-        dialog.includes("關閉") &&
-        dialog.includes("source-list") &&
-        dialog.includes(day.sampleTitle) &&
-        dialog.includes(day.sampleHref),
-      `${day.name} 參考來源 dialog must keep the existing source titles and URLs, with 關閉`,
-    );
+    if (day.name === "Arrive" && (!html.includes('aria-label="複製ひょうたん揚げ"') || !html.includes(">地圖</span>"))) {
+      failures.push("Arrive needs a copy button for each dish and labelled maps");
+    }
+    if (day.name === "Harry" && !["data-ticket-id=\"harry\"", "data-ticket-id=\"sky\"", "複製バタービール", "複製蛙チョコ", "不能折返"].every(text => html.includes(text))) {
+      failures.push("Harry needs inline tickets, copyable food and the Railway Shop warning");
+    }
+    if (/source-dialog-trigger|source-list|參考來源|（香港時間）|(?<!開賣)（日本時間）(?!開賣)|元日休/.test(html) || html.includes(refs.hkexpressCheckin.href) || html.includes(refs.abeHyotanSentabi.href)) {
+      failures.push(day.name + " contains redundant references or labels");
+    }
   }
 
   return failures;

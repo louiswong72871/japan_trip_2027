@@ -1,3 +1,4 @@
+import type { PeriodLabel } from "./Timeline";
 import { useState, type KeyboardEvent } from "react";
 import type { DayId } from "../data/pages";
 import { isTodoVisibleOnDay } from "../data/todoVisibility";
@@ -10,7 +11,7 @@ import { IconClose } from "./icons";
 import { YenAmount } from "./Money";
 import { markStations } from "./Station";
 
-function DayMoneyRecords({ dayId }: { dayId: DayId }) {
+export function DayMoneyRecords({ dayId }: { dayId: DayId }) {
   const { recordsForDay, addRecord, removeRecord } = useMoneyRecord();
   const records = recordsForDay(dayId);
   const [purpose, setPurpose] = useState("");
@@ -78,52 +79,53 @@ function DayMoneyRecords({ dayId }: { dayId: DayId }) {
   );
 }
 
-export function DayTodos({ dayId }: { dayId: DayId }) {
+const todoPeriod: Partial<Record<string, PeriodLabel>> = {
+  tokyo: "下午", teamlab: "下午", gyutan: "晚上", seri: "晚上",
+  donto: "晚上", sky: "晚上",
+};
+
+export function DayTodos({ dayId, period }: { dayId: DayId; period: PeriodLabel }) {
   const { todosForDay, toggleTodo, removeTodo } = useTodos();
   const options = useSelectedOptions();
   const items = todosForDay(dayId).filter((item) =>
-    isTodoVisibleOnDay(item, dayId, options.selectedId),
+    (todoPeriod[item.id] ?? "早上") === period && isTodoVisibleOnDay(item, dayId, options.selectedId),
   );
 
+  if (!items.length) return null;
   return (
-    <section aria-labelledby={`todos-${dayId}`}>
-      <h3 id={`todos-${dayId}`} className="font-serif text-lg font-bold text-fg">
-        紀錄
-      </h3>
-      {items.length > 0 ? (
-        <ul className="nb-card mt-3">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-start gap-3 border-b border-border/40 px-5 py-3 last:border-b-0">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={item.done}
-                  onChange={() => toggleTodo(item.id)}
-                  className="mt-1 size-4 shrink-0 cursor-pointer accent-fg"
-                />
-                <span
-                  className={`min-w-0 text-base ${
-                    item.done ? "text-muted-fg line-through" : "text-fg"
-                  }`}
-                >
-                  {markStations(item.text)}
-                </span>
-              </label>
-              {isUserCreatedTodo(item.id) ? (
-                <button
-                  type="button"
-                  className="todo-remove"
-                  aria-label={`刪除「${item.text}」`}
-                  onClick={() => removeTodo(item.id)}
-                >
-                  <IconClose width={16} height={16} />
-                </button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <DayMoneyRecords dayId={dayId} />
+    <section className="period-todos" aria-label={period + "提醒"}>
+      <h4>提醒</h4>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id} className="flex items-start gap-3 border-b border-border/40 last:border-b-0">
+            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={item.done}
+                onChange={() => toggleTodo(item.id)}
+                className="mt-1 size-4 shrink-0 cursor-pointer accent-fg"
+              />
+              <span
+                className={`min-w-0 text-base ${
+                  item.done ? "text-muted-fg line-through" : "text-fg"
+                }`}
+              >
+                {markStations(item.text)}
+              </span>
+            </label>
+            {isUserCreatedTodo(item.id) ? (
+              <button
+                type="button"
+                className="todo-remove"
+                aria-label={`刪除「${item.text}」`}
+                onClick={() => removeTodo(item.id)}
+              >
+                <IconClose width={16} height={16} />
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { days, type DayId, type DayPage } from "../data/pages";
 import { refs } from "../data/refs";
-import { dayIcons } from "./dayIcons";
 import { TextLink } from "./TextLink";
 
 const SENDAI_DAY_IDS: readonly DayId[] = ["arrive", "ginzan", "fox", "juhyo", "donto"];
@@ -110,7 +109,6 @@ export function DayTabs({
 
   const renderDayTab = (day: DayPage) => {
     const selected = value === day.id;
-    const Icon = dayIcons[day.id];
     const datePart = day.label.split(" ")[0] ?? day.label;
     return (
       <button
@@ -127,10 +125,9 @@ export function DayTabs({
           selected ? "is-current font-bold text-ink" : "font-medium text-muted-fg"
         }`}
       >
-        <Icon />
         <span className="day-tab-label">
           <span className="day-tab-date font-latin tracking-wide">
-            {datePart}
+            （{day.weekday}）{datePart}
           </span>
           <span className="day-tab-name">{day.label.slice(datePart.length).trim()}</span>
         </span>

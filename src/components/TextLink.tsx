@@ -46,14 +46,6 @@ function isRouteMapLabel(label: string): boolean {
   return /(至|往|到).*(駅|站|空港|機場|影城|teamLab|SKY|鐵塔|KITTE|丸の内|大山|酒店|バスターミナル)/.test(text) || /公共交通路線/.test(text);
 }
 
-function routeChipText(label: string): string {
-  const text = label.replace(/^Google\s*地圖[：:]\s*/, "").trim();
-  if (!text) {
-    return "路線地圖";
-  }
-  return /^(路線地圖|地圖)/.test(text) ? text : `地圖：${text}`;
-
-}
 
 /** Compact Google Maps pin that sits directly beside an item title. */
 export function MapIconLink({
@@ -79,7 +71,7 @@ export function MapIconLink({
         aria-label={`${label}（另開新分頁）`}
       >
         <IconMapPin />
-        <span className="route-map-chip-text">{routeChipText(label)}</span>
+        <span className="route-map-chip-text">地圖</span>
       </a>
     );
   }
@@ -91,7 +83,7 @@ export function MapIconLink({
       rel="noopener noreferrer"
       aria-label={`${label}（另開新分頁）`}
     >
-      <IconMapPin />
+      <IconMapPin /><span>地圖</span>
     </a>
   );
 }
@@ -113,7 +105,7 @@ export function TextLink({ href, children, className = "", ...props }: Props) {
         {...props}
       >
         <span className="map-place-name">{children}</span>
-        <IconMapPin />
+        <span className="map-caption"><IconMapPin />地圖</span>
         {newTab}
       </a>
     );

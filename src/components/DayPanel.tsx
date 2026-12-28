@@ -4,7 +4,7 @@ import { type DayPage } from "../data/pages";
 import { gsap, useGSAP } from "../motion/gsap";
 import { DayProvider } from "../hooks/useDay";
 import { DayMoneySection } from "./DayMustPay";
-import { DayTodos } from "./DayTodos";
+import { DayMoneyRecords } from "./DayTodos";
 
 function chapterMeta(day: DayPage) {
   const space = day.label.indexOf(" ");
@@ -69,12 +69,12 @@ export function DayPanel({
           if (nodes.length > 0) {
             timeline.fromTo(
               nodes,
-              { autoAlpha: 0, y: 10 },
+              { opacity: 0, y: 6 },
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
-                duration: 0.32,
-                stagger: 0.045,
+                duration: 0.2,
+                stagger: { amount: 0.12 },
                 ease: "power2.out",
                 clearProps: "opacity,visibility,transform",
               },
@@ -132,7 +132,7 @@ export function DayPanel({
           <h2 data-day-heading className="day-hero-title">
             <span className="sr-only">{day.heading}</span>
             <span aria-hidden="true" className="day-hero-meta">
-              <span className="day-date">{meta.latinDate}</span>
+              <span className="day-date">2027 · {meta.latinDate}　星期{day.weekday}</span>
               <span className="day-name">{meta.name}</span>
             </span>
           </h2>
@@ -140,9 +140,12 @@ export function DayPanel({
       </header>
       <div className="page-column pt-7 sm:pt-10">
         <div className="day-stack">
-          <DayTodos dayId={day.id} />
-          <DayMoneySection />
           {children}
+          <section className="day-ledger" key={day.id} aria-label="當日記帳">
+            <h3>記帳</h3>
+            <DayMoneyRecords dayId={day.id} />
+            <DayMoneySection />
+          </section>
         </div>
       </div>
     </article>

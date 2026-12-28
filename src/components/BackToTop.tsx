@@ -30,7 +30,7 @@ export function BackToTop() {
       }}
     >
       <IconArrowUp />
-      回到最上
+      <span className="sr-only">回到最上</span>
     </button>
   );
 }

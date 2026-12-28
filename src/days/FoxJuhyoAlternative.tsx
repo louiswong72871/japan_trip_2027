@@ -74,8 +74,7 @@ export function FoxJuhyoAlternative() {
   return (
     <div className="fox-juhyo-alternative space-y-5" data-fox-juhyo-variant={variant}>
       <ul className="day-guide-list">
-        <li>取代本日狐狸村；狐狸村與樹冰不可同日</li>
-        <li>1/13 仍是樹冰主線；本日改樹冰則與 1/13 重複，僅作風雨／停開備選</li>
+        <li>選此備案會取代全日狐狸村行程。</li>
       </ul>
       <JuhyoDayGuide />
       <div className="period-trip-tabs-wrap" data-overflow="none">
@@ -111,7 +110,7 @@ export function FoxJuhyoAlternative() {
       </div>
       <div role="tabpanel" aria-labelledby={`${tablistId}-${selectedId}`}>
         {variant === juhyoEastDirectMeta.id ? (
-          <JuhyoEastDirectPlan />
+          <JuhyoEastDirectPlan day={14} />
         ) : variant === juhyoOnsenTownMeta.id ? (
           <JuhyoOnsenTownPlan />
         ) : (

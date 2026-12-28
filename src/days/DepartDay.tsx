@@ -1,7 +1,6 @@
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
 import { TaxRefundSteps } from "../components/TaxRefundSteps";
@@ -46,8 +45,8 @@ export function DepartDay() {
                       <Timeline
                         items={[
                           {
-                            title: "帶行李先退房；不要把行李留在住宿",
-                            description: "1/18 週一離開日活動備選",
+                            title: "退房並帶走行李",
+                            description: "大山住宿",
                             detail: (
                               <>
                                 <TimeNotice
@@ -57,7 +56,6 @@ export function DepartDay() {
                                 />
                                 <TimeList
                                   times={[
-                                    "定休日年 1 回（2 月）；1/18 月曜不是公式已刊的定休日",
                                     "露天冬風大；衣著按當日氣溫",
                                     "1 月營業與巴士末班以官網為準",
                                   ]}
@@ -67,16 +65,16 @@ export function DepartDay() {
                             link: { href: refs.shisuiOutlet.href, label: "酒々井プレミアム・アウトレット 公式" },
                           },
                           {
-                            kind: "transport",
-                            title: "由大山住宿出發，前往バスターミナル東京八重洲",
-                            description: "建議約 07:50–08:20 出發（估算）",
+                            kind: "transport" as const,
+                            title: "バスターミナル東京八重洲",
+                            description: "07:50–08:20 大山住宿出發",
                             price: "至東京駅 IC 370 日圓",
                             detail: (
                               <TimeList
                                 times={[
                                   "自助退房；頁面未顯示退房時刻，見 Airbnb",
                                   "南口步行約 3 分入大山駅；東武東上線至池袋，轉丸ノ內線至東京駅",
-                                  "車上約 29–30 分，轉乘 1 次；門到門約 50–70 分（估算，帶行李）",
+                                  "車上約 29–30 分，轉乘 1 次；門到門約 50–70 分（帶行李）",
                                   "出八重洲口，至バスターミナル東京八重洲 地下A A02番のりば",
                                 ]}
                               />
@@ -84,52 +82,54 @@ export function DepartDay() {
                             link: { href: refs.mapsOyamaYaesu.href, label: "Google 地圖：大山駅至バスターミナル東京八重洲" },
                           },
                           {
-                            kind: "transport",
-                            title: "東京駅直行巴士往酒々井プレミアム・アウトレット",
-                            description: "建議趕 9:20 或 9:40 開；約 50 分",
+                            kind: "transport" as const,
+                            title: "酒々井プレミアム・アウトレット",
+                            description: "東京駅直行巴士 · 約 55 分",
                             price: "大人片道 1,300 日圓",
                             detail: (
-                              <TimeList
+                              <TimeList referenceTime="09:20"
                                 intro="毎日開。不可預約，先到先得。IC 或觸控可用（一部車輛不可）"
                                 times={[
-                                  "9:20 開、10:15 到",
-                                  "9:40 開、10:35 到",
-                                  "10:20 開、11:15 到",
+                                  "08:40–09:35",
+                                  "09:20–10:15",
+                                  "09:40–10:35",
+                                  "10:20–11:15",
                                 ]}
-                                note="更早 8:40 開、9:35 到；到站或早於 10:00 開館。"
+                                note="10:00 開館。"
                               />
                             ),
                             link: { href: refs.shisuiBus.href, label: "酒々井直行巴士時刻與運賃" },
                           },
                           {
+                            highlight: true,
                             title: "寄放行李後購物",
                             image: supportPhotos.shisuiOutlet,
-                            description: "開館後至趕往成田巴士前；免稅多優先 16:45",
+                            description: "開館後至搭成田巴士前",
                             price: "特大ロッカー 1,000 日圓",
                             detail: (
                               <TimeList
                                 times={[
-                                  "公式コインロッカー 3 處；施設概要寫スーツケース対応サイズあり",
+                                  "3 處儲物櫃，部分可放行李箱",
                                   "450区／1500区特大 114×54×60 cm，1,000 日圓（現金）；ラウンジ特大 116×35×64 cm，寬 35 cm，大箱或較窄",
-                                  "公式未列有人行李寄存。須在閉館前取回",
-                                  "若買免稅：商品須本人隨身至 T2 稅關確認完成後才可託運；購物較多優先趕 16:45 巴士",
+                                  "人工寄存待確認。閉館前取回行李",
+                                  "免稅品須本人帶到 T2 海關查驗後才可託運。",
                                 ]}
                               />
                             ),
                             link: { href: refs.shisuiService.href, label: "酒々井 サービス（コインロッカー）" },
                           },
                           {
-                            kind: "transport",
-                            title: "直行巴士往成田空港第2ターミナル",
-                            description: "建議 16:45 或 17:40 開；約 17:03／17:58 到 T2",
+                            kind: "transport" as const,
+                            title: "成田空港第2ターミナル",
+                            description: "酒々井直行巴士 · 約 18 分",
                             price: "大人片道 500 日圓",
                             detail: (
-                              <TimeList
-                                intro="上車時付費。不可預約。約 15 分。T2 下車在 1F 3番のりば"
+                              <TimeList referenceTime="16:45"
+                                intro="上車付費，不可預約。T2 下車在 1F 3番のりば"
                                 times={[
-                                  "16:45 開、約 17:03 到 T2（免稅商品較多時優先；較易趕稅關確認）",
-                                  "17:40 開、約 17:58 到 T2（仍可用；目標約 17:30–18:00 到 T2 辦退稅後再報到）",
-                                  "18:40 開、約 18:58 到 T2（僅餘起飛前約 2 小時，含退稅太緊，不建議）",
+                                  "16:45–17:03",
+                                  "17:40–17:58 · 報到前 57 分",
+                                  "18:40–18:58 · 超出 18:55 報到目標 3 分",
                                 ]}
                               />
                             ),
@@ -152,7 +152,7 @@ export function DepartDay() {
                 items: [
                   {
                     title: "退房，帶行李由大山出發",
-                    description: "約 09:00–09:15（估算）",
+                    description: "約 09:00–09:15",
                     mustPay: mustPayItem("depart", "main", "大山至浅草（IC）"),
                     detail: (
                       <TimeList
@@ -161,7 +161,7 @@ export function DepartDay() {
                           "帶齊大型行李；不要把行李留在住宿",
                           "南口步行約 3 分入大山駅",
                           "東武東上線至池袋，轉山手線至上野，再轉銀座線至浅草",
-                          "較快一例車上約 42 分、轉乘 2 次，門到門約 60–80 分（估算，帶行李）",
+                          "較快一例車上約 42 分、轉乘 2 次，門到門約 60–80 分（帶行李）",
                         ]}
                       />
                     ),
@@ -169,7 +169,7 @@ export function DepartDay() {
                   },
                   {
                     title: "行李寄佐川 浅草雷門SC",
-                    description: "約 10:00–10:30（估算）",
+                    description: "約 10:00–10:30",
                     mustPay: mustPayItem("depart", "main", "佐川行李寄存"),
                     detail: (
                       <TimeList
@@ -178,13 +178,13 @@ export function DepartDay() {
                             <TextLink href={refs.sagawaAsakusaKaminarimon.href}>佐川急便 浅草雷門サービスセンター</TextLink>
                             ：台東区花川戸1-7-4
                           </>,
-                          "平日 9:00–19:00（1/18 月曜）；土日祝 9:00–18:00",
+                          "星期一 09:00–19:00，須當日關門前取回。",
                           "手荷物預かり ¥800／個・日（税込）；可寄スーツケース等大型行李",
-                          "浅草駅步行約 5–8 分（估算）；須於當日營業結束前取回",
+                          "浅草駅步行約 5–8 分。",
                           <>
-                            滿員或暫停時改寄{" "}
+                            佐川滿額或暫停服務，乘銀座線折返上野，改寄{" "}
                             <TextLink href={refs.jrUenoBaggage.href}>上野駅 3 樓手荷物預かり所（公園改札内）</TextLink>
-                            ：每日 10:00–20:00；M 三邊合計 ≤200cm ¥1,000／件・日
+                            （10:00–20:00，M 三邊合計 ≤200cm，¥1,000／件）。寄好後乘銀座線回浅草，入閘費用待確認。
                           </>,
                         ]}
                       />
@@ -192,27 +192,22 @@ export function DepartDay() {
                     link: { href: refs.mapsAsakusaSagawaWalk.href, label: "Google 地圖：浅草駅步行至佐川浅草雷門SC" },
                   },
                   {
-                    title: "浅草駅／佐川步行至金龍山浅草寺",
-                    description: "徒歩約 5–10 分",
-                    detail: "寄完行李後步行至雷門、仲見世、本堂。",
-                    link: { href: refs.mapsAsakusaSensojiWalk.href, label: "Google 地圖：浅草駅步行至金龍山浅草寺" },
-                  },
-                  {
+                    highlight: true,
                     title: "金龍山浅草寺（雷門、仲見世、本堂）",
                     image: supportPhotos.sensoji,
-                    description: "約 10:30–15:00（估算）",
+                    description: "10:30–14:45 · 最多 4 小時 15 分，浅草駅／佐川步行約 5–10 分",
                     detail: (
                       <>
                         <TimeNotice
                           items={[
                             { time: "10:00 起", role: "舟和", note: "仲見世１號店；約 10:00 後可買芋ようかん等" },
                             { time: "11:00 起", role: "大黒家", note: "海老天丼；可能須排隊" },
-                            { time: "15:00 前", role: "要回佐川取行李", note: "取完再往日暮里趕 16:45 Skyliner" },
+                            { time: "14:45", role: "離開本堂", note: "回佐川取行李。若寄在上野，直接乘銀座線往上野。" },
                           ]}
                         />
                         <TimeList
                           times={[
-                            "不必預購",
+                            <TextLink href={refs.mapsAsakusaSensojiWalk.href}>浅草駅步行路線</TextLink>,
                           ]}
                         />
                       </>
@@ -220,13 +215,13 @@ export function DepartDay() {
                     link: { href: refs.mapsSensoji.href, label: "Google 地圖：金龍山浅草寺" },
                   },
                   {
-                    title: "佐川取回行李",
-                    description: "約 15:00–15:20（估算）",
+                    title: "取回行李",
+                    description: "約 15:00–15:20（佐川）或 15:40 前（上野）",
                     detail: (
                       <TimeList
                         times={[
-                          "步行回花川戸 佐川急便 浅草雷門SC 取行李",
-                          "平日須 19:00 前取回；趕 Skyliner 則約 15:20 前取完",
+                          "佐川取件後步行約 5–8 分回浅草駅。",
+                          "上野取件後直接在 JR 站內轉山手線。",
                         ]}
                       />
                     ),
@@ -239,27 +234,30 @@ export function DepartDay() {
                 items: [
                 ...(!outletOn ? [
                 {
-                title: "由浅草帶行李往日暮里",
-                description: "約 15:20–15:40 出發（趕 16:45 Skyliner）",
+                kind: "transport" as const,
+                title: "日暮里駅",
+                description: "15:20 佐川取件，經上野 · 預留 55 分",
                 mustPay: mustPayItem("depart", "main", "浅草至日暮里（IC）"),
                 detail: (
                   <TimeList
                     times={[
-                      "浅草駅銀座線至上野駅，轉山手線外迴至日暮里",
-                      "門到門約 25–40 分（估算，帶行李）",
-                      "目標約 16:15–16:30 前到日暮里（估算）",
-                      "目標約 17:22–17:30 到成田 T2（退稅＋報到；估算）",
+                      "浅草駅乘銀座線至上野，轉 JR 山手線內回往池袋方向，經鶯谷到日暮里。",
+                      "浅草至日暮里約 25–40 分（帶行李另計上野取件）。",
+                      "16:15 到日暮里，有 30 分轉乘 16:45 京成 Skyliner。",
                     ]}
                   />
                 ),
                 link: { href: refs.mapsAsakusaNippori.href, label: "Google 地圖：浅草駅至日暮里駅" },
               },
                 {
-                title: "Skyliner 至成田第2航廈",
-                description: "平日 16:45 開，約 17:22 到 T2",
+                kind: "transport" as const,
+                title: "成田機場 T2",
+                description: "日暮里駅乘 Skyliner · 37 分",
                 ticket: {
+                  confirmationId: "return-skyliner",
                   price: "約 ¥2,470",
                   location: "日暮里駅乘車，成田空港第2航廈下車",
+                  sale: "全車指定席，出發前先取位。",
                   link: { href: refs.skylinerTimetable.href, label: "Skyliner 時刻表" },
                 },
                 detail: (
@@ -270,18 +268,17 @@ export function DepartDay() {
                       defaultSelectedId="16:45"
                       intro={
                         <>
-                          全車指定席，要先取位；現行平日表。對
+                          全車指定席，要先取位。現行平日表見
                           <TextLink href={refs.skylinerTimetable.href}>Skyliner 時刻表</TextLink>
                           與
                           <TextLink href={refs.skylinerFares.href}>運賃</TextLink>
-                          。最快約 36 分
                         </>
                       }
                       times={[
-                        { id: "16:45", label: "16:45 開，約 17:22 到 T2（主選；約起飛前 3.5 小時）" },
-                        { id: "17:05", label: "17:05 開，約 17:42 到 T2（約 16:20 前由浅草出發）" },
+                        { id: "16:45", label: "16:45–17:22 · 69 號" },
+                        { id: "17:05", label: "17:05–17:42 · 71 號" },
                       ]}
-                      note="錯過 16:45 可接 17:05。有退稅時目標約 17:30–17:45 前到 T2（估算）。"
+                      note="退稅首選 69 號，備選 71 號。抵達後立即辦理。"
                     />
                   </>
                 ),
@@ -290,21 +287,21 @@ export function DepartDay() {
                 ] : []),
                 {
                 title: "T2 稅關確認／退稅（託運前）",
-                description: "約 17:22–17:30 到站後立刻辦；確認完才報到",
+                description: outletOn ? "16:45–17:03 · 距 18:55 約 112 分" : "16:45–17:22 · 距 18:55 有 93 分",
                 detail: (
                   <>
                     <TimeNotice
                       items={[
-                        { time: "約 17:30 前", role: "要到 T2", note: "含退稅排隊與冬季緩衝（估算）" },
-                        { time: "18:55 前", role: "要到櫃位", note: "香港快運建議起飛前至少 2 小時；退稅須更早完成" },
+                        { time: "約 17:30 前", role: "要到 T2", note: "含退稅排隊與冬季緩衝" },
+                        { time: "18:55 前", role: "抵達櫃位", note: "香港快運建議起飛前至少 2 小時；退稅須更早完成" },
                       ]}
                     />
                     <TaxRefundSteps
-                      note="リファンド方式適用 2026-11-01 起購入分：店內先稅込，出國稅關確認後才退稅。"
+                      note="店內先付含稅價，離境時到海關確認退稅。"
                       steps={[
                         {
                           title: "到 T2 本館 3F（安檢前）",
-                          action: "約 17:22–17:30 到站後先辦稅關確認，不要先報到／託運。",
+                          action: "先辦稅關確認，再報到及託運。",
                         },
                         {
                           title: "稅關確認",
@@ -346,26 +343,25 @@ export function DepartDay() {
               },
                 {
                 title: "香港快運報到／託運",
-                description: "稅關確認後；起飛前至少 2 小時到櫃位",
+                description: "17:55 開始報到。18:55 前到櫃位，距截止有 60 分",
                 detail: (
                   <TimeList
                     times={[
                       "護照與機票；退稅確認完成後才託運",
-                      "成田公式：出發 2 小時以上前到空港",
+                      "19:55 截止報到及託運。",
                       "報到後再入保安檢查",
                     ]}
                   />
                 ),
-                link: { href: refs.hkexpressCheckin.href, label: "香港快運 登機手續指南" },
               },
                 {
                 title: "T2 保安檢查後補買伴手禮",
-                description: "報到入閘後；趕 20:55 前",
+                description: "先核對登機時間及閘口，有餘裕才購物",
                 detail: (
                   <>
                     <TimeNotice
                       items={[
-                        { time: "起飛登機前", role: "要補完", note: "Fa-So-La SOUVENIR T2 サテライト；安檢後、20:55 起飛前" },
+                        { time: "登機前", role: "補買", note: "Fa-So-La SOUVENIR T2 サテライト，按登機證時間到閘口。" },
                       ]}
                     />
                     <TimeList
@@ -383,9 +379,10 @@ export function DepartDay() {
                 label: "晚上",
                 items: [
                 {
+                highlight: true,
                 title: "香港快運 UO693",
                 description: "20:55 起飛",
-                detail: "成田 T2 出發，1/19 01:20（香港時間）抵香港 T1。",
+                detail: "成田 T2 出發，1/19 01:20抵香港 T1。",
               },
                 ],
               }
@@ -405,8 +402,8 @@ export function DepartDay() {
                 shop: { href: foodPlaces.funawaNakamise.mapsHref, label: "舟和 浅草 仲見世１號店" },
                 address: foodPlaces.funawaNakamise.address,
                 walk: "在金龍山浅草寺表參道仲見世，不要另繞",
-                hours: "10:00 起；約 15:00 前回到佐川取行李",
-                when: "早上若走淺草寺，約 10:00 後於參道順路買；約 15:00 前回到佐川取行李。",
+                hours: "10:00 起",
+                when: "從雷門往本堂途中買。",
               },
               {
                 id: "depart-daikokuya",
@@ -417,10 +414,9 @@ export function DepartDay() {
                 shop: { href: foodPlaces.daikokuya.mapsHref, label: "大黒家天麩羅 本店" },
                 address: foodPlaces.daikokuya.address,
                 walk: "雷門附近，步行約 1–2 分",
-                hours: "11:00 起；約 15:00 前離開浅草寺往佐川",
-                when: "11:00 後至約 15:00 回佐川取行李前。可能須排隊。",
+                hours: "11:00 起",
+                when: "午餐可能須排隊，預留取行李時間。",
                 share: [
-                  { href: refs.daikokuyaOfficial.href, label: refs.daikokuyaOfficial.title },
                   { href: refs.daikokuyaReview.href, label: refs.daikokuyaReview.title },
                 ],
               },
@@ -438,47 +434,6 @@ export function DepartDay() {
             ]}
           />
         }
-      />
-      <SourceList
-        links={[
-          refs.skylinerFares,
-          refs.skylinerTimetable,
-          refs.nexTickets,
-          refs.accessExpressFare,
-          refs.accessExpressTime,
-          refs.limousineNaritaTokyo,
-          refs.sensoji,
-          refs.sensojiHondo,
-          refs.taitoSensoji,
-          refs.mapsSensoji,
-          refs.mapsAsakusaSensojiWalk,
-          refs.mapsOyamaAsakusa,
-          refs.mapsOyamaNippori,
-          refs.mapsOyamaNarita,
-          refs.mapsOyamaSensoji,
-          refs.mapsOyamaSouth,
-          refs.mapsTokyoOyama,
-          refs.mapsTokyoNarita,
-          refs.mapsYaesuNorth,
-          refs.funawaNakamise,
-          refs.taitoNakamise,
-          refs.mapsFunawaNakamise,
-          refs.naritaT2Souvenir,
-          refs.mapsNaritaT2Souvenir,
-          refs.daikokuyaOfficial,
-          refs.daikokuyaReview,
-          refs.mapsDaikokuya,
-          refs.shisuiOutlet,
-          refs.shisuiBus,
-          refs.shisuiService,
-          refs.mapsShisuiOutlet,
-          refs.mapsOyamaYaesu,
-          refs.mapsShisuiNaritaT2,
-          refs.jtaTaxFreeRefund,
-          refs.naritaTaxRefund,
-          refs.naritaInterDep,
-          refs.hkexpressCheckin,
-        ]}
       />
     </DayPanel>
   );

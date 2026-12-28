@@ -74,10 +74,10 @@ export const foodPlaces = {
     mapsHref: mapsSearch("菓匠三全 おみやげ処せんだい1号店"),
     source: "菓匠三全公式店舗一覧",
   },
-  koha: {
-    address: "宮城郡松島町松島字浪打浜10-14",
-    mapsHref: mapsSearch("かき松島こうは 松島海岸駅前店"),
-    source: "かき松島こうは公式（松島海岸駅前2号店）",
+  matsu: {
+    address: "宮城県宮城郡松島町松島字普賢堂13-13",
+    mapsHref: mapsSearch("松島かき小屋 MATSU 宮城県宮城郡松島町松島字普賢堂13-13"),
+    source: "松島かき小屋 MATSU 公式",
   },
   chotto: {
     address: "山形県山形市蔵王温泉11-1",

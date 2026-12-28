@@ -17,11 +17,8 @@ function TicketRow({
   reminder: ResolvedTicketReminder;
   onJump: (id: DayId) => void;
 }) {
-  const { get, setStatus } = useConfirmations();
-  const { status } = get(reminder.item.confirmationId);
-  const confirmed = status === "confirmed";
-  const rejected = status === "rejected";
   const id = reminder.item.confirmationId;
+  const { get } = useConfirmations();
 
   return (
     <article className="record-check-item" data-status={status} data-ticket-id={id}>
@@ -47,37 +44,19 @@ function TicketRow({
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2">
-        {reminder.item.days.map((day) => (
-          <button
-            key={`${id}-${day.id}`}
-            type="button"
-            className="ticket-day-jump"
-            onClick={() => onJump(day.id)}
-          >
-            {dayButtonLabel(day.id, day.optional)}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label={`${reminder.label}的確認`}>
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
-          <input
-            type="checkbox"
-            checked={confirmed}
-            onChange={() => setStatus(id, confirmed ? "pending" : "confirmed")}
-            aria-label={`確認${reminder.label}`}
-          />
-          確認
-        </label>
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink">
-          <input
-            type="checkbox"
-            className="confirm-reject"
-            checked={rejected}
-            onChange={() => setStatus(id, rejected ? "pending" : "rejected")}
-            aria-label={`否決${reminder.label}`}
-          />
-          否決
-        </label>
+        {reminder.item.days.map((day) => {
+          const { status } = get(day.optional && day.id === "tokyo17" && (id === "sky" || id === "teamlab") ? id + "-tokyo17" : id);
+          return (
+            <button
+              key={`${id}-${day.id}`}
+              type="button"
+              className="ticket-day-jump"
+              onClick={() => onJump(day.id)}
+            >
+              {dayButtonLabel(day.id, day.optional)} · {status === "confirmed" ? "已確認" : status === "rejected" ? "已否決" : "待確認"}
+            </button>
+          );
+        })}
       </div>
     </article>
   );
@@ -102,7 +81,7 @@ export function TicketChecklist({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm leading-relaxed text-muted-fg">
-        按須購買／開賣時間由先到後排列。開賣時點只採用行程裡已核實的資料；沒有固定開賣日的放在「盡早確認／出發前」。狀態以本機目前日期計算。
+        在當日時間軸勾選購票紀錄，仍須到官網購票。
       </p>
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`ticket-section-${section.id}`}>
@@ -135,7 +114,7 @@ export function TicketDialog({
   };
 
   return (
-    <ModalDialog open={open} title="購票確認" onClose={onClose} maxWidth="36rem">
+    <ModalDialog open={open} title="購票提醒" onClose={onClose} maxWidth="36rem">
       <TicketChecklist open={open} onJump={jump} />
     </ModalDialog>
   );

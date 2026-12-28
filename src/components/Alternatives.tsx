@@ -6,10 +6,7 @@ import {
   useCallback,
   useContext,
   useId,
-  useLayoutEffect,
   useMemo,
-  useRef,
-  useState,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -495,7 +492,7 @@ export function VisitModePair({
     <section className="visit-mode-pair" aria-label="自行前往或報團前往">
       {remarks ? <div className="mb-5 space-y-3">{remarks}</div> : null}
       <div
-        className="visit-mode-tabs"
+        className="period-trip-tabs visit-mode-tabs"
         role="tablist"
         aria-label="自行前往或報團前往"
         onKeyDown={onTabListKeyDown}
@@ -509,7 +506,7 @@ export function VisitModePair({
               type="button"
               role="tab"
               id={tabId}
-              className="visit-mode-tab"
+              className="period-trip-tab"
               aria-selected={selected}
               aria-controls={panelId}
               tabIndex={selected ? 0 : -1}
@@ -517,7 +514,8 @@ export function VisitModePair({
               data-visit-mode={tab.mode}
               onClick={() => selectMode(tab.mode)}
             >
-              {tab.label}
+              <span className="period-trip-tab-index">{tab.mode === defaultMode ? (selected ? "已選 · 建議" : "建議") : selected ? "已選" : "備選"}</span>
+              <span className="period-trip-tab-top"><span className="period-trip-tab-name">{tab.label}</span></span>
             </button>
           );
         })}
@@ -544,9 +542,9 @@ export function PeriodTripTabs({
 }) {
   const day = useDay();
   const options = useSelectedOptions();
-  const tablistId = useId();
+  const tablistId = `trip-${day.id}-${label}`;
   const savedId = options.selectedId(day.id, label);
-  // Unknown or deleted saved ids (e.g. a removed 1/17 Harry tab) fall back to 主線.
+  // Removed choices fall back to the recommended route.
   const selectedId =
     savedId && activities.some((item) => item.props.id === savedId) ? savedId : MAIN_TRIP_TAB;
   const panelId = `${tablistId}-panel`;
@@ -576,75 +574,40 @@ export function PeriodTripTabs({
       const order = tabs.map((tab) => tab.id);
       const index = order.indexOf(selectedId);
       const current = index < 0 ? 0 : index;
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-        event.preventDefault();
-        selectTab(order[(current + 1) % order.length] ?? MAIN_TRIP_TAB);
-        return;
-      }
-      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-        event.preventDefault();
-        selectTab(order[(current + order.length - 1) % order.length] ?? MAIN_TRIP_TAB);
-        return;
-      }
-      if (event.key === "Home") {
-        event.preventDefault();
-        selectTab(order[0] ?? MAIN_TRIP_TAB);
-        return;
-      }
-      if (event.key === "End") {
-        event.preventDefault();
-        selectTab(order[order.length - 1] ?? MAIN_TRIP_TAB);
-      }
+      const next = {
+        ArrowRight: (current + 1) % order.length,
+        ArrowDown: (current + 1) % order.length,
+        ArrowLeft: (current + order.length - 1) % order.length,
+        ArrowUp: (current + order.length - 1) % order.length,
+        Home: 0,
+        End: order.length - 1,
+      }[event.key];
+      if (typeof next !== "number") return;
+      event.preventDefault();
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+      selectTab(order[next] ?? MAIN_TRIP_TAB);
     },
     [selectTab, selectedId, tabs],
   );
-
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState<"none" | "start" | "end" | "both">("none");
-
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) {
-      return;
-    }
-    const sync = () => {
-      const can = el.scrollWidth > el.clientWidth + 1;
-      const atStart = el.scrollLeft <= 1;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
-      setOverflow(!can ? "none" : atStart ? "end" : atEnd ? "start" : "both");
-    };
-    sync();
-    el.addEventListener("scroll", sync, { passive: true });
-    const observer = new ResizeObserver(sync);
-    observer.observe(el);
-    for (const child of el.children) {
-      observer.observe(child);
-    }
-    const selected = el.querySelector<HTMLElement>('[aria-selected="true"]');
-    selected?.scrollIntoView({ inline: "nearest", block: "nearest" });
-    return () => {
-      el.removeEventListener("scroll", sync);
-      observer.disconnect();
-    };
-  }, [tabs.length, selectedId]);
 
   if (activities.length === 0) {
     return null;
   }
 
   return (
-    <div className="period-trip-tabs-wrap" data-overflow={overflow}>
+    <div className="period-trip-tabs-wrap">
       <div
-        ref={scrollerRef}
         className="period-trip-tabs"
         role="tablist"
-        aria-label="主線或備選活動"
+        aria-label={`${label}行程，選一項`}
         onKeyDown={onTabListKeyDown}
       >
         {tabs.map((tab) => {
           const selected = selectedId === tab.id;
           const tabId = `${tablistId}-${tab.id}`;
-          const accessible = [selected ? "已選" : null, tab.name, tab.detail]
+          const status = selected ? (tab.id === MAIN_TRIP_TAB ? "已選 · 建議" : "已選") : tab.id === MAIN_TRIP_TAB ? "建議" : "備選";
+          const detail = tab.detail === tab.name ? "" : tab.detail;
+          const accessible = [status, tab.name, detail]
             .filter(Boolean)
             .join("，");
           return (
@@ -662,10 +625,11 @@ export function PeriodTripTabs({
               data-trip-tab={tab.id}
               onClick={() => selectTab(tab.id)}
             >
+              <span className="period-trip-tab-index">{status}</span>
               <span className="period-trip-tab-top">
                 <span className="period-trip-tab-name">{markStations(tab.name)}</span>
               </span>
-              {tab.detail ? <span className="period-trip-tab-detail">{markStations(tab.detail)}</span> : null}
+              {detail ? <span className="period-trip-tab-detail">{markStations(detail)}</span> : null}
             </button>
           );
         })}
@@ -686,7 +650,6 @@ export function PeriodReminders({
   }
   return (
     <section className="period-reminders" aria-label={`${label}交通與條件提醒`}>
-      <h4 className="period-addon-heading">交通／條件提醒</h4>
       <AlternativeSlotContext.Provider value={label}>
         <AlternativeChoiceContext.Provider value={false}>
           <div className="space-y-5">
@@ -727,9 +690,7 @@ export function PeriodSupplements({
   if (blocks.length === 0) {
     return null;
   }
-  return (
-    <section className="period-supplements" aria-label={`${label}補充`}>
-      <h4 className="period-addon-heading">補充</h4>
+  const choices = (
       <AlternativeSlotContext.Provider value={label}>
         <AlternativeChoiceContext.Provider value={hasActivity}>
           <div className="space-y-5">
@@ -739,6 +700,14 @@ export function PeriodSupplements({
           </div>
         </AlternativeChoiceContext.Provider>
       </AlternativeSlotContext.Provider>
+  );
+  return (
+    <section className="period-supplements" aria-label={label + "備選"}>
+      {hasActivity ? (
+        <><h4 className="period-addon-heading">附近餐廳</h4>{choices}</>
+      ) : (
+        <details><summary className="period-addon-heading cursor-pointer">其他備選</summary>{choices}</details>
+      )}
     </section>
   );
 }
@@ -766,11 +735,14 @@ export function PeriodAddonSections({
   const panelKey = tripTakes ? (trip.selectedId ?? "trip") : "__main__";
   return (
     <>
+      <PeriodReminders label={label} />
       {tripOrMain ? (
         <AlternativeSlotContext.Provider value={label}>
           <AlternativeChoiceContext.Provider value={false}>
             <TabPanelMotion
               activeKey={panelKey}
+              id={trip.activities.length ? `trip-${day.id}-${label}-panel` : undefined}
+              aria-labelledby={trip.activities.length ? `trip-${day.id}-${label}-${panelKey}` : undefined}
               className={tripTakes ? "period-trip-panel trip-options-stack" : "period-trip-panel"}
               role={trip.activities.length > 0 ? "tabpanel" : undefined}
               data-trip-tab={tripTakes ? trip.selectedId ?? undefined : trip.activities.length > 0 ? MAIN_TRIP_TAB : undefined}
@@ -791,7 +763,6 @@ export function PeriodAddonSections({
           showTabs={visit.isFirstPeriod}
         />
       ) : null}
-      <PeriodReminders label={label} />
       <PeriodFoods period={label} items={addon?.foods ?? []} dayStops={dayStops} />
       <PeriodSupplements label={label} excludeTripActivities={trip.activities.length > 0} />
     </>

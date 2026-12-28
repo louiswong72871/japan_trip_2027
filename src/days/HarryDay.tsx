@@ -1,7 +1,11 @@
+import { StudioPrep, StudioRoute } from "./StudioRoute";
+import { CopyName } from "../components/CopyName";
+import { TicketConfirmation } from "../components/TicketMark";
+import { tokyoReturn, towerReturn } from "./oyamaReturns";
+import { useSelectedOptions } from "../hooks/useSelectedOptions";
 import { AlternativeActivity, AlternativeSlots, DaySchedule } from "../components/Alternatives";
 import { MustBuy } from "../components/MustBuy";
 import { DayPanel } from "../components/DayPanel";
-import { SourceList } from "../components/SourceList";
 import { TextLink } from "../components/TextLink";
 import { TimeList } from "../components/TimeList";
 import { TimeNotice } from "../components/TimeNotice";
@@ -16,85 +20,29 @@ import { foodPhotos } from "../data/foodPhotos";
 const day = days[6];
 
 export function HarryDay() {
+  const afternoon = useSelectedOptions().selectedId(day.id, "下午");
+  const fromTower = afternoon === "harry-afternoon-tokyo-tower";
+  const fromKitte = afternoon === "harry-afternoon-kitte";
+  const origin = fromTower ? "東京鐵塔" : fromKitte ? "東京駅" : "渋谷駅";
+  const toTokyo = fromTower ? "步行約 15 分至浜松町，乘 JR 山手線 3 站至東京（約 6–10 分）。" : fromKitte ? "由 KITTE 步行至東京駅。" : "渋谷乘 JR 山手線 11 站至東京。";
   return (
     <DayPanel day={day}>
       <DaySchedule
         alternatives={
           <AlternativeSlots
             mainTabLabels={{
-              早上: "哈利波特",
               下午: "轉往渋谷",
               晚上: "SHIBUYA SKY",
             }}
             mainTabDetails={{
-              早上: "スタジオツアー東京（豊島園／練馬）",
-              下午: "豊島園至渋谷，接晚上 SKY",
-              晚上: "SHIBUYA SKY",
+              下午: "由豊島園出發",
+              晚上: "最終入場 21:20",
             }}
             mainTabImages={{
-              早上: supportPhotos.toshimaen,
               下午: supportPhotos.shibuyaSky,
               晚上: supportPhotos.shibuyaSky,
             }}
             supplements={[
-              {
-                label: "早上",
-                children: (
-                  <>
-                    <AlternativeActivity kind="trip" id="harry-morning-standard-17" tabLabel="1/17 Standard" tabDetail="スタジオツアー東京（豊島園／練馬）" tabImage={supportPhotos.toshimaen} title="改 1/17 上午同一官方 Standard 場">
-                      <Timeline
-                        items={[
-                          {
-                            kind: "transport",
-                            title: "由大山住宿出發",
-                            description: "約 08:00–08:15（估算）",
-                            mustPay: mustPayItem("harry", "main", "大山至豊島園（IC）"),
-                            detail: (
-                              <TimeList
-                                times={[
-                                  "趕 09:00–11:00 入場帶",
-                                  "南口步行約 3 分，東武東上線至池袋再轉西武至豊島園",
-                                  "門到門約 35–45 分（估算）",
-                                  "西武段不在 Tokyo Subway Ticket 內",
-                                  "不要帶大型或多件行李入館；大箱先留在住宿",
-                                ]}
-                              />
-                            ),
-                            link: { href: refs.mapsOyamaStudio.href, label: "Google 地圖：大山駅至影城" },
-                          },
-                          {
-                            kind: "transport",
-                            title: "豊島園駅步行至影城",
-                            description: "約 2 分",
-                            link: { href: refs.mapsIkebukuroStudio.href, label: "Google 地圖：池袋駅至影城" },
-                          },
-                          {
-                            title: "入場參觀",
-                            description: "09:00–11:00 入場帶",
-                            mustPay: mustPayItem("harry", "main", "哈利波特影城 Standard（大人）"),
-                            detail: (
-                              <>
-                                <TimeNotice
-                                  items={[
-                                    { time: "提前 1 小時", role: "入館", note: "第一輪為 30 分前" },
-                                  ]}
-                                />
-                                <TimeList
-                                  times={[
-                                    "依入場日浮動，先日曆哪天較便宜還有位",
-                                    "參觀約 3–4 小時",
-                                    "票不可退，改期手續費 1,500 日圓",
-                                  ]}
-                                />
-                              </>
-                            ),
-                          },
-                        ]}
-                      />
-                    </AlternativeActivity>
-                  </>
-                ),
-              },
               {
                 label: "下午",
                 children: (
@@ -104,20 +52,20 @@ export function HarryDay() {
                         items={[
                           {
                             kind: "transport",
-                            title: "由豊島園出發往浜松町／東京鐵塔",
-                            description: "門到門約 55–70 分（估算）",
+                            title: "東京鐵塔",
+                            description: "豊島園出發 · 約 55–70 分",
                             detail: (
                               <TimeList
                                 times={[
                                   "須較早入場帶（約 09:00）並約 3–4 小時內結束；11:00 入場帶再接鐵塔會偏趕",
-                                  "西武／都營至池袋或適當轉乘後，JR 山手線至浜松町，北口徒歩約 15 分",
+                                  "豊島園搭西武各停至池袋（6 站，IC ¥207），轉 JR 山手線外回往上野，在浜松町北口下車步行約 15 分",
                                 ]}
                               />
                             ),
                             link: { href: refs.mapsStudioTokyoTower.href, label: "Google 地圖：影城至東京鐵塔" },
                           },
                           {
-                            title: "増上寺／芝公園（順路）",
+                            title: "増上寺／芝公園",
                             description: "大殿現行 6:00–17:30",
                             price: "境內免費；堂內另計",
                             detail: (
@@ -133,6 +81,7 @@ export function HarryDay() {
                             ),
                           },
                           {
+                            highlight: true,
                             title: "東京鐵塔 Main Deck",
                             image: supportPhotos.tokyoTower,
                             description: "9:00–23:00；最終入場 22:30",
@@ -144,12 +93,10 @@ export function HarryDay() {
                                     票種見
                                     <TextLink href={refs.tokyoTowerFees.href}>公式料金・營業時間</TextLink>
                                   </>,
-                                  "若晚上仍看 SKY：建議 15:30 前離開鐵塔往渋谷",
-                                  "若晚上改丸の内／ILLUMILIA：JR 浜松町至東京約 6–10 分再接燈飾",
                                 ]}
                               />
                             ),
-                            link: { href: refs.mapsTokyoTowerSky.href, label: "Google 地圖：東京鐵塔至 SHIBUYA SKY" },
+                            link: { href: refs.tokyoTowerFees.href, label: "東京鐵塔票價" },
                           },
                         ]}
                       />
@@ -159,8 +106,8 @@ export function HarryDay() {
                         items={[
                           {
                             kind: "transport",
-                            title: "由豊島園往東京駅 KITTE",
-                            description: "門到門約 45–60 分（估算）",
+                            title: "東京駅",
+                            description: "豊島園出發 · 約 45–60 分",
                             detail: (
                               <>
                                 <TimeNotice
@@ -170,8 +117,7 @@ export function HarryDay() {
                                 />
                                 <TimeList
                                   times={[
-                                    "參觀約 3–4 小時後出發",
-                                    "之後可接晚上丸の内燈飾或 ILLUMILIA；若仍要 SKY 則東京駅至渋谷再對時刻",
+                                    "豊島園搭西武各停至池袋（6 站，IC ¥207），轉丸ノ內線往荻窪，東京駅下車（約 16 分，IC ¥209），循丸之內南口往 KITTE。",
                                   ]}
                                 />
                               </>
@@ -179,6 +125,7 @@ export function HarryDay() {
                             link: { href: refs.mapsStudioKitte.href, label: "Google 地圖：影城至 KITTEガーデン" },
                           },
                           {
+                            highlight: true,
                             title: "KITTEガーデン",
                             image: supportPhotos.kitteGarden,
                             description: "週六 11:00–22:00",
@@ -202,13 +149,13 @@ export function HarryDay() {
                 label: "晚上",
                 children: (
                   <>
-                    <AlternativeActivity kind="trip" id="harry-evening-marunouchi" tabLabel="丸の内燈飾" tabDetail="丸の内" tabImage={supportPhotos.marunouchi} title="改看丸の内燈飾（與 1/15 同一晚間備選）">
+                    <AlternativeActivity kind="trip" id="harry-evening-marunouchi" tabLabel="丸の内燈飾" tabDetail="丸の内" tabImage={supportPhotos.marunouchi} title="改看丸の内燈飾">
                       <Timeline
                         items={[
                           {
                             kind: "transport",
-                            title: "由豊島園、渋谷或大山前往東京駅丸の内",
-                            description: "16:00–23:00",
+                            title: "丸の内仲通り",
+                            description: origin + "出發 · 點燈 16:00–23:00",
                             price: "免費",
                             detail: (
                               <>
@@ -220,17 +167,14 @@ export function HarryDay() {
                                 <TimeList
                                   times={[
                                     "丸の内仲通り點至 2027-02-14",
-                                    "若下午在 KITTE／東京駅：步行接仲通り",
-                                    "若下午在東京鐵塔：JR 浜松町至東京約 6–10 分",
-                                    "若人已在渋谷：轉往東京駅",
-                                    "若已回大山：東武東上線至池袋轉丸ノ內線至東京；車上約 29–30 分，IC 370 日圓；門到門另加步行（估算）",
-                                    "看完後由東京駅丸ノ內線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）；車上約 29–30 分，IC 370 日圓。南口步行約 3 分。現行末班一例：東京駅 00:13 丸ノ內線池袋行，池袋轉 00:35 東武普通，00:40 到大山（駅探 2026-12-04）。",
+                                    toTokyo + "從丸の内南口步行約 1 分。",
                                   ]}
                                 />
                               </>
                             ),
-                            link: { href: refs.mapsShibuyaMarunouchi.href, label: "Google 地圖：SHIBUYA SKY 至丸の内" },
+                            link: { href: refs.mapsNakadori.href, label: "丸の内仲通り" },
                           },
+                          tokyoReturn,
                         ]}
                       />
                       <p className="mt-3 text-base">
@@ -246,8 +190,8 @@ export function HarryDay() {
                         items={[
                           {
                             kind: "transport",
-                            title: "由豊島園、渋谷、鐵塔或大山往日本橋さくら通り",
-                            description: "16:30–23:30",
+                            title: "日本橋さくら通り",
+                            description: origin + "出發 · 點燈 16:30–23:30",
                             detail: (
                               <TimeList
                                 times={[
@@ -255,13 +199,13 @@ export function HarryDay() {
                                     <TextLink href={refs.tokyoIllumilia.href}>TOKYO ILLUMILIA</TextLink>
                                     點至 2027-02-14；16:30–23:30（現行）
                                   </>,
-                                  "東京駅八重洲側或日本橋駅步行",
-                                  "看完後由東京駅丸ノ內線至池袋，轉東武東上線普通至大山。現行末班一例：東京駅 00:13 開、00:40 到大山。",
+                                  toTokyo + "從八重洲口步行。",
                                 ]}
                               />
                             ),
                             link: { href: refs.mapsIllumilia.href, label: "Google 地圖：TOKYO ILLUMILIA" },
                           },
+                          tokyoReturn,
                         ]}
                       />
                     </AlternativeActivity>
@@ -270,8 +214,8 @@ export function HarryDay() {
                         items={[
                           {
                             kind: "transport",
-                            title: "由豊島園、渋谷或大山往東京鐵塔",
-                            description: "Main Deck 開至 23:00；最終入場 22:30",
+                            title: "東京鐵塔夜景",
+                            description: (fromTower ? "" : origin + "出發 · ") + "Main Deck 至 23:00，最終入場 22:30",
                             price: "大人 1,500 日圓（現行）",
                             detail: (
                               <>
@@ -286,16 +230,14 @@ export function HarryDay() {
                                       票種見
                                       <TextLink href={refs.tokyoTowerFees.href}>公式料金・營業時間</TextLink>
                                     </>,
-                                    "若下午已在港區：續登夜景",
-                                    "若在渋谷：JR／地鐵至浜松町或神谷町再徒歩",
-                                    "若在大山：東武至池袋轉 JR 山手線至浜松町，北口徒歩約 15 分",
-                                    "回程須趕上池袋現行普通末班約 00:35",
+                                    fromTower ? "在塔內續看夜景。" : "JR 山手線 " + (fromKitte ? "3" : "8") + " 站至浜松町，北口步行約 15 分。",
                                   ]}
                                 />
                               </>
                             ),
-                            link: { href: refs.mapsStudioTokyoTower.href, label: "Google 地圖：影城至東京鐵塔" },
+                            link: { href: refs.tokyoTowerFees.href, label: "東京鐵塔票價" },
                           },
+                          towerReturn,
                         ]}
                       />
                     </AlternativeActivity>
@@ -312,68 +254,73 @@ export function HarryDay() {
                 label: "早上",
                 items: [
                 {
-                title: "由大山住宿出發",
-                description: "約 08:00–08:15（估算）",
+                title: "哈利波特影城 · 前一晚準備",
+                description: "預留 10 分核對電子票場次（待確認）",
+                detail: <><TicketConfirmation id="harry" /><StudioPrep /></>,
+              },
+              {
+                kind: "transport",
+                title: "大山住宿 → 池袋轉西武 → 豊島園",
+                description: "門到門預留約 60 分 · 每人單程 IC ¥364",
                 mustPay: mustPayItem("harry", "main", "大山至豊島園（IC）"),
-                detail: (
-                  <TimeList
-                    times={[
-                      "趕 09:00–11:00 入場帶",
-                      "南口步行約 3 分，東武東上線至池袋再轉西武至豊島園",
-                      "門到門約 35–45 分（估算）",
-                      "西武段不在 Tokyo Subway Ticket 內",
-                      "不要帶大型或多件行李入館；大箱先留在住宿",
-                      "戶外 locker 開口約 350×930×555mm，大行李箱不一定放得進",
-                    ]}
-                  />
-                ),
+                detail: <StudioRoute />,
                 link: { href: refs.mapsOyamaStudio.href, label: "Google 地圖：大山駅至影城" },
               },
                 {
-                title: "豊島園駅步行至影城",
-                description: "約 2 分",
-                detail: "出駅後徒步約 2 分。",
+                kind: "transport",
+                title: "哈利波特影城",
+                description: "出示電子票，寄物及安檢。勿帶外食。",
+                detail: <TimeList times={[
+                  <>面向入口左側，安檢前用<TextLink href={refs.studioFacilities.href}>戶外寄物櫃</TextLink>。L 櫃 ¥700，只收 100 日圓硬幣。</>,
+                  "安檢後右側有室內 XL 櫃，¥1,000，可用交通 IC 卡。空位以現場為準。",
+                ]} />,
                 link: { href: refs.mapsIkebukuroStudio.href, label: "Google 地圖：池袋駅至影城" },
               },
                 {
-                title: "入場參觀",
-                description: "09:00–11:00 入場帶",
+                highlight: true,
+                title: "主商店試袍 → 按票面時間入場參觀",
+                description: "參觀 3–4 小時，另留午餐 40 分、購物 20 分",
                 mustPay: mustPayItem("harry", "main", "哈利波特影城 Standard（大人）"),
-                detail: (
-                  <>
-                    <TimeNotice
-                      items={[
-                        { time: "提前 1 小時", role: "入館", note: "第一輪為 30 分前" },
-                      ]}
-                    />
-                    <TimeList
-                      times={[
-                        "依入場日浮動，先日曆",
-                        "參觀約 3–4 小時（官方建議；館內不限時）；連店＋餐可以更長",
-                        <>
-                          <TextLink href={refs.studioMagicalWinter.href}>マジカルウィンター</TextLink>
-                          會期至 2027-01-11；1/16 不在會期，為一般 Standard 參觀
-                        </>,
-                        "票不可退，改期手續費 1,500 日圓",
-                        "結束後轉下午主線往渋谷，或改下午備選",
-                      ]}
-                    />
-                  </>
-                ),
+                detail: <>要穿袍拍照，先試<TextLink href="https://www.wbstudiotour.jp/goods-guide/">學院袍和魔杖</TextLink>。刻名先問取貨時間。</>,
               },
-                {
-                title: "Studio Tour Shop／Railway Shop",
-                description: "參觀結束前",
-                price: "官方導覽手冊當日 2,500 日圓",
-                detail: (
-                  <TimeList
-                    times={[
-                      "持票者才能入園內商店",
-                      "Studio Shop 有東京限定商品；Railway Shop 在 9¾ 月台，賣 Hogwarts Express 限定品",
-                      "商店時刻跟影城開放時間",
-                    ]}
-                  />
-                ),
+              {
+                title: "大禮堂 → 移動樓梯 → 禁忌森林",
+                description: "必做 · 拍移動肖像和魁地奇應援，免費下載影片。到禁忌森林施展護法咒。",
+                detail: <TextLink href="https://www.wbstudiotour.jp/visit-guide/">官方參觀路線</TextLink>,
+              },
+              {
+                highlight: true,
+                title: "9¾ 月台 → Railway Shop",
+                description: "中段 · 與霍格華茲特快列車合照",
+                detail: <TimeNotice items={[{ time: "離開月台前", role: "買特快列車限定紀念品", note: "離開後不能折返 Railway Shop。" }]} />,
+              },
+              {
+                title: "Backlot Café → Butterbeer Bar",
+                description: "中段 · 預留約 40 分午餐",
+                detail: <div className="food-banner">
+                  <p><CopyName name="グリフィンドールプレート" />（葛來分多烤牛肉餐）¥3,200</p>
+                  <p><CopyName name="バタービール" />（無酒精奶油啤酒）¥1,280</p>
+                  <div className="food-details">
+                    <p>在酒吧旁沖洗<TextLink href="https://www.wbstudiotour.jp/butterbeer/">紀念杯</TextLink>，裝袋帶走。</p>
+                    <p>餐牌參考價 · 1/16 供應待確認 · <TextLink href="https://www.wbstudiotour.jp/the-experience/fooddrink/">官方餐牌</TextLink></p>
+                  </div>
+                </div>,
+              },
+              {
+                highlight: true,
+                title: "魔法部 → 斜角巷",
+                description: "必做 · 在魔法部壁爐拍飛路粉短片。飛天掃帚另購 ¥5,500。",
+                detail: <TextLink href="https://www.wbstudiotour.jp/ticket-information/price/">體驗收費</TextLink>,
+              },
+              {
+                title: "主商店買手信",
+                image: foodPhotos.studioTourShop,
+                description: "離館前 · 預留 20 分，取回刻名商品及寄物",
+                price: "官方導覽手冊 ¥2,500",
+                detail: <>
+                  <p>自用選刻名學院筆記本，分送手信選 <CopyName name="蛙チョコ" /> 或 <CopyName name="百味ビーンズ" />。</p>
+                  <p><TextLink href="https://www.wbstudiotour.jp/the-experience/retail/">商店資料</TextLink> · <TextLink href="https://www.wbstudiotour.jp/how-to-food-souvenir/">商品款式</TextLink></p>
+                </>,
               },
                 ],
               },
@@ -382,14 +329,14 @@ export function HarryDay() {
                 items: [
                 {
                 kind: "transport",
-                title: "影城結束後往渋谷",
-                description: "門到門約 40–55 分（估算）",
+                title: "渋谷駅",
+                description: "影城出發 · 約 40–55 分",
                 detail: (
                   <TimeList
                     times={[
-                      "參觀約 3–4 小時；09:00 入場帶約 12:00–13:00 可出發（估算）",
-                      "豊島園駅至渋谷：西武／都營轉乘後至渋谷",
-                      "亦可先回大山休息再出發晚上 SKY",
+                      "連午餐及購物，09:00 場約 13:00–14:00 離場，11:00 場約 15:00–16:00 離場。",
+                      "步行 2 分回豊島園駅，搭西武各停至池袋（6 站，IC ¥207）。出閘轉副都心線往渋谷，急行約 12 分。",
+                      "已訂 SKY 就從入場時間倒推至少 70 分離開影城。",
                     ]}
                   />
                 ),
@@ -400,15 +347,23 @@ export function HarryDay() {
               {
                 label: "晚上",
                 items: [
+                ...(fromTower || fromKitte ? [{
+                  title: "渋谷駅",
+                  description: fromTower ? "建議 15:30 前離開，步行約 15 分至浜松町，乘 JR 山手線 8 站" : "東京駅乘 JR 山手線 11 站",
+                  link: { href: fromTower ? refs.mapsTokyoTowerSky.href : refs.mapsTokyoSky.href, label: origin + "至 SHIBUYA SKY" },
+                }] : []),
                 {
+                highlight: true,
                 title: "SHIBUYA SKY",
+                guideTime: "按預約",
                 image: supportPhotos.shibuyaSky,
-                description: "15:00 後時段",
+                description: fromTower || fromKitte ? "按預約時間入場，場次待確認" : "影城 09:00 場建議訂 15:30 後，11:00 場訂 17:30 後（場次待確認）。",
                 ticket: {
+                  confirmationId: "sky",
                   price: "¥3,400",
                   hours: "10:00–22:30（最終入場 21:20）",
                   location: "渋谷スクランブルスクエア",
-                  sale: "2027-01-02 00:00（日本時間）開賣 1/16 票；前一日可免費取消",
+                  sale: "2027-01-02 00:00開賣 1/16 票",
                   link: { href: refs.skyTickets.href, label: "日時指定券" },
                 },
                 detail: (
@@ -428,18 +383,18 @@ export function HarryDay() {
                     />
                   </>
                 ),
-                link: { href: refs.mapsStudioSky.href, label: "Google 地圖：影城至 SHIBUYA SKY" },
+                link: { href: refs.skyTickets.href, label: "日時指定券" },
               },
                 {
                 kind: "transport",
                 title: "回大山",
-                description: "SKY 或晚餐後；現行池袋普通末班 00:35",
+                description: "SKY 或晚餐後回程 · 池袋普通車末班現為 00:35",
                 detail: (
                   <TimeList
                     times={[
                       "渋谷駅乘東京メトロ副都心線或JR山手線至池袋，轉東武東上線普通至大山（急行、快速、川越特急、準急都不停大山）",
                       "南口步行約 3 分",
-                      "現行末班一例：渋谷 00:08 副都心線池袋行，池袋 00:24 到、00:35 東武普通，00:40 到大山（Yahoo!乗換案内，2027-01-16 終電指定，查閲 2026-12-05）。",
+                      "末班接駁 00:08–00:24 渋谷至池袋（副都心線）· 轉乘 11 分 · 00:35–00:40 東武普通至大山。",
                     ]}
                   />
                 ),
@@ -454,17 +409,6 @@ export function HarryDay() {
           <MustBuy
             items={[
               {
-                id: "harry-studio-shop",
-                kind: "goods",
-                periods: ["早上"],
-                item: "影城限定商品／官方導覽手冊",
-                image: foodPhotos.studioTourShop,
-                shop: { href: refs.mapsIkebukuroStudio.href, label: "Studio Tour Shop／Railway Shop" },
-                walk: "在影城園內，持票者才能入；Railway Shop 在 9¾ 月台",
-                hours: "跟影城開放時間",
-                price: "官方導覽手冊當日 2,500 日圓",
-              },
-              {
                 id: "harry-matsue-sushi",
                 kind: "restaurant",
                 periods: ["晚上"],
@@ -474,39 +418,11 @@ export function HarryDay() {
                 address: foodPlaces.matsueScsq.address,
                 walk: "同棟 12F，SHIBUYA SKY 結束後",
                 hours: "17:00 起；フード LO 21:30；不定休，準施設",
-                when: "15:00 後時段看完 SKY，晚餐 17:00 起。",
-                share: [{ href: refs.matsueScsq.href, label: refs.matsueScsq.title }],
+                when: "按 SKY 離場時間訂位。",
               },
             ]}
           />
         }
-      />
-      <SourceList
-        links={[
-          refs.studioTickets,
-          refs.studioHours,
-          refs.studioLocation,
-          refs.studioArrival,
-          refs.kkdayHP,
-          refs.klookHP,
-          refs.mapsOyamaStudio,
-          refs.mapsIkebukuroStudio,
-          refs.skyTickets,
-          refs.mapsStudioSky,
-          refs.mapsShibuyaOyama,
-          refs.yahooShibuyaOyamaLast,
-          refs.ekitanTokyoOyamaLast,
-          refs.mapsShibuyaMarunouchi,
-          refs.mapsOyamaMarunouchi,
-          refs.mapsNakadori,
-          refs.kitteGarden,
-          refs.mapsKitteGarden,
-          refs.marunouchiIllumi,
-          refs.studioShop,
-          refs.studioFacilities,
-          refs.matsueScsq,
-          refs.mapsMatsueScsq,
-        ]}
       />
     </DayPanel>
   );

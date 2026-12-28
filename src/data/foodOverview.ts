@@ -24,7 +24,7 @@ export type FoodOverviewItem = {
 };
 
 export type FoodOverviewGroup = {
-  id: "sendai" | "tokyo";
+  id: string;
   label: string;
   items: FoodOverviewItem[];
 };
@@ -36,7 +36,7 @@ export type FoodOverviewGroup = {
 export const foodOverviewGroups: FoodOverviewGroup[] = [
   {
     id: "sendai",
-    label: "仙台",
+    label: "仙台駅內",
     items: [
       {
         id: "zunda-komichi",
@@ -44,24 +44,6 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         location: foodPlaces.zundaKomichi.address,
         mustEat: "ずんだシェイク",
         image: foodPhotos.zundaMochi,
-        dayId: "arrive",
-        days: [{ dayId: "arrive", date: "1/10" }],
-      },
-      {
-        id: "abe-honten",
-        shop: "阿部蒲鉾店本店",
-        location: foodPlaces.abeHonten.address,
-        mustEat: "笹かま／ひょうたん揚げ",
-        image: foodPhotos.sasaKamaboko,
-        dayId: "arrive",
-        days: [{ dayId: "arrive", date: "1/10" }],
-      },
-      {
-        id: "aji-tasuke",
-        shop: "味太助本店",
-        location: foodPlaces.ajiTasuke.address,
-        mustEat: "厚切牛舌定食",
-        image: foodPhotos.sendaiGyutan,
         dayId: "arrive",
         days: [{ dayId: "arrive", date: "1/10" }],
       },
@@ -89,69 +71,12 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
           { dayId: "fox", date: "1/12" },
         ],
       },
-      {
-        id: "kisuke",
-        shop: "味の牛たん喜助 駅前中央本店",
-        location: foodPlaces.kisukeEkimae.address,
-        mustEat: "牛たん焼定食",
-        image: foodPhotos.kisukeGyutan,
-        dayId: "arrive",
-        days: [{ dayId: "arrive", date: "1/10", alternative: true }],
-      },
-      {
-        id: "tanno",
-        shop: "丹野こんにゃく エスパル山形店",
-        location: foodPlaces.spalTanno.address,
-        mustEat: "玉こんにゃく",
-        image: foodPhotos.tamaKonnyaku,
-        dayId: "ginzan",
-        days: [{ dayId: "ginzan", date: "1/11" }],
-      },
-      {
-        id: "izunohana",
-        shop: "伊豆の華",
-        location: foodPlaces.izunohana.address,
-        mustEat: "揚げ茄子おろしそば／蕎麦ソフト",
-        image: foodPhotos.oroshiSoba,
-        dayId: "ginzan",
-        days: [{ dayId: "ginzan", date: "1/11" }],
-      },
-      {
-        id: "edoya",
-        shop: "おみやげの店 江戸屋",
-        location: foodPlaces.edoya.address,
-        mustEat: "胡桃餅菓子／山形漬物",
-        image: foodPhotos.kurumiMochi,
-        dayId: "ginzan",
-        days: [{ dayId: "ginzan", date: "1/11" }],
-      },
-      {
-        id: "rikyu",
-        shop: "牛たん炭焼 利久 西口本店",
-        location: foodPlaces.rikyuNishiguchi.address,
-        mustEat: "炭焼牛たん／極定食",
-        image: foodPhotos.rikyuGyutan,
-        dayId: "ginzan",
-        days: [{ dayId: "ginzan", date: "1/11" }],
-      },
-      {
-        id: "serisoan",
-        shop: "せり草庵",
-        location: foodPlaces.serisoan.address,
-        mustEat: "合鴨仙台せり鍋",
-        image: foodPhotos.seriNabe,
-        dayId: "fox",
-        days: [{ dayId: "fox", date: "1/12" }],
-      },
-      {
-        id: "kaku",
-        shop: "牛たん料理 閣 ブランドーム本店",
-        location: foodPlaces.kakuBrandome.address,
-        mustEat: "たんタタキ",
-        image: foodPhotos.kakuEntrance,
-        dayId: "fox",
-        days: [{ dayId: "fox", date: "1/12", alternative: true }],
-      },
+    ],
+  },
+  {
+    id: "west",
+    label: "仙台駅西口",
+    items: [
       {
         id: "zenjiro",
         shop: "たんや善治郎 仙台駅前本店",
@@ -166,26 +91,106 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         ],
       },
       {
-        id: "chotto",
-        shop: "蔵王カフェ＆バル Chotto",
-        location: foodPlaces.chotto.address,
-        dayId: "juhyo",
-        days: [{ dayId: "juhyo", date: "1/13" }],
+        id: "rikyu",
+        shop: "牛たん炭焼 利久 西口本店",
+        location: foodPlaces.rikyuNishiguchi.address,
+        mustEat: "炭焼牛たん／極定食",
+        image: foodPhotos.rikyuGyutan,
+        dayId: "ginzan",
+        days: [{ dayId: "ginzan", date: "1/11" }],
       },
       {
-        id: "kawaraya",
-        shop: "すのこの湯 かわらや",
-        image: foodPhotos.kawarayaExterior,
-        location: foodPlaces.kawaraya.address,
-        dayId: "juhyo",
-        days: [{ dayId: "juhyo", date: "1/13", alternative: true }],
+        id: "kisuke",
+        shop: "味の牛たん喜助 駅前中央本店",
+        location: foodPlaces.kisukeEkimae.address,
+        mustEat: "牛たん焼定食",
+        image: foodPhotos.kisukeGyutan,
+        dayId: "arrive",
+        days: [{ dayId: "arrive", date: "1/10", alternative: true }],
       },
       {
-        id: "koha",
-        shop: "かき松島こうは 松島海岸駅前店",
-        location: foodPlaces.koha.address,
-        mustEat: "生蠔／烤蠔",
-        image: foodPhotos.yakiGaki,
+        id: "serisoan",
+        shop: "せり草庵",
+        location: foodPlaces.serisoan.address,
+        mustEat: "合鴨仙台せり鍋",
+        image: foodPhotos.seriNabe,
+        dayId: "fox",
+        days: [{ dayId: "fox", date: "1/12" }],
+      },
+    ],
+  },
+  {
+    id: "ichibancho",
+    label: "クリスロード・一番町",
+    items: [
+      {
+        id: "abe-honten",
+        shop: "阿部蒲鉾店本店",
+        location: foodPlaces.abeHonten.address,
+        mustEat: "笹かま／ひょうたん揚げ",
+        image: foodPhotos.sasaKamaboko,
+        dayId: "arrive",
+        days: [{ dayId: "arrive", date: "1/10" }],
+      },
+      {
+        id: "aji-tasuke",
+        shop: "味太助本店",
+        location: foodPlaces.ajiTasuke.address,
+        mustEat: "厚切牛舌定食",
+        image: foodPhotos.sendaiGyutan,
+        dayId: "arrive",
+        days: [{ dayId: "arrive", date: "1/10" }],
+      },
+      {
+        id: "kaku",
+        shop: "牛たん料理 閣 ブランドーム本店",
+        location: foodPlaces.kakuBrandome.address,
+        mustEat: "たんタタキ",
+        image: foodPhotos.kakuEntrance,
+        dayId: "fox",
+        days: [{ dayId: "fox", date: "1/12", alternative: true }],
+      },
+    ],
+  },
+  {
+    id: "yamagata",
+    label: "山形駅",
+    items: [
+      {
+        id: "tanno",
+        shop: "丹野こんにゃく エスパル山形店",
+        location: foodPlaces.spalTanno.address,
+        mustEat: "玉こんにゃく",
+        image: foodPhotos.tamaKonnyaku,
+        dayId: "ginzan",
+        days: [{ dayId: "ginzan", date: "1/11" }],
+      },
+    ],
+  },
+  {
+    id: "ginzan",
+    label: "銀山溫泉",
+    items: [
+      {
+        id: "edoya",
+        shop: "おみやげの店 江戸屋",
+        location: foodPlaces.edoya.address,
+        mustEat: "胡桃餅菓子／山形漬物",
+        image: foodPhotos.kurumiMochi,
+        dayId: "ginzan",
+        days: [{ dayId: "ginzan", date: "1/11" }],
+      },
+    ],
+  },
+  {
+    id: "matsushima",
+    label: "松島海岸",
+    items: [
+      {
+        id: "matsu",
+        shop: "松島かき小屋 MATSU",
+        location: foodPlaces.matsu.address,
+        mustEat: "牡蠣食べ放題",
         dayId: "fox",
         days: [{ dayId: "fox", date: "1/12" }],
       },
@@ -210,8 +215,29 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
     ],
   },
   {
+    id: "zao",
+    label: "藏王溫泉",
+    items: [
+      {
+        id: "chotto",
+        shop: "蔵王カフェ＆バル Chotto",
+        location: foodPlaces.chotto.address,
+        dayId: "juhyo",
+        days: [{ dayId: "juhyo", date: "1/13" }],
+      },
+      {
+        id: "kawaraya",
+        shop: "すのこの湯 かわらや",
+        image: foodPhotos.kawarayaExterior,
+        location: foodPlaces.kawaraya.address,
+        dayId: "juhyo",
+        days: [{ dayId: "juhyo", date: "1/13", alternative: true }],
+      },
+    ],
+  },
+  {
     id: "tokyo",
-    label: "東京",
+    label: "東京駅",
     items: [
       {
         id: "maisen",
@@ -222,6 +248,20 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         dayId: "tokyo",
         days: [{ dayId: "tokyo", date: "1/15" }],
       },
+    ],
+  },
+  {
+    id: "studio",
+    label: "哈利波特影城",
+    items: [
+      { id: "backlot", shop: "Backlot Café", location: "影城中段", mustEat: "グリフィンドールプレート", dayId: "harry", days: [{ dayId: "harry", date: "1/16" }] },
+      { id: "butterbeer", shop: "Butterbeer Bar", location: "Backlot Café 旁", mustEat: "バタービール", dayId: "harry", days: [{ dayId: "harry", date: "1/16" }] },
+    ],
+  },
+  {
+    id: "shibuya",
+    label: "澀谷",
+    items: [
       {
         id: "matsue",
         shop: "松栄 渋谷スクランブルスクエア店",
@@ -231,6 +271,12 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         dayId: "harry",
         days: [{ dayId: "harry", date: "1/16" }],
       },
+    ],
+  },
+  {
+    id: "kawagoe",
+    label: "川越",
+    items: [
       {
         id: "umon",
         shop: "菓匠右門 時の鐘店",
@@ -240,6 +286,12 @@ export const foodOverviewGroups: FoodOverviewGroup[] = [
         dayId: "tokyo17",
         days: [{ dayId: "tokyo17", date: "1/17" }],
       },
+    ],
+  },
+  {
+    id: "asakusa",
+    label: "淺草",
+    items: [
       {
         id: "funawa",
         shop: "舟和 浅草 仲見世１號店",

@@ -39,7 +39,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     confirmationId: "sumo",
     saleKind: "opens-at",
     saleAt: { year: 2026, month: 12, day: 5, hour: 10, minute: 0 },
-    saleNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位。",
+    saleNote: "須確認有座位。",
     href: refs.sumoTickets.href,
     linkLabel: "官方購票",
     days: [{ id: "tokyo17", optional: true }],
@@ -48,7 +48,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     confirmationId: "ghibli",
     saleKind: "opens-at",
     saleAt: { year: 2026, month: 12, day: 10, hour: 10, minute: 0 },
-    saleNote: "只在已有日時指定票時改走。2026-12-10 10:00（日本時間）開賣；無票不要當主線。",
+    saleNote: "須預購指定時段門票。",
     href: refs.ghibliTicket.href,
     linkLabel: "官方購票",
     days: [{ id: "tokyo17", optional: true }],
@@ -57,7 +57,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     confirmationId: "hayabusa",
     saleKind: "opens-at",
     saleAt: { year: 2026, month: 12, day: 15, hour: 10, minute: 0 },
-    saleNote: "座位預計 2026-12-15 10:00（日本時間）開賣，現在還買不到。",
+    saleNote: "指定席開賣時間待確認。",
     href: refs.seatSale.href,
     linkLabel: "指定席開賣說明",
     days: [{ id: "tokyo" }],
@@ -66,7 +66,7 @@ export const ticketReminderItems: TicketReminderItem[] = [
     confirmationId: "sky",
     saleKind: "opens-at",
     saleAt: { year: 2027, month: 1, day: 2, hour: 0, minute: 0 },
-    saleNote: "1/16 傍晚；2027-01-02 00:00（日本時間）開賣，前一日可免費取消。",
+    saleNote: "1/16 傍晚場。",
     href: refs.skyTickets.href,
     linkLabel: "官方購票",
     days: [{ id: "harry" }, { id: "tokyo17", optional: true }],
@@ -141,11 +141,7 @@ function formatParts(date: Date, timeZone: string): { date: string; time: string
 export function formatSaleWhen(saleAt: TicketSaleAt): string {
   const instant = saleInstant(saleAt);
   const jst = formatParts(instant, "Asia/Tokyo");
-  const hkt = formatParts(instant, "Asia/Hong_Kong");
-  if (jst.date === hkt.date) {
-    return `${jst.date} ${jst.time}（日本時間）＝ ${hkt.time}（香港時間）`;
-  }
-  return `${jst.date} ${jst.time}（日本時間）＝ ${hkt.date} ${hkt.time}（香港時間）`;
+  return jst.date + " " + jst.time;
 }
 
 function daysUntil(target: Date, now: Date): number {

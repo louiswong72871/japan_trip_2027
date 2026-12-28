@@ -263,11 +263,11 @@ export const dayMustPay: Partial<Record<DayId, DayMustPayEntry>> = {
         id: "main",
         label: "主線",
         items: [
-          { purpose: "大山至豊島園（IC）", amount: { kind: "yen", value: 370 } },
+          { purpose: "大山至豊島園（IC）", amount: { kind: "yen", value: 364 } },
           {
             purpose: "哈利波特影城 Standard（大人）",
             href: refs.studioTickets.href,
-            amount: { kind: "range", min: 6600, max: 7300, approx: true },
+            amount: { kind: "range", min: 6300, max: 7300, approx: true },
           },
         ],
       },
@@ -351,7 +351,7 @@ const JUHYO_ONSEN_ID = "juhyo-weather-onsen-town";
 const JUHYO_DIRECT_ID = "juhyo-weather-east-direct";
 const FOX_WALK_ID = "fox-afternoon-matsushima-walk";
 const TOKYO17_KURA_ID = "tokyo17-morning-kura-town";
-const TOKYO17_OTHER_MORNING = ["tokyo17-morning-shinrin", "tokyo17-morning-yanaka"];
+const TOKYO17_OTHER_MORNING = ["tokyo17-morning-shinrin", "tokyo17-morning-yanaka", "tokyo17-morning-studio"];
 const TOKYO17_NIKKO_ID = "tokyo17-morning-nikko-rinnoji";
 const DEPART_OUTLET_ID = "depart-morning-shisui-outlet";
 const TOKYO17_MORNING_OPTIONS = [

@@ -1,3 +1,4 @@
+import { selectedTextIn } from "./textSelection";
 import type { ReactNode } from "react";
 import { useSelectedTimes } from "../hooks/useSelectedTimes";
 
@@ -38,6 +39,9 @@ export function TrainOptions({
             <label
               key={option.id}
               className="train-option"
+              onClick={event => {
+                if (selectedTextIn(event)) event.preventDefault();
+              }}
               data-selected={checked ? "true" : undefined}
             >
               <span className="time-list-check-hit flex shrink-0 items-center justify-center">

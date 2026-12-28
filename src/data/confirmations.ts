@@ -81,15 +81,15 @@ export const confirmationItems: ConfirmationItem[] = [
     inGaps: true,
   },
   {
-    id: "koha-open",
-    label: "1/12 こうは當日有開",
+    id: "matsu-lunch",
+    label: "1/12 MATSU 午餐訂位",
     pendingKind: "unconfirmed",
-    defaultStatus: "pending",
-    canvasNote: "出發前致電確認（022-353-3588 二號店）",
-    href: refs.koha.href,
-    linkLabel: "かき松島こうは",
+    defaultStatus: "confirmed",
+    canvasNote: "11:00 已訂位 · 022-354-4131",
+    href: refs.matsu.href,
+    linkLabel: "松島かき小屋 MATSU",
     appearsIn: ["fox"],
-    inGaps: true,
+    inGaps: false,
   },
   {
     id: "donto-traffic",
@@ -107,10 +107,10 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "東京住宿（大山駅南口 Airbnb）",
     pendingKind: "unconfirmed",
     defaultStatus: "pending",
-    canvasNote: "已記入：Airbnb 福田，東京都板橋區大山町14-10，〒173-0023。頁面未顯示入住與退房時刻。",
+    canvasNote: "大山 Airbnb 福田，入住與退房時刻待確認。",
     href: refs.airbnbTokyo.href,
     linkLabel: "Airbnb 房源",
-    appearsIn: ["tokyo", "harry", "depart"],
+    appearsIn: ["tokyo", "depart"],
     inGaps: true,
   },
   {
@@ -118,7 +118,7 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "1/15 はやぶさ指定席 e票",
     pendingKind: "unordered",
     defaultStatus: "pending",
-    canvasNote: "座位預計 2026-12-15 10:00（日本時間）開賣，現在還買不到",
+    canvasNote: "座位預計 2026-12-15 10:00開賣",
     href: refs.seatSale.href,
     linkLabel: "指定席開賣說明",
     appearsIn: ["tokyo"],
@@ -139,19 +139,19 @@ export const confirmationItems: ConfirmationItem[] = [
     id: "harry",
     label: "哈利波特影城官方 Standard 票",
     pendingKind: "unordered",
-    defaultStatus: "pending",
-    canvasNote: "1/16 或 1/17 上午。已開放至 2027-03-31 入場；日曆可選不等於有位。",
+    defaultStatus: "confirmed",
+    canvasNote: "已訂票，場次待確認",
     href: refs.studioTickets.href,
-    linkLabel: "官方購票",
+    linkLabel: "影城門票",
     appearsIn: ["harry"],
-    inGaps: true,
+    inGaps: false,
   },
   {
     id: "sky",
     label: "SHIBUYA SKY 日時指定券",
     pendingKind: "unordered",
     defaultStatus: "pending",
-    canvasNote: "1/16 傍晚；2027-01-02 00:00（日本時間）開賣，前一日可免費取消",
+    canvasNote: "1/16 傍晚；2027-01-02 00:00開賣",
     href: refs.skyTickets.href,
     linkLabel: "官方購票",
     appearsIn: ["harry", "tokyo17"],
@@ -162,7 +162,7 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "1/17 初場所",
     pendingKind: "unordered",
     defaultStatus: "pending",
-    canvasNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位。",
+    canvasNote: "只在已有票時改走備選。一般発売 2026-12-05 10:00。日曆可選不等於有位。",
     href: refs.sumoTickets.href,
     linkLabel: "官方購票",
     appearsIn: ["tokyo17"],
@@ -174,7 +174,7 @@ export const confirmationItems: ConfirmationItem[] = [
     label: "1/17 ジブリ美術館",
     pendingKind: "unordered",
     defaultStatus: "pending",
-    canvasNote: "只在已有日時指定票時改走。2026-12-10 10:00（日本時間）開賣；無票不要當主線。",
+    canvasNote: "只在已有日時指定票時改走。2026-12-10 10:00開賣；無票不要當主線。",
     href: refs.ghibliTicket.href,
     linkLabel: "官方購票",
     appearsIn: ["tokyo17"],
@@ -195,7 +195,13 @@ export const confirmationItems: ConfirmationItem[] = [
 ];
 
 export const confirmationById = Object.fromEntries(
-  confirmationItems.map((item) => [item.id, item]),
+  [
+    ...confirmationItems,
+    ...(["sky-tokyo", "sky-tokyo17", "teamlab-tokyo17"] as const).map(id => {
+      const [base, day] = id.split("-");
+      return { ...confirmationItems.find(item => item.id === base)!, id, appearsIn: [day as DayId] };
+    }),
+  ].map(item => [item.id, item]),
 ) as Record<string, ConfirmationItem>;
 
 export function pendingBadge(kind: PendingKind): string {

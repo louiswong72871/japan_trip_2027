@@ -344,7 +344,7 @@ export function runFoxVisitModeChecks(): string[] {
   expect(failures, !emptyFox.includes("交通／條件提醒"), "Fox day should not render a 交通／條件提醒 section");
   expect(
     failures,
-    (block(emptyFox, "早上") ?? "").includes("かき松島こうは") &&
+    (block(emptyFox, "早上") ?? "").includes("松島かき小屋 MATSU") &&
       (block(emptyFox, "晚上") ?? "").includes("せり草庵"),
     "Fox 1/12 keeps oysters in the morning and せり草庵 in the evening",
   );
@@ -401,7 +401,7 @@ export function runFoxVisitModeChecks(): string[] {
   );
   expect(
     failures,
-    foxAfternoon.main.includes("15:00 開、15:36 到（末班") && foxAfternoon.main.includes("やまびこ 141號"),
+    foxAfternoon.main.includes("15:00–15:36（末班") && foxAfternoon.main.includes("やまびこ 141號"),
     "Donto main afternoon should show the 15:00 return bus and 15:51 shinkansen toward 松焚祭",
   );
   expect(
@@ -417,7 +417,7 @@ export function runFoxVisitModeChecks(): string[] {
     count(leftoverTour, 'class="visit-mode-pair"') === 0 &&
       leftoverMorning?.id === MAIN_TRIP_TAB &&
       Boolean(leftoverMorning?.html.includes("やまびこ 132號")) &&
-      leftoverTour.includes("15:00 開、15:36 到（末班") &&
+      leftoverTour.includes("15:00–15:36（末班") &&
       !leftoverMorning?.html.includes("KKday 23981"),
     "A previously saved Fox tour id must not switch the day off the public-transport main timeline",
   );
@@ -437,7 +437,7 @@ export function runFoxVisitModeChecks(): string[] {
   const ginzanDefaultEveningPanel = panelMeta(block(ginzanDefault, "晚上"))?.html ?? "";
   expect(
     failures,
-    ginzanDefaultAfternoonPanel.includes("15:20 集合，15:30 開出") && ginzanDefaultAfternoonPanel.includes("KKday 183402"),
+    ginzanDefaultAfternoonPanel.includes("15:10–15:30 集合，15:30 開出") && ginzanDefaultAfternoonPanel.includes("KKday 183402"),
     "Ginzan default tour afternoon should show the meetup and tour copy",
   );
   expect(
@@ -458,7 +458,7 @@ export function runFoxVisitModeChecks(): string[] {
   expect(
     failures,
     block(ginzanDefault, "下午").includes("玉こんにゃく") &&
-      block(ginzanDefault, "下午").includes("伊豆の華") &&
+      block(ginzanDefault, "下午").includes("江戸屋") &&
       block(ginzanDefault, "晚上").includes("利久 西口本店") &&
       Boolean(block(ginzanDefault, "早上")) &&
       !(block(ginzanDefault, "早上") ?? "").includes("玉こんにゃく") &&
@@ -480,7 +480,7 @@ export function runFoxVisitModeChecks(): string[] {
   expect(
     failures,
     includesText(ginzanSelfEveningPanel, "復路末班 19:30，車程約 10 分回大正ろまん館") &&
-      !ginzanSelfAfternoonPanel.includes("15:20 集合，15:30 開出") &&
+      !ginzanSelfAfternoonPanel.includes("15:10–15:30 集合，15:30 開出") &&
       !ginzanSelfAfternoonPanel.includes("東口集合，開出跟團"),
     "Ginzan saved self should show the self-go timetable and not leave the tour meetup itinerary",
   );
@@ -522,7 +522,7 @@ export function runFoxVisitModeChecks(): string[] {
   const ginzanSavedTourEveningPanel = panelMeta(block(ginzanTour, "晚上"))?.html ?? "";
   expect(
     failures,
-    ginzanSavedTourAfternoonPanel.includes("15:20 集合，15:30 開出") &&
+    ginzanSavedTourAfternoonPanel.includes("15:10–15:30 集合，15:30 開出") &&
       !includesText(ginzanSavedTourEveningPanel, "復路末班 19:30，車程約 10 分回大正ろまん館"),
     "Ginzan saved tour should keep only the tour itinerary",
   );

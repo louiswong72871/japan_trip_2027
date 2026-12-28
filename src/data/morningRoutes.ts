@@ -14,10 +14,7 @@ export type MorningRouteDef = {
   optionIds?: readonly string[];
 };
 
-/**
- * Short directions reused from existing itinerary / 當日必付 copy.
- * Ginzan has no 早上 block, so the label sits on 下午, the day's first period.
- */
+/** Shared morning directions. Only routes with a different destination need an override. */
 export const morningRoutes: readonly MorningRouteDef[] = [
   { dayId: "arrive", slot: "早上", label: "龍運 A41 往機場 T2", todoId: "route-arrive" },
   { dayId: "ginzan", slot: "早上", label: "仙山線往山寺", todoId: "route-ginzan" },
@@ -69,6 +66,7 @@ export const morningRoutes: readonly MorningRouteDef[] = [
     todoId: "route-tokyo17-nikko",
     optionIds: ["tokyo17-morning-nikko-rinnoji"],
   },
+  { dayId: "tokyo17", slot: "早上", label: "大山至豊島園", todoId: "route-tokyo17-studio", optionIds: ["tokyo17-morning-studio"] },
   { dayId: "depart", slot: "早上", label: "大山至浅草", todoId: "route-depart" },
   {
     dayId: "depart",

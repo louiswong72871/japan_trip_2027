@@ -1,4 +1,7 @@
-import { Children, Fragment, isValidElement, useId, useLayoutEffect } from "react";
+import { CopyName } from "./CopyName";
+import { DayTodos } from "./DayTodos";
+import { useDesktopDayNav } from "../hooks/useDesktopDayNav";
+import { Children, Fragment, isValidElement, useId, useLayoutEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import {
   PeriodAddonSections,
@@ -30,6 +33,9 @@ export type TimelineEntry = {
   id?: string;
   kind?: TimelineEntryKind;
   title: string;
+  foodName?: string;
+  highlight?: boolean;
+  guideTime?: string;
   description: string;
   price?: string;
   mustPay?: MustPayItem;
@@ -303,6 +309,19 @@ function TimelineItem({
   const recommendedDeparture = isRecommendedDeparture(item.description);
   const header = (
         <div className="timeline-step-header">
+          <div className="timeline-step-heading">
+            <div className="item-title-row">
+              <h3 id={titleId} className="timeline-step-title">
+                {item.foodName ? item.title.split(item.foodName).map((part, i) => (
+                  <span key={i}>{i > 0 && <CopyName name={item.foodName!} />}{markStations(part)}</span>
+                )) : markStations(item.title)}
+              </h3>
+              {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} route={railStep} /> : null}
+              {supportLines.length > 0 ? (
+                <p className="step-support-meta">{supportLines.join("；")}</p>
+              ) : null}
+            </div>
+          </div>
           <div className="timeline-step-time">
             {showCheckbox ? (
               <label className="timeline-step-check-hit flex shrink-0 cursor-pointer items-center justify-center">
@@ -323,23 +342,18 @@ function TimelineItem({
               </p>
             ) : null}
           </div>
-          <div className="timeline-step-heading">
-            <div className="item-title-row">
-              <h3 id={titleId} className="timeline-step-title">
-                {markStations(item.title)}
-              </h3>
-              {mapLink ? <MapIconLink href={mapLink.href} label={mapLink.label} route={railStep} /> : null}
-              {supportLines.length > 0 ? (
-                <p className="step-support-meta">{supportLines.join("；")}</p>
-              ) : null}
-            </div>
-          </div>
         </div>
   );
 
   return (
     <li
       data-timeline-node
+      data-stop-title={item.title}
+      data-highlight={item.highlight || undefined}
+      data-transport={railStep || undefined}
+      data-stop-time={item.description}
+      data-guide-time={item.guideTime}
+      data-stop-map={mapLink?.href}
       data-checked={alternative?.selected && showCheckbox ? "true" : "false"}
       className={`timeline-step${showChoiceChecks ? " timeline-step--with-check" : ""}${last ? " timeline-step--last" : ""}`}
     >
@@ -472,44 +486,75 @@ export function TimelinePeriods({
     }),
   );
 
+  const panels = visible.flatMap((label) => {
+    const items = itemsByLabel.get(label) ?? [];
+    const visitTakesTimeline = Boolean(
+      addon && addon.visitModes.some((group) => group.periods.some((period) => period.label === label)),
+    );
+    const trip = periodTripTabState({
+      supplements: addon?.supplements ?? [],
+      label,
+      savedId: options.selectedId(day.id, label),
+    });
+    const continueMainFrom = continueFromByLabel.get(label);
+    const priorTrip = continueMainFrom
+      ? periodTripTabState({
+          supplements: addon?.supplements ?? [],
+          label: continueMainFrom,
+          savedId: options.selectedId(day.id, continueMainFrom),
+        })
+      : null;
+    const continueWhenIds = continueWhenIdsByLabel.get(label);
+    const hideContinuedMain = Boolean(
+      priorTrip &&
+        priorTrip.activities.length > 0 &&
+        priorTrip.selectedActivity != null &&
+        (!continueWhenIds ||
+          (priorTrip.selectedId != null && continueWhenIds.includes(priorTrip.selectedId))),
+    );
+    // Selecting a morning trip alternative hides the continued period's main
+    // line (and that period entirely when it has no own trip tabs), so a
+    // full-day morning option does not leave an empty afternoon heading or
+    // dangling Kawagoe/Ginzan afternoon chips.
+    if (hideContinuedMain) {
+      return [];
+    }
+    return [{ label, items, trip, visitTakesTimeline }];
+  });
+  const desktop = useDesktopDayNav();
+  const [picked, pick] = useState<PeriodLabel>();
+  const active = panels.find(panel => panel.label === picked)?.label ?? panels[0]?.label;
+  const prefix = "period-" + day.id + "-";
+
   return (
     <div className="period-stack">
-      {visible.map((label) => {
-        const items = itemsByLabel.get(label) ?? [];
-        const visitTakesTimeline = Boolean(
-          addon && addon.visitModes.some((group) => group.periods.some((period) => period.label === label)),
-        );
-        const trip = periodTripTabState({
-          supplements: addon?.supplements ?? [],
-          label,
-          savedId: options.selectedId(day.id, label),
-        });
-        const continueMainFrom = continueFromByLabel.get(label);
-        const priorTrip = continueMainFrom
-          ? periodTripTabState({
-              supplements: addon?.supplements ?? [],
-              label: continueMainFrom,
-              savedId: options.selectedId(day.id, continueMainFrom),
-            })
-          : null;
-        const continueWhenIds = continueWhenIdsByLabel.get(label);
-        const hideContinuedMain = Boolean(
-          priorTrip &&
-            priorTrip.activities.length > 0 &&
-            priorTrip.selectedActivity != null &&
-            (!continueWhenIds ||
-              (priorTrip.selectedId != null && continueWhenIds.includes(priorTrip.selectedId))),
-        );
-        // Selecting a morning trip alternative hides the continued period's main
-        // line (and that period entirely when it has no own trip tabs), so a
-        // full-day morning option does not leave an empty afternoon heading or
-        // dangling Kawagoe/Ginzan afternoon chips.
-        if (hideContinuedMain) {
-          return null;
-        }
+      {desktop && (
+        <div className="period-tabs" role="tablist" aria-label="行程時段">
+          {panels.map(({ label }, index) => (
+            <button key={label} type="button" role="tab" id={prefix + label}
+              aria-selected={active === label} aria-controls={prefix + label + "-panel"}
+              tabIndex={active === label ? 0 : -1}
+              onClick={() => pick(label)}
+              onKeyDown={event => {
+                const size = panels.length;
+                const next = { ArrowLeft: (index + size - 1) % size, ArrowRight: (index + 1) % size,
+                  Home: 0, End: size - 1 }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                const target = panels[next]!.label;
+                pick(target);
+                document.getElementById(prefix + target)?.focus();
+              }}>{label}</button>
+          ))}
+        </div>
+      )}
+      {panels.map(({ label, items, trip, visitTakesTimeline }) => {
         const morningRoute = resolveMorningRoute(day.id, label, options.selectedId(day.id, label));
         return (
-          <section key={label} className="period-block" data-period={label}>
+          <section key={label} className="period-block" data-period={label}
+            id={prefix + label + "-panel"} role={desktop ? "tabpanel" : undefined}
+            aria-labelledby={desktop ? prefix + label : undefined}
+            tabIndex={desktop ? 0 : undefined} hidden={desktop && label !== active}>
             <div className="period-heading-row">
               <h3 className="period-heading">{label}</h3>
               {morningRoute ? (
@@ -525,20 +570,19 @@ export function TimelinePeriods({
                 mainImage={addon?.mainTabImages?.[label]}
               />
             ) : null}
-            {hideContinuedMain ? null : (
-              <PeriodAddonSections
-                label={label}
-                dayStops={dayStops}
-                mainPanel={
-                  !visitTakesTimeline && (items.length > 0 || addon?.mainExtras?.[label]) ? (
-                    <>
-                      {addon?.mainExtras?.[label]}
-                      {items.length > 0 ? <Timeline items={items} idScope={`${day.id}:${label}`} /> : null}
-                    </>
-                  ) : null
-                }
-              />
-            )}
+            <DayTodos dayId={day.id} period={label} />
+            <PeriodAddonSections
+              label={label}
+              dayStops={dayStops}
+              mainPanel={
+                !visitTakesTimeline && (items.length > 0 || addon?.mainExtras?.[label]) ? (
+                  <>
+                    {addon?.mainExtras?.[label]}
+                    {items.length > 0 ? <Timeline items={items} idScope={`${day.id}:${label}`} /> : null}
+                  </>
+                ) : null
+              }
+            />
           </section>
         );
       })}

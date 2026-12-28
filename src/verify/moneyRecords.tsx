@@ -435,7 +435,7 @@ export function runMoneyRecordChecks(): string[] {
     !arrivePage.includes("新增這天的待辦") &&
       !departPage.includes("新增這天的待辦") &&
       !juhyoPage.includes("新增這天的待辦") &&
-      arrivePage.includes(">紀錄</h3>") &&
+      arrivePage.includes(">記帳</h3>") &&
       arriveDialog.includes("用途") &&
       arriveDialog.includes("日圓金額") &&
       arriveDialog.includes("新增") &&

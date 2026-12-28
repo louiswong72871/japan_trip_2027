@@ -9,7 +9,19 @@ export type TodoItem = {
 
 export const TODO_STORAGE_KEY = "sendai-2027-todos";
 
-export const REMOVED_TODO_IDS = ["hotel", "flights"] as const;
+export const REMOVED_TODO_IDS = [
+  "hotel", "flights", "harry",
+  "route-tokyo",
+  "route-fox",
+  "route-tokyo17",
+  "route-tokyo17-shinrin",
+  "route-tokyo17-yanaka",
+  "route-tokyo17-nikko",
+  "route-depart",
+  "route-depart-outlet",
+  "route-ginzan-rinno",
+  "zenjiro13",
+] as const;
 
 const REMOVED_TODO_ID_SET = new Set<string>(REMOVED_TODO_IDS);
 
@@ -27,9 +39,8 @@ export const TODO_DAYS_BY_ID: Record<string, DayId[]> = {
   zenjiro13: ["juhyo"],
   oyster: ["fox"],
   donto: ["donto"],
-  tokyo: ["tokyo", "depart"],
+  tokyo: ["tokyo"],
   shinkansen: ["tokyo"],
-  harry: ["harry"],
   teamlab: ["tokyo"],
   sky: ["harry"],
   sumo: ["tokyo17"],
@@ -57,72 +68,62 @@ export function isUserCreatedTodo(id: string): boolean {
 }
 
 export const initialTodos: TodoItem[] = [
-  { id: "route-arrive", text: "龍運 A41 往機場 T2", done: false, days: TODO_DAYS_BY_ID["route-arrive"] },
+  { id: "route-arrive", text: "05:35 轉的士（A41 未到）", done: false, days: TODO_DAYS_BY_ID["route-arrive"] },
   { id: "kkday", text: "下訂 1/11 KKday 183402", done: false, days: TODO_DAYS_BY_ID.kkday },
-  { id: "bus11", text: "1/11 高速巴士時刻", done: false, days: TODO_DAYS_BY_ID.bus11 },
-  { id: "route-ginzan", text: "仙山線往山寺", done: false, days: TODO_DAYS_BY_ID["route-ginzan"] },
-  { id: "route-ginzan-rinno", text: "仙台輪王寺", done: false, days: TODO_DAYS_BY_ID["route-ginzan-rinno"] },
-  { id: "fox", text: "1/14 狐狸村主線已按現行表寫入（2027年1月時刻）", done: false, days: TODO_DAYS_BY_ID.fox },
-  { id: "route-fox", text: "新幹線往白石蔵王駅", done: false, days: TODO_DAYS_BY_ID["route-fox"] },
-  { id: "juhyo", text: "樹冰定於 1/13 日間自行，交通尚未安排", done: false, days: TODO_DAYS_BY_ID.juhyo },
-  { id: "route-juhyo", text: "Z90 往蔵王温泉", done: false, days: TODO_DAYS_BY_ID["route-juhyo"] },
-  { id: "route-juhyo-direct", text: "東口 76番直達往蔵王温泉", done: false, days: TODO_DAYS_BY_ID["route-juhyo-direct"] },
-  { id: "gyutan", text: "1/10 晚 味太助本店：週日可能須排隊", done: false, days: TODO_DAYS_BY_ID.gyutan },
-  { id: "seri", text: "1/12 晚 せり草庵：合鴨仙台せり鍋", done: false, days: TODO_DAYS_BY_ID.seri },
-  { id: "zenjiro13", text: "1/13 晚 たんや善治郎駅前本店：牛舌", done: false, days: TODO_DAYS_BY_ID.zenjiro13 },
-  { id: "oyster", text: "1/12 上午松島吃蠔：出發前致電確認こうは當日有開", done: false, days: TODO_DAYS_BY_ID.oyster },
-  { id: "donto", text: "1/14 松焚祭時刻與臨時交通再對", done: false, days: TODO_DAYS_BY_ID.donto },
-  { id: "route-donto", text: "仙石線至松島海岸", done: false, days: TODO_DAYS_BY_ID["route-donto"] },
+  { id: "bus11", text: "核對 1/11 高速巴士班次", done: false, days: TODO_DAYS_BY_ID.bus11 },
+  { id: "route-ginzan", text: "查仙山線運行狀況", done: false, days: TODO_DAYS_BY_ID["route-ginzan"] },
+  { id: "fox", text: "核對狐狸村巴士班次", done: false, days: TODO_DAYS_BY_ID.fox },
+  { id: "juhyo", text: "確認樹冰來回交通（尚未安排）", done: false, days: TODO_DAYS_BY_ID.juhyo },
+  { id: "route-juhyo", text: "查 Z90 有否停駛", done: false, days: TODO_DAYS_BY_ID["route-juhyo"] },
+  { id: "route-juhyo-direct", text: "到東口 76 番出示預約資料", done: false, days: TODO_DAYS_BY_ID["route-juhyo-direct"] },
+  { id: "gyutan", text: "味太助本店週日可能要排隊，預留等候時間", done: false, days: TODO_DAYS_BY_ID.gyutan },
+  { id: "seri", text: "確認せり草庵訂位時間", done: false, days: TODO_DAYS_BY_ID.seri },
+  { id: "oyster", text: "備妥松島 MATSU 11:00 訂位紀錄", done: false, days: TODO_DAYS_BY_ID.oyster },
+  { id: "donto", text: "核對松焚祭時間及臨時交通", done: false, days: TODO_DAYS_BY_ID.donto },
+  { id: "route-donto", text: "查仙石線運行狀況", done: false, days: TODO_DAYS_BY_ID["route-donto"] },
   {
     id: "tokyo",
-    text: "東京住宿：Airbnb 福田，東京都板橋區大山町14-10（14-10 Ōyamachō），〒173-0023；入住時段未定",
+    text: "向大山房東確認入住時間及行李寄存安排",
     done: false,
     days: TODO_DAYS_BY_ID.tokyo,
   },
   {
     id: "shinkansen",
-    text: "2026-12-15 10:00（日本時間）買 1/15 はやぶさ指定席 e票",
+    text: "確認はやぶさ16號指定席及電子車票",
     done: false,
     days: TODO_DAYS_BY_ID.shinkansen,
   },
-  { id: "route-tokyo", text: "仙台駅至東京駅", done: false, days: TODO_DAYS_BY_ID["route-tokyo"] },
-  { id: "route-harry", text: "大山至豊島園", done: false, days: TODO_DAYS_BY_ID["route-harry"] },
+  { id: "route-harry", text: "備妥影城電子門票", done: false, days: TODO_DAYS_BY_ID["route-harry"] },
   {
     id: "teamlab",
-    text: "預購 1/15 下午 teamLab Planets 官網日時票（改期則改 1/17）",
+    text: "備妥 teamLab Planets 官網指定時段門票",
     done: false,
     days: TODO_DAYS_BY_ID.teamlab,
   },
   {
     id: "sky",
-    text: "2027-01-02 00:00（日本時間）預購 1/16 傍晚 SHIBUYA SKY 日時指定券",
+    text: "2027-01-02 00:00預購 1/16 傍晚 SHIBUYA SKY 日時指定券",
     done: false,
     days: TODO_DAYS_BY_ID.sky,
   },
   {
     id: "sumo",
-    text: "若改 1/17 看初場所：先參加チケット大相撲先行抽選；一般発売 2026-12-05 10:00（日本時間）。日曆可選不等於有位",
+    text: "若改 1/17 看初場所：先參加チケット大相撲先行抽選；一般発売 2026-12-05 10:00。日曆可選不等於有位",
     done: false,
     days: TODO_DAYS_BY_ID.sumo,
   },
   {
     id: "ghibli",
-    text: "若已決定 1/17 去ジブリ：2026-12-10 10:00（日本時間）買 1 月入場（易瞬間售罄；無票不要當主線）",
+    text: "若已決定 1/17 去ジブリ：2026-12-10 10:00買 1 月入場（易瞬間售罄；無票不要當主線）",
     done: false,
     days: TODO_DAYS_BY_ID.ghibli,
   },
   {
     id: "return",
-    text: "1/18 約 15:50–16:00 由大山住宿出發，趕日暮里 16:45 Skyliner（現行平日表）",
+    text: "核對退房時間、行李寄取地點及成田車票",
     done: false,
     days: TODO_DAYS_BY_ID["return"],
   },
-  { id: "route-tokyo17", text: "大山至川越", done: false, days: TODO_DAYS_BY_ID["route-tokyo17"] },
-  { id: "route-tokyo17-shinrin", text: "由大山住宿出發至森林公園駅", done: false, days: TODO_DAYS_BY_ID["route-tokyo17-shinrin"] },
-  { id: "route-tokyo17-yanaka", text: "由大山住宿出發至旧古河庭園", done: false, days: TODO_DAYS_BY_ID["route-tokyo17-yanaka"] },
-  { id: "route-tokyo17-nikko", text: "大山至東武日光（輪王寺）", done: false, days: TODO_DAYS_BY_ID["route-tokyo17-nikko"] },
-  { id: "route-depart", text: "大山至浅草", done: false, days: TODO_DAYS_BY_ID["route-depart"] },
-  { id: "route-depart-outlet", text: "由大山住宿出發，前往バスターミナル東京八重洲", done: false, days: TODO_DAYS_BY_ID["route-depart-outlet"] },
 ];
 
 function isDayIdList(value: unknown): value is DayId[] {
@@ -183,6 +184,11 @@ export function readTodos(): TodoItem[] {
           typeof item.done === "boolean" &&
           !isRemovedTodo(item.id)
         ) {
+          const preset = initialTodos.find(todo => todo.id === item.id);
+          if (preset) {
+            items.push({ ...preset, done: item.done });
+            continue;
+          }
           items.push(
             withDays({
               id: item.id,
